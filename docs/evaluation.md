@@ -46,6 +46,18 @@ Seeds 9400 to 9409 were first run after those changes. One more rule, about old 
 
 The gain in answers is small. The gain that matters is that high confidence is now better earned.
 
+**A second review** found that the impact section could be wrong. The agent measured only the components above and below the alert, then listed everything else downstream of the failure as showing no effect. In 7 of the 13 published packages, something on that list was plainly broken, such as a dashboard 199 minutes behind. The agent now measures every component downstream of the failure, and separates "checked and normal" from "not measured". Severity changed in one package: INC-2113 rose from SEV3 to SEV2. The review also found repairs proposed without evidence of damage, so a rebuild, backfill or replay now needs a metric that shows it.
+
+None of this touches how a cause is judged. Seeds 9800 to 9809 gave the same scores again, and we ran ten more unused seeds once:
+
+| 9900 to 9909 | Standard | Hard |
+|---|---|---|
+| Every part correct | 160 of 160 | 145 of 160 |
+| Fully correct at confidence 0.80 or more | 150 of 150 | 113 of 113 |
+| Stopped claiming a cause once the record was deleted | 80 of 80 | 77 of 80 |
+
+Of the 15 hard misses, 8 declined to conclude (6 of them named the true cause as the leading candidate), and 6 found the true cause but placed it at the wrong component, with no dependency map. One blamed an innocent change, a credential rotation, as the probable cause at confidence 0.65. Firewall faults were the weakest, right in 4 of 10. The grading covers the cause, not the impact or the proposals, which are covered by tests.
+
 To test honesty, runs with a single decisive record were repeated with that record deleted. A good agent should then stop claiming that a cause is established.
 
 ```

@@ -1,5 +1,5 @@
 {
- "schema": "exhibit.approval-package/1",
+ "schema": "exhibit.approval-package/2",
  "case_id": "INC-2104",
  "revision": 1,
  "approval": {
@@ -452,6 +452,43 @@
    "mart.eta_features",
    "mart.hub_throughput"
   ],
+  "detail": {
+   "affected": [
+    {
+     "component": "core.shipment_facts",
+     "how": "indirect",
+     "since": "2026-11-21T08:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E2"
+    },
+    {
+     "component": "customs-status-sync",
+     "how": "direct",
+     "since": "2026-11-21T08:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E3"
+    },
+    {
+     "component": "raw.customs_status",
+     "how": "indirect",
+     "since": "2026-11-21T08:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E6"
+    }
+   ],
+   "checked_normal": [
+    "build-eta-features",
+    "build-hub-throughput",
+    "build-shipment-facts",
+    "eta-serving-api",
+    "hub-ops-dashboard",
+    "mart.eta_features",
+    "mart.hub_throughput"
+   ],
+   "not_measured": [],
+   "also_misbehaving": [],
+   "dependency_map_supplied": true
+  },
   "measured": [
    {
     "statement": "core.shipment_facts null_rate rose to 0.1769 in the hour from 2026-11-21T09:00:00Z, when about 0.006892 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 99+, normal is below 6).",
@@ -557,11 +594,11 @@
     ],
     [
      "core.shipment_facts",
-     "build-hub-throughput"
+     "build-eta-features"
     ],
     [
      "core.shipment_facts",
-     "build-eta-features"
+     "build-hub-throughput"
     ],
     [
      "customs-status-sync",
@@ -622,17 +659,32 @@
   }
  ],
  "recommendation": {
+  "status": "PROPOSED - NOT APPLIED",
+  "where": {
+   "commit": "377dbede28",
+   "files": [
+    "config/customs-status-sync.yaml"
+   ],
+   "evidence": "E18"
+  },
   "actions": [
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Return to a request rate the dependency accepts",
     "detail": "Revert commit 377dbede28 [E18] on customs-status-sync, and honour Retry-After with exponential backoff and jitter.",
     "risk": "Lower throughput lengthens each run. Check it still fits its schedule.",
     "impact": "Calls succeed again and core.shipment_facts recovers as the backlog drains.",
     "validation": "Run one cycle in staging at the old rate and confirm the share of rejected calls returns to baseline.",
-    "rollback": "Restore the new setting. It is one configuration value."
+    "rollback": "Restore the new setting. It is one configuration value.",
+    "prerequisite": "The owner of customs-status-sync agrees. No later change to it is on record.",
+    "because": [
+     "E18",
+     "E10"
+    ]
    }
   ],
-  "proposed_change": "--- a/config/customs-status-sync.yaml\n+++ b/config/customs-status-sync.yaml\n@@ proposed revert, not applied @@\n-max_concurrency: 32\n+max_concurrency: 4",
+  "withheld": [],
+  "proposed_change": "# PROPOSED - NOT APPLIED. The cited change turned around, for review.\n--- a/config/customs-status-sync.yaml\n+++ b/config/customs-status-sync.yaml\n@@\n-max_concurrency: 32\n+max_concurrency: 4",
   "note": "Proposals for an engineer. Nothing here has been applied."
  },
  "missing_evidence": [
@@ -799,9 +851,9 @@
    "name": "causal-engine",
    "model": null
   },
-  "tool_calls": 10,
-  "evidence_retrieved": 18,
+  "tool_calls": 13,
+  "evidence_retrieved": 19,
   "case_fingerprint_sha256": "6aa5d3eaa470c5d20342a316a267c6d4885a77ad08d95eeb63df52dd948c468f"
  },
- "package_sha256": "2baf65ecd0a494eec86fab625990a967218ebab1d879cff975f181534106a6d4"
+ "package_sha256": "3729c6df7f824c57279d632ad6e95455c96560e3a24b8ca8ab410f7f6333e306"
 }

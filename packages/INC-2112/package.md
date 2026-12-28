@@ -40,8 +40,9 @@ Severity: core.shipment_facts is the most critical affected component (high). 3 
 
 ## Impact
 
-- Affected: core.shipment_facts, customs-status-sync, raw.customs_status
-- Depends on them, no effect seen yet: build-eta-features, build-hub-throughput, build-shipment-facts, eta-serving-api, hub-ops-dashboard, mart.eta_features, mart.hub_throughput
+- Directly affected, where trouble began: customs-status-sync (first sign about 2 h 2 min before the alert).
+- Affected through them: core.shipment_facts (first sign about 2 h 2 min before the alert), raw.customs_status (first sign about 2 h 2 min before the alert).
+- Downstream, checked and still normal: build-eta-features, build-hub-throughput, build-shipment-facts, eta-serving-api, hub-ops-dashboard, mart.eta_features, mart.hub_throughput.
 - core.shipment_facts null_rate rose to 0.225 in the hour from 2026-11-10T13:00:00Z, when about 0.005486 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00Z (deviation score 99+, normal is below 6). [E2](#e2)
 - customs-status-sync api_error_rate rose to 0.9806 in the hour from 2026-11-10T13:00:00Z, when about 0.007202 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00Z (deviation score 99+, normal is below 6). [E3](#e3)
 - raw.customs_status freshness_minutes rose to 73.09 in the hour from 2026-11-10T13:00:00Z, when about 11.49 was expected. It first left its normal range in the hour from 2026-11-10T13:00:00Z (deviation score 60, normal is below 6). [E5](#e5)
@@ -50,8 +51,11 @@ Severity: core.shipment_facts is the most critical affected component (high). 3 
 
 ### 1. Renew the credential or path that customs-status-sync depends on
 
-Issue a new credential through the secret manager and point customs-status-sync at the new version. No recent change explains the failure, so check its expiry and ownership.
+**PROPOSED - NOT APPLIED**
 
+Issue a new credential through the secret manager and point customs-status-sync at the new version. No recent change explains the failure, so check its expiry and ownership. [E11](#e11) [E12](#e12)
+
+- Before you start: The owner of customs-status-sync agrees.
 - Impact: customs-status-sync can authenticate again. Missed windows still need a replay.
 - Risk: Other jobs may share the credential. List its users before disabling the old version.
 - Validate: Make one read-only call with the new credential from a non-production runner.
@@ -59,8 +63,11 @@ Issue a new credential through the secret manager and point customs-status-sync 
 
 ### 2. Replay the missed window
 
-Once access works, re-run customs-status-sync for the hours it failed and let its readers catch up.
+**PROPOSED - NOT APPLIED**
 
+Once access works, re-run customs-status-sync for the hours it failed and let its readers catch up. [E4](#e4) [E6](#e6)
+
+- Before you start: The first action is done and its validation passed.
 - Impact: Clears the staleness seen at core.shipment_facts.
 - Risk: A large catch-up can hit quota. Replay in bounded batches.
 - Validate: Freshness returns to its normal range and hourly row counts match the source.
@@ -209,6 +216,6 @@ raw.customs_status rows_added fell to 0 in the hour from 2026-11-10T13:00:00Z, w
 ## Provenance
 
 - Reasoner: causal-engine, no language model
-- Tool calls: 11. Evidence retrieved: 20, shown above: 15.
+- Tool calls: 13. Evidence retrieved: 22, shown above: 15.
 - Case fingerprint, same before and after the run: `c83bc3ba09a98551`
-- Package fingerprint: `abb9f1beebcd4f70`
+- Package fingerprint: `58b71e83a770b457`

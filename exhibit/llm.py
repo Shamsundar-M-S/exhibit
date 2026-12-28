@@ -136,6 +136,8 @@ def complete(c: dict, base: dict) -> dict:
             "hypotheses": [{"id": f"H{i}", "statement": s(h.get("statement")), "failure_class": h.get("failure_class"), "status": s(h.get("status")),
                             "why": s(h.get("why")), "evidence": [s(e) for e in h.get("evidence") or []]} for i, h in enumerate(c.get("hypotheses", []), 1)],
             "gaps": [{"missing": s(g.get("missing")).rstrip("."), "why_it_matters": s(g.get("why_it_matters")), "evidence": None} for g in c.get("gaps", [])],
-            "actions": [{k: s(a.get(k)) or "Not stated." for k in _TEXT} for a in c["actions"]],
+            "actions": [{**{k: s(a.get(k)) or "Not stated." for k in _TEXT}, **({"prerequisite": s(a["prerequisite"])} if a.get("prerequisite") else {})} for a in c["actions"]],
+            "withheld": [],                                # the engine's reasons belong to the engine's proposals
+            "where": base.get("where", {}) if base.get("where", {}).get("evidence") in [x.get("evidence") for x in c["root_cause"].get("citations") or [] if isinstance(x, dict)] else {},
             "proposed_change": s(c["proposed_change"]) if c.get("proposed_change") else None,
             "severity": "none" if c["verdict"] == "false_alarm" else base["severity"] if base["severity"] != "none" else "unknown"}

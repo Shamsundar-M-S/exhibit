@@ -1,5 +1,5 @@
 {
- "schema": "exhibit.approval-package/1",
+ "schema": "exhibit.approval-package/2",
  "case_id": "INC-2113",
  "revision": 1,
  "approval": {
@@ -20,8 +20,8 @@
  },
  "assessment": {
   "verdict": "real_incident",
-  "severity": "SEV3",
-  "severity_basis": "build-shipment-facts is the most critical affected component (high). 4 components show an effect and 4 more depend on them. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.",
+  "severity": "SEV2",
+  "severity_basis": "eta-serving-api is the most critical affected component (critical). 7 components show an effect and 1 more depend on them. No user-facing request failures were observed. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.",
   "failure_class": "pipeline",
   "failure_class_title": "Data pipeline failure",
   "reasons": [
@@ -444,18 +444,86 @@
  },
  "impact": {
   "affected": [
+   "build-eta-features",
    "build-shipment-facts",
    "core.shipment_facts",
+   "eta-serving-api",
    "hub-ops-dashboard",
+   "mart.eta_features",
    "mart.hub_throughput"
   ],
   "at_risk": [
-   "build-eta-features",
-   "build-hub-throughput",
-   "eta-serving-api",
-   "mart.eta_features"
+   "build-hub-throughput"
   ],
+  "detail": {
+   "affected": [
+    {
+     "component": "build-eta-features",
+     "how": "indirect",
+     "since": "2026-11-19T09:00:00Z",
+     "minutes_until_alert": 182,
+     "evidence": "E27"
+    },
+    {
+     "component": "build-shipment-facts",
+     "how": "direct",
+     "since": "2026-11-19T09:00:00Z",
+     "minutes_until_alert": 182,
+     "evidence": "E2"
+    },
+    {
+     "component": "core.shipment_facts",
+     "how": "indirect",
+     "since": "2026-11-19T09:00:00Z",
+     "minutes_until_alert": 182,
+     "evidence": "E3"
+    },
+    {
+     "component": "eta-serving-api",
+     "how": "indirect",
+     "since": "2026-11-19T09:00:00Z",
+     "minutes_until_alert": 182,
+     "evidence": "E28"
+    },
+    {
+     "component": "hub-ops-dashboard",
+     "how": "indirect",
+     "since": "2026-11-19T09:00:00Z",
+     "minutes_until_alert": 182,
+     "evidence": "E5"
+    },
+    {
+     "component": "mart.eta_features",
+     "how": "indirect",
+     "since": "2026-11-19T09:00:00Z",
+     "minutes_until_alert": 182,
+     "evidence": "E29"
+    },
+    {
+     "component": "mart.hub_throughput",
+     "how": "indirect",
+     "since": "2026-11-19T09:00:00Z",
+     "minutes_until_alert": 182,
+     "evidence": "E6"
+    }
+   ],
+   "checked_normal": [
+    "build-hub-throughput"
+   ],
+   "not_measured": [],
+   "also_misbehaving": [],
+   "dependency_map_supplied": true
+  },
   "measured": [
+   {
+    "statement": "build-eta-features rows_written fell to 0 in the hour from 2026-11-19T09:00:00Z, when about 8,752 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 25, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E27"
+     }
+    ]
+   },
    {
     "statement": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-19T10:00:00Z, when about 10,858 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 25, normal is below 6).",
     "kind": "observation",
@@ -475,11 +543,29 @@
     ]
    },
    {
+    "statement": "eta-serving-api feature_age_minutes rose to 199 in the hour from 2026-11-19T11:00:00Z, when about 16.71 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E28"
+     }
+    ]
+   },
+   {
     "statement": "hub-ops-dashboard data_age_minutes rose to 202 in the hour from 2026-11-19T11:00:00Z, when about 17.79 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6).",
     "kind": "observation",
     "citations": [
      {
       "evidence": "E5"
+     }
+    ]
+   },
+   {
+    "statement": "mart.eta_features freshness_minutes rose to 194 in the hour from 2026-11-19T11:00:00Z, when about 12.61 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E29"
      }
     ]
    },
@@ -496,24 +582,14 @@
   "dependency_map": {
    "nodes": [
     {
-     "name": "build-eta-features",
-     "role": "at_risk",
-     "evidence": null
-    },
-    {
      "name": "build-hub-throughput",
      "role": "between",
      "evidence": null
     },
     {
-     "name": "eta-serving-api",
-     "role": "at_risk",
-     "evidence": null
-    },
-    {
-     "name": "mart.eta_features",
-     "role": "at_risk",
-     "evidence": null
+     "name": "build-eta-features",
+     "role": "affected",
+     "evidence": "E27"
     },
     {
      "name": "build-shipment-facts",
@@ -526,9 +602,19 @@
      "evidence": "E3"
     },
     {
+     "name": "eta-serving-api",
+     "role": "affected",
+     "evidence": "E28"
+    },
+    {
      "name": "hub-ops-dashboard",
      "role": "affected",
      "evidence": "E5"
+    },
+    {
+     "name": "mart.eta_features",
+     "role": "affected",
+     "evidence": "E29"
     },
     {
      "name": "mart.hub_throughput",
@@ -538,16 +624,12 @@
    ],
    "edges": [
     [
-     "build-eta-features",
-     "mart.eta_features"
-    ],
-    [
      "build-hub-throughput",
      "mart.hub_throughput"
     ],
     [
-     "mart.eta_features",
-     "eta-serving-api"
+     "build-eta-features",
+     "mart.eta_features"
     ],
     [
      "build-shipment-facts",
@@ -555,11 +637,15 @@
     ],
     [
      "core.shipment_facts",
-     "build-hub-throughput"
+     "build-eta-features"
     ],
     [
      "core.shipment_facts",
-     "build-eta-features"
+     "build-hub-throughput"
+    ],
+    [
+     "mart.eta_features",
+     "eta-serving-api"
     ],
     [
      "mart.hub_throughput",
@@ -576,6 +662,11 @@
   },
   {
    "time": "2026-11-19T09:00:00Z",
+   "event": "build-eta-features: rows_written leaves its normal range at some point in the hour that starts here",
+   "evidence": "E27"
+  },
+  {
+   "time": "2026-11-19T09:00:00Z",
    "event": "build-shipment-facts: rows_written leaves its normal range at some point in the hour that starts here",
    "evidence": "E2"
   },
@@ -586,8 +677,18 @@
   },
   {
    "time": "2026-11-19T09:00:00Z",
+   "event": "eta-serving-api: feature_age_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E28"
+  },
+  {
+   "time": "2026-11-19T09:00:00Z",
    "event": "hub-ops-dashboard: data_age_minutes leaves its normal range at some point in the hour that starts here",
    "evidence": "E5"
+  },
+  {
+   "time": "2026-11-19T09:00:00Z",
+   "event": "mart.eta_features: freshness_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E29"
   },
   {
    "time": "2026-11-19T09:00:00Z",
@@ -611,24 +712,42 @@
   }
  ],
  "recommendation": {
+  "status": "PROPOSED - NOT APPLIED",
+  "where": {
+   "resource": "projects/parcelgrid-data-prod/dags/build-shipment-facts",
+   "evidence": "E21"
+  },
   "actions": [
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Free the blocked schedule",
     "detail": "Pause or throttle what administrative action composer.dagRuns.trigger [E21] started so that scheduled runs of build-shipment-facts get their slots back.",
     "risk": "A stopped backfill leaves a partly filled range. Record where it stopped.",
     "impact": "Scheduled runs resume and hub-ops-dashboard catches up within a few cycles.",
     "validation": "Queue time returns to baseline and the next two scheduled runs finish on time.",
-    "rollback": "Resume the paused work from the recorded point."
+    "rollback": "Resume the paused work from the recorded point.",
+    "prerequisite": "The owner of build-shipment-facts agrees. No later change to it is on record.",
+    "because": [
+     "E21",
+     "E18"
+    ]
    },
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Separate bulk work from scheduled work",
     "detail": "Give backfills their own pool with a small limit and a lower priority.",
     "risk": "Backfills take longer.",
     "impact": "Stops the same contention from returning.",
     "validation": "Start a small test backfill and confirm that scheduled queue time does not move.",
-    "rollback": "Remove the extra pool."
+    "rollback": "Remove the extra pool.",
+    "prerequisite": "The first action is done and its validation passed.",
+    "because": [
+     "E21",
+     "E18"
+    ]
    }
   ],
+  "withheld": [],
   "proposed_change": null,
   "note": "Proposals for an engineer. Nothing here has been applied."
  },
@@ -740,6 +859,48 @@
    }
   },
   {
+   "id": "E27",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-19T09:00:00Z",
+   "component": "build-eta-features",
+   "source": "telemetry/metrics.csv (180 points)",
+   "text": "build-eta-features rows_written fell to 0 in the hour from 2026-11-19T09:00:00Z, when about 8,752 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 25, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "build-eta-features",
+    "metric": "rows_written"
+   }
+  },
+  {
+   "id": "E28",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-19T09:00:00Z",
+   "component": "eta-serving-api",
+   "source": "telemetry/metrics.csv (180 points)",
+   "text": "eta-serving-api feature_age_minutes rose to 199 in the hour from 2026-11-19T11:00:00Z, when about 16.71 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "eta-serving-api",
+    "metric": "feature_age_minutes"
+   }
+  },
+  {
+   "id": "E29",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-19T09:00:00Z",
+   "component": "mart.eta_features",
+   "source": "telemetry/metrics.csv (180 points)",
+   "text": "mart.eta_features freshness_minutes rose to 194 in the hour from 2026-11-19T11:00:00Z, when about 12.61 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "mart.eta_features",
+    "metric": "freshness_minutes"
+   }
+  },
+  {
    "id": "E1",
    "type": "record",
    "kind": "doc",
@@ -806,9 +967,9 @@
    "name": "causal-engine",
    "model": null
   },
-  "tool_calls": 10,
-  "evidence_retrieved": 26,
+  "tool_calls": 13,
+  "evidence_retrieved": 32,
   "case_fingerprint_sha256": "6a2ad2e5807cdd1dda0b589ad96f8400a4f72876bd4e788fd40e36e57a850ee3"
  },
- "package_sha256": "bf1112d7e3946c49312bf2d11024b2ff3c17b69d69a59f57c2b9dfb655e8625e"
+ "package_sha256": "3c5e7fd880bbb48112241fccecbe22dd7efd5355f2282b9e20a0ce263425c98c"
 }

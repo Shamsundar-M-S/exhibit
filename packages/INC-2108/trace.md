@@ -21,8 +21,10 @@ Every tool call and every reasoning step, in order. Evidence numbers match the a
 | 15 | weigh | H3 Commit 665921d4b9 ("Update runbook link in header comment") on scan-ingest-api. Score -9.0. 46 h before the first sign; refuted: scan-ingest-api has no path to the failure; nothing in it is a known cause of this kind of failure | E16 |
 | 16 | weigh | H4 Commit 74d540be6e ("Fix typo in dashboard tile") on build-eta-features. Score -9.0. 32 h before the first sign; refuted: build-eta-features has no path to the failure; nothing in it is a known cause of this kind of failure | E18 |
 | 17 | weigh | H5 Commit 8e8adf5a79 ("Add owner to on-call rota file") on scan-stream-loader. Score -9.0. 14 h before the first sign; refuted: scan-stream-loader has no path to the failure; nothing in it is a known cause of this kind of failure | E19 |
-| 18 | conclude | Data quality or unexpected source data at hub-manifest-drop: "Data quality check: 40 percent of rows have missing values in column hub_code, usual level below 1 percent", which feeds mart.hub_throughput. Confidence 95%, established. | E13, E14, E3 |
-| 19 | verify | 6 claims checked, 0 removed. |  |
-| 20 | stop | Package ready. The agent stops here and waits for an engineer. |  |
+| 18 | tool | `metric_anomalies(components=5 components)` returned 2, 0 new | E2, E3 |
+| 19 | tool | `error_signatures(components=5 components)` returned 1, 0 new | E13, E14 |
+| 20 | conclude | Data quality or unexpected source data at hub-manifest-drop: "Data quality check: 40 percent of rows have missing values in column hub_code, usual level below 1 percent", which feeds mart.hub_throughput. Confidence 95%, established. | E13, E14, E3 |
+| 21 | verify | 6 claims checked, 0 removed. |  |
+| 22 | stop | Package ready. The agent stops here and waits for an engineer. |  |
 
-Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 10.
+Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 12.

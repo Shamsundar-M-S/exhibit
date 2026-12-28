@@ -1,5 +1,5 @@
 {
- "schema": "exhibit.approval-package/1",
+ "schema": "exhibit.approval-package/2",
  "case_id": "INC-2108",
  "revision": 1,
  "approval": {
@@ -407,6 +407,38 @@
    "build-hub-throughput",
    "hub-ops-dashboard"
   ],
+  "detail": {
+   "affected": [
+    {
+     "component": "load-hub-manifest",
+     "how": "direct",
+     "since": "2026-11-24T10:26:24Z",
+     "minutes_until_alert": 95,
+     "evidence": "E13"
+    },
+    {
+     "component": "mart.hub_throughput",
+     "how": "indirect",
+     "since": "2026-11-24T10:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E2"
+    },
+    {
+     "component": "raw.hub_manifest",
+     "how": "indirect",
+     "since": "2026-11-24T10:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E3"
+    }
+   ],
+   "checked_normal": [
+    "build-hub-throughput",
+    "hub-ops-dashboard"
+   ],
+   "not_measured": [],
+   "also_misbehaving": [],
+   "dependency_map_supplied": true
+  },
   "measured": [
    {
     "statement": "mart.hub_throughput unassigned_share rose to 0.3851 in the hour from 2026-11-24T11:00:00Z, when about 0.004083 was expected. It first left its normal range in the hour from 2026-11-24T10:00:00Z (deviation score 99+, normal is below 6).",
@@ -498,24 +530,39 @@
   }
  ],
  "recommendation": {
+  "status": "PROPOSED - NOT APPLIED",
+  "where": {},
   "actions": [
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Quarantine the bad input",
     "detail": "Hold the affected deliveries at hub-manifest-drop out of downstream builds, and ask the supplier for a corrected file.",
     "risk": "Leaving rows out makes totals low until corrected data arrives. Label the period as incomplete.",
     "impact": "Stops bad values from reaching mart.hub_throughput.",
     "validation": "Profile the quarantined set and confirm that all bad values, and few good ones, are inside it.",
-    "rollback": "Release the quarantine. Nothing is deleted."
+    "rollback": "Release the quarantine. Nothing is deleted.",
+    "prerequisite": "The owner of hub-manifest-drop agrees.",
+    "because": [
+     "E2",
+     "E3"
+    ]
    },
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Add an input check that fails early",
     "detail": "Reject a delivery to hub-manifest-drop when its null rate or value range leaves the band seen over earlier days.",
     "risk": "A band set too tight blocks valid data. Run it in warn-only mode first.",
     "impact": "The next bad delivery stops at the door.",
     "validation": "Replay the last month of deliveries and count false rejections.",
-    "rollback": "Switch the check back to warn-only."
+    "rollback": "Switch the check back to warn-only.",
+    "prerequisite": "The first action is done and its validation passed.",
+    "because": [
+     "E13",
+     "E14"
+    ]
    }
   ],
+  "withheld": [],
   "proposed_change": null,
   "note": "Proposals for an engineer. Nothing here has been applied."
  },
@@ -655,9 +702,9 @@
    "name": "causal-engine",
    "model": null
   },
-  "tool_calls": 10,
+  "tool_calls": 12,
   "evidence_retrieved": 19,
   "case_fingerprint_sha256": "9b43f6cfe46405b892fe79c4b5ff11a43054994f625d9525fee1f80ff3d66549"
  },
- "package_sha256": "678559dd74e7469c4704e083899405e1479dbd44ccdab12d7a64e47da92f650e"
+ "package_sha256": "830dc38c037a0a8054b44f67e539611be869e4cd271f124877991637c3d51d84"
 }

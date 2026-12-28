@@ -3,5 +3,5 @@
  "calls": 0,
  "input_tokens": 0,
  "output_tokens": 0,
- "tool_calls": 10
+ "tool_calls": 12
 }

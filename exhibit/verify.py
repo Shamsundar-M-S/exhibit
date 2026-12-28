@@ -129,7 +129,12 @@ def verify(finding: dict, tb: Toolbox) -> tuple[dict, list[dict]]:
         removed.append({"where": "root_cause", "claim": (finding.get("root_cause") or {}).get("statement"), "problems": bad})
         finding.update(status="not_established", confidence=min(finding.get("confidence") or 0, 0.3), root_cause={
             "statement": "No root cause is stated, because the proposed one failed the evidence check.", "kind": "inference", "citations": []},
-            proposed_change=None)
+            proposed_change=None, where={}, withheld=[])
+        if finding.get("verdict") == "real_incident":      # no cause, so nothing to correct yet
+            finding["actions"] = [{"title": "Collect the missing evidence before changing anything",
+                                   "detail": "The proposed cause failed the evidence check, so every fix built on it is withheld.",
+                                   "risk": "The symptom continues while evidence is gathered.", "impact": "Avoids a fix aimed at the wrong cause.",
+                                   "validation": "Investigate again with the new evidence.", "rollback": "Not applicable: this changes no system."}]
         if finding.get("verdict") == "false_alarm":        # nothing left to excuse the alert, so it is not excused
             finding.update(verdict="inconclusive", severity="unknown", severity_basis="The case for a false alarm failed the evidence check.")
     else:

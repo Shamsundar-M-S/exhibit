@@ -21,8 +21,11 @@ Every tool call and every reasoning step, in order. Evidence numbers match the a
 | 15 | weigh | H3 Commit 4ef7a3f99c ("Fix typo in dashboard tile") on load-hub-manifest. Score -7.0. 91 min before the first sign; refuted: load-hub-manifest has no path to the failure; nothing in it is a known cause of this kind of failure | E21 |
 | 16 | weigh | H4 Commit 0eb704057e ("Raise log retention to 45 days") on customs-status-sync. Score -9.0. 31 h before the first sign; refuted: customs-status-sync has no path to the failure; nothing in it is a known cause of this kind of failure | E18 |
 | 17 | weigh | H5 Commit 8615915e53 ("Raise log retention to 45 days") on eta-serving-api. Score -9.0. 34 h before the first sign; refuted: trouble starts upstream of eta-serving-api; nothing in it is a known cause of this kind of failure | E17 |
-| 18 | conclude | Commit 13827e3499 ("Cost saving: right-size streaming workers") on scan-stream-loader caused the trouble at mart.hub_throughput. Confidence 95%, established. | E22, E14 |
-| 19 | verify | 11 claims checked, 0 removed. |  |
-| 20 | stop | Package ready. The agent stops here and waits for an engineer. |  |
+| 18 | tool | `metric_anomalies(components=10 components)` returned 8, 2 new | E2, E3, E5, E6, E8, E23, E24, E4 |
+| 19 | tool | `error_signatures(components=10 components)` returned 4, 1 new | E9, E11, E25, E14, E15, E16 |
+| 20 | tool | `changes(start="2026-11-11T04:19:01Z", components=["scan-stream-loader"])` returned 0, 0 new |  |
+| 21 | conclude | Commit 13827e3499 ("Cost saving: right-size streaming workers") on scan-stream-loader caused the trouble at mart.hub_throughput. Confidence 95%, established. | E22, E14 |
+| 22 | verify | 11 claims checked, 0 removed. |  |
+| 23 | stop | Package ready. The agent stops here and waits for an engineer. |  |
 
-Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 10.
+Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 13.

@@ -21,8 +21,11 @@ Every tool call and every reasoning step, in order. Evidence numbers match the a
 | 15 | weigh | H3 Commit ea542134d2 ("Add owner to on-call rota file") on scan-ingest-api. Score -7.0. 130 min before the first sign; refuted: scan-ingest-api has no path to the failure; nothing in it is a known cause of this kind of failure | E17 |
 | 16 | weigh | H4 Commit fc70242ecd ("Update runbook link in header comment") on eta-serving-api. Score -7.0. 160 min before the first sign; refuted: trouble starts upstream of eta-serving-api; nothing in it is a known cause of this kind of failure | E16 |
 | 17 | weigh | H5 Commit 1d962bf403 ("Add owner to on-call rota file") on scan-ingest-api. Score -8.0. 9 h before the first sign; refuted: scan-ingest-api has no path to the failure; nothing in it is a known cause of this kind of failure | E14 |
-| 18 | conclude | Commit 377dbede28 ("Speed up partner sync") on customs-status-sync caused the trouble at core.shipment_facts. Confidence 95%, established. | E18, E10, E3 |
-| 19 | verify | 10 claims checked, 0 removed. |  |
-| 20 | stop | Package ready. The agent stops here and waits for an engineer. |  |
+| 18 | tool | `metric_anomalies(components=10 components)` returned 5, 0 new | E3, E2, E5, E4, E6 |
+| 19 | tool | `error_signatures(components=10 components)` returned 3, 1 new | E19, E8, E10, E11, E12 |
+| 20 | tool | `changes(start="2026-11-21T08:12:01Z", components=["customs-status-sync"])` returned 0, 0 new |  |
+| 21 | conclude | Commit 377dbede28 ("Speed up partner sync") on customs-status-sync caused the trouble at core.shipment_facts. Confidence 95%, established. | E18, E10, E3 |
+| 22 | verify | 10 claims checked, 0 removed. |  |
+| 23 | stop | Package ready. The agent stops here and waits for an engineer. |  |
 
-Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 10.
+Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 13.

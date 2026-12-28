@@ -37,8 +37,9 @@ Severity: load-hub-manifest is the most critical affected component (medium). 3 
 
 ## Impact
 
-- Affected: load-hub-manifest, mart.hub_throughput, raw.hub_manifest
-- Depends on them, no effect seen yet: build-hub-throughput, hub-ops-dashboard
+- Directly affected, where trouble began: load-hub-manifest (first sign about 1 h 35 min before the alert).
+- Affected through them: mart.hub_throughput (first sign about 2 h 2 min before the alert), raw.hub_manifest (first sign about 2 h 2 min before the alert).
+- Downstream, checked and still normal: build-hub-throughput, hub-ops-dashboard.
 - mart.hub_throughput unassigned_share rose to 0.3851 in the hour from 2026-11-24T11:00:00Z, when about 0.004083 was expected. It first left its normal range in the hour from 2026-11-24T10:00:00Z (deviation score 99+, normal is below 6). [E2](#e2)
 - raw.hub_manifest null_rate rose to 0.3853 in the hour from 2026-11-24T11:00:00Z, when about 0.004757 was expected. It first left its normal range in the hour from 2026-11-24T10:00:00Z (deviation score 99+, normal is below 6). [E3](#e3)
 
@@ -46,8 +47,11 @@ Severity: load-hub-manifest is the most critical affected component (medium). 3 
 
 ### 1. Quarantine the bad input
 
-Hold the affected deliveries at hub-manifest-drop out of downstream builds, and ask the supplier for a corrected file.
+**PROPOSED - NOT APPLIED**
 
+Hold the affected deliveries at hub-manifest-drop out of downstream builds, and ask the supplier for a corrected file. [E2](#e2) [E3](#e3)
+
+- Before you start: The owner of hub-manifest-drop agrees.
 - Impact: Stops bad values from reaching mart.hub_throughput.
 - Risk: Leaving rows out makes totals low until corrected data arrives. Label the period as incomplete.
 - Validate: Profile the quarantined set and confirm that all bad values, and few good ones, are inside it.
@@ -55,8 +59,11 @@ Hold the affected deliveries at hub-manifest-drop out of downstream builds, and 
 
 ### 2. Add an input check that fails early
 
-Reject a delivery to hub-manifest-drop when its null rate or value range leaves the band seen over earlier days.
+**PROPOSED - NOT APPLIED**
 
+Reject a delivery to hub-manifest-drop when its null rate or value range leaves the band seen over earlier days. [E13](#e13) [E14](#e14)
+
+- Before you start: The first action is done and its validation passed.
 - Impact: The next bad delivery stops at the door.
 - Risk: A band set too tight blocks valid data. Run it in warn-only mode first.
 - Validate: Replay the last month of deliveries and count false rejections.
@@ -177,6 +184,6 @@ sha=d46883a253; deployed_at=2026-11-22T17:18:00Z; service=build-hub-throughput; 
 ## Provenance
 
 - Reasoner: causal-engine, no language model
-- Tool calls: 10. Evidence retrieved: 19, shown above: 10.
+- Tool calls: 12. Evidence retrieved: 19, shown above: 10.
 - Case fingerprint, same before and after the run: `9b43f6cfe46405b8`
-- Package fingerprint: `678559dd74e7469c`
+- Package fingerprint: `830dc38c037a0a80`

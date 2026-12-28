@@ -7,7 +7,7 @@
 | Signal | hub-ops-dashboard data_age_minutes is 202, above the alert threshold of 91.64 |
 | Time | 2026-11-19T12:02:00Z |
 | Verdict | Real incident |
-| Severity | SEV3 |
+| Severity | SEV2 |
 | Failure class | Data pipeline failure |
 | Root cause | Established |
 | Confidence | high (0.95) |
@@ -28,7 +28,7 @@ Why this confidence:
 - build-shipment-facts rows_written fell to 0 in the hour from 2026-11-19T10:00:00Z, when about 10,858 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 25, normal is below 6). [E2](#e2)
 - build-shipment-facts began logging a new error at 2026-11-19T09:19:41Z: run failed: no open slots in pool warehouse_pool; task timed out [E18](#e18)
 
-Severity: build-shipment-facts is the most critical affected component (high). 4 components show an effect and 4 more depend on them. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
+Severity: eta-serving-api is the most critical affected component (critical). 7 components show an effect and 1 more depend on them. No user-facing request failures were observed. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
 
 ## Causal chain
 
@@ -41,19 +41,30 @@ Severity: build-shipment-facts is the most critical affected component (high). 4
 
 ## Impact
 
-- Affected: build-shipment-facts, core.shipment_facts, hub-ops-dashboard, mart.hub_throughput
-- Depends on them, no effect seen yet: build-eta-features, build-hub-throughput, eta-serving-api, mart.eta_features
+- Directly affected, where trouble began: build-shipment-facts (first sign about 3 h 2 min before the alert).
+- Affected through them: build-eta-features (first sign about 3 h 2 min before the alert), core.shipment_facts (first sign about 3 h 2 min before the alert), eta-serving-api (first sign about 3 h 2 min before the alert), hub-ops-dashboard (first sign about 3 h 2 min before the alert), mart.eta_features (first sign about 3 h 2 min before the alert), mart.hub_throughput (first sign about 3 h 2 min before the alert).
+- Downstream, checked and still normal: build-hub-throughput.
+- build-eta-features rows_written fell to 0 in the hour from 2026-11-19T09:00:00Z, when about 8,752 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 25, normal is below 6). [E27](#e27)
 - build-shipment-facts rows_written fell to 0 in the hour from 2026-11-19T10:00:00Z, when about 10,858 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 25, normal is below 6). [E2](#e2)
 - core.shipment_facts freshness_minutes rose to 193 in the hour from 2026-11-19T11:00:00Z, when about 12.24 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6). [E3](#e3)
+- eta-serving-api feature_age_minutes rose to 199 in the hour from 2026-11-19T11:00:00Z, when about 16.71 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6). [E28](#e28)
 - hub-ops-dashboard data_age_minutes rose to 202 in the hour from 2026-11-19T11:00:00Z, when about 17.79 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6). [E5](#e5)
+- mart.eta_features freshness_minutes rose to 194 in the hour from 2026-11-19T11:00:00Z, when about 12.61 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6). [E29](#e29)
 - mart.hub_throughput freshness_minutes rose to 196 in the hour from 2026-11-19T11:00:00Z, when about 11.76 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6). [E6](#e6)
 
 ## Recommendation (proposals only)
 
+Where to look:
+
+- Resource: `projects/parcelgrid-data-prod/dags/build-shipment-facts` [E21](#e21)
+
 ### 1. Free the blocked schedule
 
-Pause or throttle what administrative action composer.dagRuns.trigger [E21] started so that scheduled runs of build-shipment-facts get their slots back.
+**PROPOSED - NOT APPLIED**
 
+Pause or throttle what administrative action composer.dagRuns.trigger [E21] started so that scheduled runs of build-shipment-facts get their slots back. [E21](#e21) [E18](#e18)
+
+- Before you start: The owner of build-shipment-facts agrees. No later change to it is on record.
 - Impact: Scheduled runs resume and hub-ops-dashboard catches up within a few cycles.
 - Risk: A stopped backfill leaves a partly filled range. Record where it stopped.
 - Validate: Queue time returns to baseline and the next two scheduled runs finish on time.
@@ -61,8 +72,11 @@ Pause or throttle what administrative action composer.dagRuns.trigger [E21] star
 
 ### 2. Separate bulk work from scheduled work
 
-Give backfills their own pool with a small limit and a lower priority.
+**PROPOSED - NOT APPLIED**
 
+Give backfills their own pool with a small limit and a lower priority. [E21](#e21) [E18](#e18)
+
+- Before you start: The first action is done and its validation passed.
 - Impact: Stops the same contention from returning.
 - Risk: Backfills take longer.
 - Validate: Start a small test backfill and confirm that scheduled queue time does not move.
@@ -88,9 +102,12 @@ Give backfills their own pool with a small limit and a lower priority.
 | Time (UTC) | Event | |
 |---|---|---|
 | 2026-11-19T08:31:00Z | Administrative action composer.dagRuns.trigger on build-shipment-facts | [E21](#e21) |
+| 2026-11-19T09:00:00Z | build-eta-features: rows_written leaves its normal range at some point in the hour that starts here | [E27](#e27) |
 | 2026-11-19T09:00:00Z | build-shipment-facts: rows_written leaves its normal range at some point in the hour that starts here | [E2](#e2) |
 | 2026-11-19T09:00:00Z | core.shipment_facts: freshness_minutes leaves its normal range at some point in the hour that starts here | [E3](#e3) |
+| 2026-11-19T09:00:00Z | eta-serving-api: feature_age_minutes leaves its normal range at some point in the hour that starts here | [E28](#e28) |
 | 2026-11-19T09:00:00Z | hub-ops-dashboard: data_age_minutes leaves its normal range at some point in the hour that starts here | [E5](#e5) |
+| 2026-11-19T09:00:00Z | mart.eta_features: freshness_minutes leaves its normal range at some point in the hour that starts here | [E29](#e29) |
 | 2026-11-19T09:00:00Z | mart.hub_throughput: freshness_minutes leaves its normal range at some point in the hour that starts here | [E6](#e6) |
 | 2026-11-19T09:19:41Z | build-shipment-facts logs a new error: run failed: no open slots in pool warehouse_pool; task timed out (3 by the time of the signal) | [E18](#e18) |
 | 2026-11-19T09:23:58Z | build-shipment-facts logs a new error: Task build-shipment-facts queued for 51 min: no open slots in pool warehouse_pool (40 of 40 used) (9 by the time of the signal) | [E15](#e15) |
@@ -144,6 +161,24 @@ core.shipment_facts freshness_minutes rose to 193 in the hour from 2026-11-19T11
 
 ```text
 mart.hub_throughput freshness_minutes rose to 196 in the hour from 2026-11-19T11:00:00Z, when about 11.76 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6)
+```
+
+<a id="e27"></a>**E27** shift, 2026-11-19T09:00:00Z, `telemetry/metrics.csv (180 points)`
+
+```text
+build-eta-features rows_written fell to 0 in the hour from 2026-11-19T09:00:00Z, when about 8,752 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 25, normal is below 6)
+```
+
+<a id="e28"></a>**E28** shift, 2026-11-19T09:00:00Z, `telemetry/metrics.csv (180 points)`
+
+```text
+eta-serving-api feature_age_minutes rose to 199 in the hour from 2026-11-19T11:00:00Z, when about 16.71 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6)
+```
+
+<a id="e29"></a>**E29** shift, 2026-11-19T09:00:00Z, `telemetry/metrics.csv (180 points)`
+
+```text
+mart.eta_features freshness_minutes rose to 194 in the hour from 2026-11-19T11:00:00Z, when about 12.61 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6)
 ```
 
 <a id="e1"></a>**E1** doc, 2026-11-19T12:02:00Z, `signal.json:1`
@@ -205,6 +240,6 @@ sha=d20f8d2425; deployed_at=2026-11-17T12:14:00Z; service=load-hub-manifest; aut
 ## Provenance
 
 - Reasoner: causal-engine, no language model
-- Tool calls: 10. Evidence retrieved: 26, shown above: 13.
+- Tool calls: 13. Evidence retrieved: 32, shown above: 16.
 - Case fingerprint, same before and after the run: `6a2ad2e5807cdd1d`
-- Package fingerprint: `bf1112d7e3946c49`
+- Package fingerprint: `3c5e7fd880bbb481`

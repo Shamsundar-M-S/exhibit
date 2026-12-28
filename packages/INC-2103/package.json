@@ -1,5 +1,5 @@
 {
- "schema": "exhibit.approval-package/1",
+ "schema": "exhibit.approval-package/2",
  "case_id": "INC-2103",
  "revision": 1,
  "approval": {
@@ -21,7 +21,7 @@
  "assessment": {
   "verdict": "real_incident",
   "severity": "SEV2",
-  "severity_basis": "eta-serving-api is the most critical affected component (critical). 7 components show an effect and 3 more depend on them. No user-facing request failures were observed. The first sign came 2 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.",
+  "severity_basis": "eta-serving-api is the most critical affected component (critical). 9 components show an effect and 1 more depend on them. No user-facing request failures were observed. The first sign came 2 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.",
   "failure_class": "auth_connectivity",
   "failure_class_title": "Authentication, permissions or connectivity",
   "reasons": [
@@ -552,15 +552,90 @@
    "build-shipment-facts",
    "core.shipment_facts",
    "eta-serving-api",
+   "hub-ops-dashboard",
    "mart.eta_features",
+   "mart.hub_throughput",
    "raw.scan_events",
    "scan-stream-loader"
   ],
   "at_risk": [
-   "build-hub-throughput",
-   "hub-ops-dashboard",
-   "mart.hub_throughput"
+   "build-hub-throughput"
   ],
+  "detail": {
+   "affected": [
+    {
+     "component": "build-eta-features",
+     "how": "indirect",
+     "since": "2026-11-30T12:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E2"
+    },
+    {
+     "component": "build-shipment-facts",
+     "how": "indirect",
+     "since": "2026-11-30T12:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E3"
+    },
+    {
+     "component": "core.shipment_facts",
+     "how": "indirect",
+     "since": "2026-11-30T12:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E4"
+    },
+    {
+     "component": "eta-serving-api",
+     "how": "indirect",
+     "since": "2026-11-30T12:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E6"
+    },
+    {
+     "component": "hub-ops-dashboard",
+     "how": "indirect",
+     "since": "2026-11-30T12:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E26"
+    },
+    {
+     "component": "mart.eta_features",
+     "how": "indirect",
+     "since": "2026-11-30T12:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E7"
+    },
+    {
+     "component": "mart.hub_throughput",
+     "how": "indirect",
+     "since": "2026-11-30T12:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E27"
+    },
+    {
+     "component": "raw.scan_events",
+     "how": "indirect",
+     "since": "2026-11-30T12:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E9"
+    },
+    {
+     "component": "scan-stream-loader",
+     "how": "direct",
+     "since": "2026-11-30T12:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E12"
+    }
+   ],
+   "checked_normal": [
+    "build-hub-throughput"
+   ],
+   "not_measured": [],
+   "also_misbehaving": [
+    "scan-events"
+   ],
+   "dependency_map_supplied": true
+  },
   "measured": [
    {
     "statement": "build-eta-features rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 10,700 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6).",
@@ -599,11 +674,29 @@
     ]
    },
    {
+    "statement": "hub-ops-dashboard data_age_minutes rose to 136 in the hour from 2026-11-30T13:00:00Z, when about 18.56 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 80, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E26"
+     }
+    ]
+   },
+   {
     "statement": "mart.eta_features freshness_minutes rose to 132 in the hour from 2026-11-30T13:00:00Z, when about 11.89 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 92, normal is below 6).",
     "kind": "observation",
     "citations": [
      {
       "evidence": "E7"
+     }
+    ]
+   },
+   {
+    "statement": "mart.hub_throughput freshness_minutes rose to 131 in the hour from 2026-11-30T13:00:00Z, when about 12.91 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 84, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E27"
      }
     ]
    },
@@ -630,17 +723,7 @@
    "nodes": [
     {
      "name": "build-hub-throughput",
-     "role": "at_risk",
-     "evidence": null
-    },
-    {
-     "name": "hub-ops-dashboard",
-     "role": "at_risk",
-     "evidence": null
-    },
-    {
-     "name": "mart.hub_throughput",
-     "role": "at_risk",
+     "role": "between",
      "evidence": null
     },
     {
@@ -664,9 +747,19 @@
      "evidence": "E6"
     },
     {
+     "name": "hub-ops-dashboard",
+     "role": "affected",
+     "evidence": "E26"
+    },
+    {
      "name": "mart.eta_features",
      "role": "affected",
      "evidence": "E7"
+    },
+    {
+     "name": "mart.hub_throughput",
+     "role": "affected",
+     "evidence": "E27"
     },
     {
      "name": "raw.scan_events",
@@ -685,10 +778,6 @@
      "mart.hub_throughput"
     ],
     [
-     "mart.hub_throughput",
-     "hub-ops-dashboard"
-    ],
-    [
      "build-eta-features",
      "mart.eta_features"
     ],
@@ -698,15 +787,19 @@
     ],
     [
      "core.shipment_facts",
-     "build-hub-throughput"
+     "build-eta-features"
     ],
     [
      "core.shipment_facts",
-     "build-eta-features"
+     "build-hub-throughput"
     ],
     [
      "mart.eta_features",
      "eta-serving-api"
+    ],
+    [
+     "mart.hub_throughput",
+     "hub-ops-dashboard"
     ],
     [
      "raw.scan_events",
@@ -752,8 +845,18 @@
   },
   {
    "time": "2026-11-30T12:00:00Z",
+   "event": "hub-ops-dashboard: data_age_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E26"
+  },
+  {
+   "time": "2026-11-30T12:00:00Z",
    "event": "mart.eta_features: freshness_minutes leaves its normal range at some point in the hour that starts here",
    "evidence": "E7"
+  },
+  {
+   "time": "2026-11-30T12:00:00Z",
+   "event": "mart.hub_throughput: freshness_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E27"
   },
   {
    "time": "2026-11-30T12:00:00Z",
@@ -787,24 +890,43 @@
   }
  ],
  "recommendation": {
+  "status": "PROPOSED - NOT APPLIED",
+  "where": {
+   "resource": "projects/parcelgrid-data-prod",
+   "evidence": "E18"
+  },
   "actions": [
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Restore the access that scan-stream-loader needs",
     "detail": "Undo administrative action google.iam.admin.v1.SetIamPolicy [E18]. Grant only the specific role or network path that the failing call names, through the normal access-change process.",
     "risk": "Restoring a broad role can undo a deliberate security tightening. Ask the owner of the change why it was made first.",
     "impact": "scan-stream-loader resumes on its next attempt. Queued input is processed then.",
     "validation": "Use the policy troubleshooter or a connectivity test for the exact principal, permission and resource before touching production.",
-    "rollback": "Remove the binding or rule again. Both are recorded in the audit log."
+    "rollback": "Remove the binding or rule again. Both are recorded in the audit log.",
+    "prerequisite": "The owner of scan-stream-loader agrees. No later change to it is on record.",
+    "because": [
+     "E18",
+     "E15"
+    ]
    },
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Replay the missed window",
     "detail": "Once access works, re-run scan-stream-loader for the hours it failed and let its readers catch up.",
     "risk": "A large catch-up can hit quota. Replay in bounded batches.",
     "impact": "Clears the staleness seen at mart.eta_features.",
     "validation": "Freshness returns to its normal range and hourly row counts match the source.",
-    "rollback": "Stop the replay. Loads are per partition, so completed hours are safe."
+    "rollback": "Stop the replay. Loads are per partition, so completed hours are safe.",
+    "prerequisite": "The first action is done and its validation passed.",
+    "because": [
+     "E2",
+     "E3",
+     "E5"
+    ]
    }
   ],
+  "withheld": [],
   "proposed_change": null,
   "note": "Proposals for an engineer. Nothing here has been applied."
  },
@@ -962,6 +1084,34 @@
    }
   },
   {
+   "id": "E26",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-30T12:00:00Z",
+   "component": "hub-ops-dashboard",
+   "source": "telemetry/metrics.csv (182 points)",
+   "text": "hub-ops-dashboard data_age_minutes rose to 136 in the hour from 2026-11-30T13:00:00Z, when about 18.56 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 80, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "hub-ops-dashboard",
+    "metric": "data_age_minutes"
+   }
+  },
+  {
+   "id": "E27",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-30T12:00:00Z",
+   "component": "mart.hub_throughput",
+   "source": "telemetry/metrics.csv (182 points)",
+   "text": "mart.hub_throughput freshness_minutes rose to 131 in the hour from 2026-11-30T13:00:00Z, when about 12.91 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 84, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "mart.hub_throughput",
+    "metric": "freshness_minutes"
+   }
+  },
+  {
    "id": "E11",
    "type": "computed",
    "kind": "shift",
@@ -1034,6 +1184,20 @@
    "source": "changes/commits.json:3",
    "text": "sha=db16d200b2; deployed_at=2026-11-29T11:00:00Z; service=build-shipment-facts; author.name=<PERSON#3>; author.email=<EMAIL#4>; message=Add owner to on-call rota file; files=build-shipment-facts/OWNERS; diff=--- a/build-shipment-facts/OWNERS\n+++ b/build-shipment-facts/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
    "sha256_16": "60412f23d799971b"
+  },
+  {
+   "id": "E5",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-30T12:00:00Z",
+   "component": "core.shipment_facts",
+   "source": "telemetry/metrics.csv (182 points)",
+   "text": "core.shipment_facts rows_added fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "core.shipment_facts",
+    "metric": "rows_added"
+   }
   }
  ],
  "provenance": {
@@ -1042,9 +1206,9 @@
    "name": "causal-engine",
    "model": null
   },
-  "tool_calls": 10,
-  "evidence_retrieved": 25,
+  "tool_calls": 13,
+  "evidence_retrieved": 30,
   "case_fingerprint_sha256": "e966fcd4fe5f04d9520ee4ed9b37b80511382b7d97dee7c0b4d2b5f138cb5f2f"
  },
- "package_sha256": "c33d63b4e80cb65e3f28f6006686bf890ac9568d1c89d27e63e535b39f4d8ccb"
+ "package_sha256": "83e0b606e57cefad25ea5fe0ae3c72372e68098481de6c8b5c0a1dec7d2f63c2"
 }

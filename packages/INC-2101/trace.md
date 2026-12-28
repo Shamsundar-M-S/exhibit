@@ -21,8 +21,11 @@ Every tool call and every reasoning step, in order. Evidence numbers match the a
 | 15 | weigh | H3 Commit 211670eae6 ("Add owner to on-call rota file") on scan-ingest-api. Score -2.0. 58 h before the first sign; scan-ingest-api feeds the first broken link; nothing in it is a known cause of this kind of failure; the error was never logged before it | E22, E19, E16 |
 | 16 | weigh | H4 Commit 39c200661f ("Add owner to on-call rota file") on scan-stream-loader. Score -2.0. 29 h before the first sign; scan-stream-loader feeds the first broken link; nothing in it is a known cause of this kind of failure; the error was never logged before it | E23, E19, E16 |
 | 17 | weigh | H5 Commit 2e8d28a790 ("Raise log retention to 45 days") on build-hub-throughput. Score -7.0. 135 min before the first sign; refuted: trouble starts upstream of build-hub-throughput; nothing in it is a known cause of this kind of failure | E27 |
-| 18 | conclude | Commit d6089065c3 ("Align event naming: rename field scan_ts to scanned_at") on scan-ingest-api caused the trouble at eta-serving-api. Confidence 95%, established. | E28, E19, E16, E29 |
-| 19 | verify | 11 claims checked, 0 removed. |  |
-| 20 | stop | Package ready. The agent stops here and waits for an engineer. |  |
+| 18 | tool | `metric_anomalies(components=8 components)` returned 11, 4 new | E31, E4, E7, E30, E6, E2, E3, E5 and 3 more |
+| 19 | tool | `error_signatures(components=8 components)` returned 4, 0 new | E11, E14, E19, E16, E20, E21, E17, E18 |
+| 20 | tool | `changes(start="2026-11-23T11:30:01Z", components=["scan-ingest-api"])` returned 0, 0 new |  |
+| 21 | conclude | Commit d6089065c3 ("Align event naming: rename field scan_ts to scanned_at") on scan-ingest-api caused the trouble at eta-serving-api. Confidence 95%, established. | E28, E19, E16, E29 |
+| 22 | verify | 11 claims checked, 0 removed. |  |
+| 23 | stop | Package ready. The agent stops here and waits for an engineer. |  |
 
-Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 10.
+Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 13.

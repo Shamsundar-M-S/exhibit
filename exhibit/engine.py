@@ -51,6 +51,7 @@ _BACKPRESSURE = re.compile(r"unacked|backlog|queue|pending|lag\b|_lag", re.I)
 _WORD = re.compile(r"[A-Za-z_][\w./-]{3,}|(?<![\w.])\d+\.\d+\.\d+(?![\w.])|(?<=[A-Za-z]:)\d{4,5}(?!\d)|(?<![\w.:-])\d{4,6}(?![\w.:-])")
 _MONITOR = re.compile(r"threshold|alert.{0,12}polic|monitor", re.I)
 OTHER = "unclassified"     # the fallback class: a clear failure whose wording is not in the knowledge file
+_DAMAGE = {"wrong_output": "wrong or duplicated output", "missing_output": "missing output", "rejected_input": "rejected records", "stale_output": "late output"}
 _SEV_RANK = {"critical": 3, "high": 2, "medium": 1, "low": 0}
 
 
@@ -96,6 +97,9 @@ class Engine:
         self.tb, self.case, self.now = tb, tb.case, tb.now
         self.ruled_out = [r.lower() for r in ruled_out]
         self.gaps: list[dict] = []
+        self.withheld: list[dict] = []         # repairs not proposed, because nothing shows the damage they repair
+        self.spread: list[dict] = []           # odd metrics below the failure that the alert's own branch does not show
+        self.spread_errors: list[dict] = []
 
     # -- main line --------------------------------------------------------------
 
@@ -579,6 +583,7 @@ class Engine:
             h["status"] = ("leading" if h is top else "ruled out by reviewer" if h["ruled_out"] else "refuted" if refuted else
                            "possible" if h["score"] >= UNKNOWN_SCORE - 1.5 else "unlikely")
         chain = self._chain(top) if top and status != "not_established" else []
+        self._look_below()
         affected, at_risk, sev, sev_why = self._severity()
         if not real:
             self.gaps.append({"missing": "Any metric, log or run record that shows the reported symptom",
@@ -602,8 +607,9 @@ class Engine:
                                 "tests": {k: {"result": v[0], "note": v[1], "weight": WEIGHTS[k][v[0]]} for k, v in h["tests"].items()},
                                 "evidence": h["cites"]} for h in hyps[:8]],
                 "timeline": self._timeline(top["cites"] if top else []), "affected": affected, "at_risk": at_risk, "gaps": self.gaps,
+                "impact_detail": self._detail(affected, at_risk),
                 "measured": self._measured(affected), "map": self._map(affected, at_risk),
-                "actions": lead_actions, "proposed_change": patch, "cause_ids": top["cites"][:1] if top else []}
+                "actions": lead_actions, "withheld": self.withheld, "where": self._where(top, status), "proposed_change": patch, "cause_ids": top["cites"][:1] if top else []}
 
     def _root_statement(self, top: dict | None, status: str) -> str:
         if not top:
@@ -649,16 +655,28 @@ class Engine:
                               "why_it_matters": "This step is inferred from the dependency map, not observed."})
         return out
 
+    def _look_below(self) -> None:
+        """Measure everything downstream of the failure. The alert sits on one branch, and the damage may be on others."""
+        down = {c for l in self.locus for c in self.case.reach(l, "down")}
+        looked = {m["id"] for m in self.metrics}
+        if down - set(self.locus):
+            since = (self.onset or self.now) - 2 * HOUR        # older trouble is not this failure's doing
+            self.spread = [m for m in self.tb.call("metric_anomalies", components=sorted(down)) if m["id"] not in looked and m["onset"] >= since]
+            known = {e["id"] for e in self.errors}
+            self.spread_errors = [e for e in self.tb.call("error_signatures", components=sorted(down)) if e["id"] not in known and self._is_new(e) and e["first_ts"] >= since]
+
     def _severity(self) -> tuple[list[str], list[str], str, str]:
         down: set[str] = set()
         for l in self.locus:
             down |= set(self.case.reach(l, "down"))
-        sick = {m["component"] for m in self.metrics} | {e["component"] for e in self.errors if e["classes"]}
+        sick = {x["component"] for x in self.metrics + self.spread + self.errors + self.spread_errors}
+        if self.symptom in down:
+            sick.add(self.symptom)                             # the alert itself is an observed effect
         affected = sorted((down & sick) | (set(self.locus) & sick)) or ([self.symptom] if self.symptom else [])
         at_risk = sorted(down - sick)
         rank = lambda c: _SEV_RANK.get(str(self.case.nodes.get(c, {}).get("criticality", "medium")).lower(), 1)
         worst = max(affected, key=rank, default=None)
-        failing = [m for m in self.metrics if m["component"] in affected and rank(m["component"]) == 3 and re.search(r"error|request|availab", m["metric"])]
+        failing = [m for m in self.metrics + self.spread if m["component"] in affected and rank(m["component"]) == 3 and re.search(r"error|request|availab", m["metric"])]
         if worst is None:
             return [], [], "unknown", "Nothing in scope could be assessed."
         level = rank(worst)
@@ -680,7 +698,7 @@ class Engine:
                 if not limit:
                     continue
                 words = {w for w in re.findall(r"[a-z]{3,}", k.lower())} - {"sla", "slo", "slas", "slos", "max", "min", "minutes", "seconds"}
-                m = next((m for m in self.metrics if m["component"] == c and words & set(re.findall(r"[a-z]{3,}", m["metric"].lower()))), None)
+                m = next((m for m in self.metrics + self.spread if m["component"] == c and words & set(re.findall(r"[a-z]{3,}", m["metric"].lower()))), None)
                 if m is None:
                     said.append(f"{c} has a service level ({k} {v}), and no abnormal metric supplied measures it.")
                 else:
@@ -691,12 +709,26 @@ class Engine:
 
     def _measured(self, affected: list[str]) -> list[dict]:
         """The clearest abnormal reading of each affected component: the size of the effect, with its evidence."""
-        best = [max(ms, key=lambda m: m["z"]) for c in affected if (ms := [m for m in self.metrics if m["component"] == c])]
+        best = [max(ms, key=lambda m: m["z"]) for c in affected if (ms := [m for m in self.metrics + self.spread if m["component"] == c])]
         return [claim(m["text"] + ".", [m["id"]]) for m in sorted(best, key=lambda m: m["onset"])]
+
+    def _detail(self, affected: list[str], at_risk: list[str]) -> dict:
+        """Who is hit first, who is hit through them, who was checked and is fine, and who nobody measured."""
+        measured = {r.component for r in self.case.records if r.kind == "metric"}
+        seen = sorted([(m["onset"], m["component"], m["id"]) for m in self.metrics + self.spread] +
+                      [(e["first_ts"], e["component"], e["id"]) for e in self.errors + self.spread_errors], key=lambda x: x[0])
+        rows = []
+        for c in affected:
+            first = next((x for x in seen if x[1] == c), None)
+            rows.append({"component": c, "how": "direct" if c in self.locus else "indirect", "since": iso(first[0]) if first else None,
+                         "minutes_until_alert": max(0, int((self.now - first[0]) // 60)) if first else None, "evidence": first[2] if first else self.signal_id})
+        placed = set(affected) | set(at_risk)
+        return {"affected": rows, "checked_normal": [c for c in at_risk if c in measured], "not_measured": [c for c in at_risk if c not in measured],
+                "also_misbehaving": sorted({x[1] for x in seen if x[1]} - placed), "dependency_map_supplied": bool(self.case.edges)}
 
     def _map(self, affected: list[str], at_risk: list[str]) -> dict:
         """The part of the dependency map the failure touches, for drawing."""
-        seen = {x["component"]: x["id"] for x in [*reversed(self.metrics), *reversed(self.errors)]}
+        seen = {x["component"]: x["id"] for x in [*reversed(self.spread_errors), *reversed(self.spread), *reversed(self.metrics), *reversed(self.errors)]}
         role = {**{c: "at_risk" for c in at_risk}, **{c: "affected" for c in affected}, **{c: "start" for c in self.locus}}
         for l in self.locus:                                   # a silent step between two sick ones is part of the route
             for c in affected:
@@ -706,10 +738,10 @@ class Engine:
 
     def _timeline(self, main: list[str]) -> list[dict]:
         rows = []
-        for e in self.errors:
+        for e in self.errors + self.spread_errors:
             rows.append((e["first_ts"], f"{e['component']} logs a new {e['severity'].lower()}: {e['short'][:150]} ({e['count']} by the time of the signal)", e["id"]))
         first: dict[str, dict] = {}
-        for m in self.metrics:
+        for m in self.metrics + self.spread:
             if m["component"] not in first or m["z"] > first[m["component"]]["z"]:
                 first[m["component"]] = m
         rows += [(m["onset"], f"{m['component']}: {m['metric']} leaves its normal range at some point in the {'hour' if m['step'] == HOUR else 'interval'} that starts here", m["id"]) for m in first.values()]
@@ -736,11 +768,72 @@ class Engine:
         k = KNOWLEDGE[top["class"]]
         fill = {"component": top["component"] or "the affected component", "symptom": self.symptom or "the reported symptom",
                 "cause": self._cause_label(top)}
-        chosen = list(k["actions"])
+        chosen, damage = list(k["actions"]), self._damage()
         if top["origin"] != "change" and "no_change" in k:
             chosen = [k["no_change"]] + chosen[1:]
-        patch = self._reverse_patch(top)
-        return [{f: str(a[f]).format(**fill) for f in ("title", "detail", "risk", "impact", "validation", "rollback")} for a in chosen], patch
+        elif "never_ran" in k and "wrong_output" not in damage and self._refused(top):
+            chosen = [k["never_ran"]] + chosen[1:]
+        out = []
+        for a in chosen:
+            row = {f: str(a[f]).format(**fill) for f in ("title", "detail", "risk", "impact", "validation", "rollback")}
+            needs = a.get("needs", [])
+            because = next((damage[n] for n in needs if n in damage), None)
+            if needs and not because:                          # no sign of that damage, so no repair for it
+                self.withheld.append({"title": row["title"], "why": "No evidence of " + " or ".join(_DAMAGE[n] for n in needs) + " was found in the metrics supplied"})
+                continue
+            out.append({**row, "prerequisite": "The first action is done and its validation passed." if out else self._prerequisite(top, status), "because": because or top["cites"][:2]})
+        return out, self._reverse_patch(top)
+
+    def _damage(self) -> dict[str, list[str]]:
+        """What the metrics show happened to the data itself. Repairs are proposed only for damage that was seen."""
+        out: dict[str, list[str]] = {}
+        for m in self.metrics + self.spread:
+            up = m["expected"] is not None and m["value"] > m["expected"]
+            name = m["metric"].lower()
+            for kind, hit in (("wrong_output", up and re.search(r"duplicate|null|missing|invalid|unassigned|(?:^|_)rows?(?:_|$)|row_?count|volume|total", name) and not re.search(r"reject|dead", name)),
+                              ("rejected_input", up and re.search(r"reject|dead.?letter|dropped", name)),
+                              ("missing_output", not up and re.search(r"(?:^|_)rows?(?:_|$)|row_?count|volume|total|written|added|loaded|processed", name)),
+                              ("stale_output", up and re.search(r"fresh|age|lag|stale|delay|unacked|backlog", name))):
+                if hit:
+                    out.setdefault(kind, []).append(m["id"])
+        return {k: v[:3] for k, v in out.items()}
+
+    def _refused(self, top: dict) -> bool:
+        """Did the step fail before it wrote anything, as a statement that does not parse does?"""
+        return any(e["component"] in {top["component"], *self.voices} and re.search(r"syntax error|invalidquery|unrecognized name|ambiguous column|parse error|compilation error", e["text"], re.I)
+                   for e in self.errors)
+
+    def _prerequisite(self, top: dict, status: str) -> str:
+        if status == "probable":
+            return "Confirm the cause first, because it is only probable." + (f" Still missing: {self.gaps[-1]['missing']}." if self.gaps else "")
+        if top["origin"] != "change":
+            return f"The owner of {top['component'] or 'the affected component'} agrees."
+        later = [c for c in self.tb.call("changes", start=top["at"] + 1, components=[top["component"]])] if top["component"] else []
+        later = [c for c in later if c["id"] not in top["cites"]]
+        return (f"Check these later changes to {top['component']} first, since undoing an earlier one may disturb them: {', '.join(c['id'] for c in later[:4])}." if later else
+                f"The owner of {top['component'] or 'the change'} agrees. No later change to it is on record.")
+
+    def _where(self, top: dict | None, status: str) -> dict:
+        """The exact place to look: repository, file and line, each only when a record states it."""
+        if not top or status == "not_established":
+            return {}
+        out: dict = {}
+        if top["origin"] == "change":
+            led = self.tb.ledger[top["cites"][0]]
+            r = next(r for r in self.case.records if r.source == led["source"] and r.sha == led["sha256_16"])
+            f = {k.rsplit(".", 1)[-1].lower(): v for k, v in r.fields.items()}
+            diff = self._diff(led)
+            files = list(dict.fromkeys(x for x in re.findall(r"^\+\+\+ (?:b/)?(\S+)", diff, re.M) if x != "/dev/null"))
+            line = re.search(r"^@@ -\d+(?:,\d+)? \+(\d+)", diff, re.M)
+            out = {"repository": f.get("repository") or f.get("repo"), "commit": f.get("sha") or f.get("commit"), "files": files,
+                   "line": int(line.group(1)) if line and len(files) == 1 else None, "resource": f.get("resourcename"), "evidence": led["id"]}
+        for e in self.errors:                                  # what the failure itself points at
+            at = re.search(r"([\w./-]+\.\w{1,5})\"?, line (\d+)", e["text"]) if e["component"] in self.voices else None
+            spot = re.search(r"\bat \[(\d+):(\d+)\]", e["text"]) if e["component"] in self.voices else None
+            if at or spot:
+                out["error_points_to"] = {"text": f"{at.group(1)}, line {at.group(2)}" if at else f"line {spot.group(1)}, column {spot.group(2)} of the query run by {e['component']}", "evidence": e["id"]}
+                break
+        return {k: v for k, v in out.items() if v}
 
     def _cause_label(self, top: dict) -> str:
         r = self.tb.ledger[top["cites"][0]]
@@ -756,7 +849,31 @@ class Engine:
         diff = next((v for k, v in r.fields.items() if k.rsplit(".", 1)[-1].lower() in ("diff", "patch")), None)
         if not diff:
             return None
-        body = [l for l in str(diff).splitlines() if l[:1] in "+-" and not l.startswith(("+++", "---"))]
-        head = [l for l in str(diff).splitlines() if l.startswith("+++")]
-        path = head[0][6:] if head else "file"
-        return "\n".join([f"--- a/{path}", f"+++ b/{path}", "@@ proposed revert, not applied @@"] + ["-" + l[1:] for l in body if l[0] == "+"] + ["+" + l[1:] for l in body if l[0] == "-"])
+        out, minus, plus, old = ["# PROPOSED - NOT APPLIED. The cited change turned around, for review."], [], [], None
+
+        def flush():
+            out.extend(["-" + l for l in minus] + ["+" + l for l in plus])
+            minus.clear()
+            plus.clear()
+        lines = str(diff).splitlines()
+        for i, l in enumerate(lines):
+            if l.startswith("--- ") and i + 1 < len(lines) and lines[i + 1].startswith("+++ "):
+                flush()
+                old = l[4:].strip()
+            elif l.startswith("+++ ") and old is not None:
+                new, side = l[4:].strip(), lambda p, w: p if p == "/dev/null" else f"{w}/{re.sub(r'^[ab]/', '', p)}"
+                out += [f"--- {side(new, 'a')}", f"+++ {side(old, 'b')}"]
+                old = None
+            elif l.startswith("@@"):
+                flush()
+                span = re.match(r"@@ -(\S+) \+(\S+) @@", l)
+                out.append(f"@@ -{span.group(2)} +{span.group(1)} @@" if span else "@@")
+            elif l[:1] == "+":
+                minus.append(l[1:])
+            elif l[:1] == "-":
+                plus.append(l[1:])
+            elif l[:1] == " " or not l:
+                flush()
+                out.append(l)
+        flush()
+        return "\n".join(out)

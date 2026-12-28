@@ -1,5 +1,5 @@
 {
- "schema": "exhibit.approval-package/1",
+ "schema": "exhibit.approval-package/2",
  "case_id": "INC-2109",
  "revision": 1,
  "approval": {
@@ -110,6 +110,7 @@
  "impact": {
   "affected": [],
   "at_risk": [],
+  "detail": {},
   "measured": [],
   "dependency_map": {}
  },
@@ -171,8 +172,11 @@
   }
  ],
  "recommendation": {
+  "status": "PROPOSED - NOT APPLIED",
+  "where": {},
   "actions": [
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Annotate the alert and leave the platform alone",
     "detail": "Link the notice to the alert on raw.scan_events. Teach the monitor to read the same calendar, so that it compares like with like.",
     "risk": "A muted alert can hide a real fault that starts in the same window. Keep an error-rate alert active.",
@@ -181,6 +185,7 @@
     "rollback": "Restore the previous alert rule from version control."
    }
   ],
+  "withheld": [],
   "proposed_change": null,
   "note": "Proposals for an engineer. Nothing here has been applied."
  },
@@ -356,5 +361,5 @@
   "evidence_retrieved": 16,
   "case_fingerprint_sha256": "109f55c6ba1ebb989fb606b139d233622d315f7c8a1956bcbadb14243ac6a1bf"
  },
- "package_sha256": "db5811b292bea39ca2658b2ab991040a9a12367e2ce72f92aa7d63c6e0eeaadf"
+ "package_sha256": "17df5ef8ed0bdbafc1f927e681acab33ce2f8a64ac6af4fa986edbcc61b9b9b2"
 }

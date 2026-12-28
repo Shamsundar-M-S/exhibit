@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import gate
 from .evidence import Case
-from .investigate import investigate
+from .investigate import investigate, what_if
 from .package import STATUS_TEXT, VERDICT_TEXT, to_markdown
 from .providers import PROVIDERS, ProviderError
 
@@ -125,6 +125,25 @@ def _inspect(a) -> int:
     return 0
 
 
+def _whatif(a) -> int:
+    folder = _cases([a.case])[0]
+    try:
+        pkg = gate.load(Path(a.out) / folder.name)
+        r = what_if(folder, pkg, a.without)
+    except FileNotFoundError:
+        raise SystemExit(f"No package for {folder.name} yet. Run: exhibit investigate {a.case}")
+    except (gate.GateError, ValueError) as e:
+        raise SystemExit(str(e))
+    print(f"{folder.name} without {', '.join(a.without)} ({r['removed_records']} record{'' if r['removed_records'] == 1 else 's'} left out in memory only)\n")
+    for k in r["before"]:
+        same = r["before"][k] == r["after"][k]
+        print(f"  {k.replace('_', ' '):<14} {r['before'][k]}" + ("  (unchanged)" if same else f"\n  {'':<11}-> {r['after'][k]}"))
+    if r["missing"]:
+        print("\n  It now asks for:\n" + "\n".join(f"  - {m}" for m in r["missing"]))
+    print("\nBoth answers come from the causal engine. The case and its package are unchanged.")
+    return 0
+
+
 def _port(s: str) -> int:
     if not s.isdecimal() or not 0 < int(s) < 65536:
         raise argparse.ArgumentTypeError("must be a number from 1 to 65535")
@@ -153,6 +172,10 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("inspect", help="show how a case folder was understood, before investigating it")
     p.add_argument("case", nargs="*")
     p.set_defaults(fn=_inspect)
+    p = sub.add_parser("whatif", help="investigate again as if some evidence did not exist, and compare")
+    p.add_argument("case")
+    p.add_argument("--without", nargs="+", required=True, metavar="EVIDENCE", help="exhibit numbers such as E28, or kinds such as change, log or schema")
+    p.set_defaults(fn=_whatif)
     p = sub.add_parser("serve", help="serve the local review page")
     p.add_argument("--port", type=_port, default=8321)
     p.set_defaults(fn=lambda a: __import__("exhibit.web", fromlist=["serve"]).serve(Path(a.out), a.port))

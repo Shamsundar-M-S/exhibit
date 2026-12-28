@@ -16,7 +16,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from . import gate
-from .package import STATUS_TEXT, VERDICT_TEXT, about_note
+from .package import STATUS_TEXT, VERDICT_TEXT, about_note, impact_lines, where_lines
 
 E = lambda s: html.escape(str(s))
 _ISO = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
@@ -27,7 +27,8 @@ def T(s) -> str:
     return _ISO.sub(lambda m: f"{(d := datetime.fromisoformat(m.group(0))).day} {d:%b %H:%M} UTC", E(s))
 
 
-DECIDED = {"awaiting_human_decision": "Awaiting human decision", "approve": "Approved", "reject": "Rejected", "send_back": "Sent back"}
+DECIDED = {"awaiting_human_decision": "Awaiting human decision", "approve": "Approved", "reject": "Rejected", "send_back": "Further investigation requested"}
+FILES = {"package.json": "application/json", "package.md": "text/markdown", "trace.jsonl": "application/x-ndjson", "decisions.jsonl": "application/x-ndjson"}
 
 
 def count(n: int, one: str) -> str:
@@ -87,34 +88,57 @@ def drawing(m: dict) -> str:
         box = (f"<rect x='{x:.0f}' y='{y:.0f}' width='{w}' height='{h}' {look.get(nodes[n]['role'], 'fill=\"#fff\" stroke=\"#000\" stroke-dasharray=\"5 4\"')}/>"
                f"<text x='{x + w / 2:.0f}' y='{y + 22:.0f}' text-anchor='middle' font-size='14' fill='{'#fff' if nodes[n]['role'] == 'start' else '#000'}'>{E(name)}</text>")
         out += f"<a href='#{E(nodes[n]['evidence'])}'>{box}</a>" if nodes[n]["evidence"] else box
-    return (f"<h2>Where it spread</h2><p>Black: where trouble first appears. Thick border: affected. Dashed: in the path or downstream, no effect seen. Click a box for its evidence.</p>"
+    return (f"<h2>Where it spread</h2><p>Black: where trouble first appears. Thick border: affected. Dashed: in the path or downstream, with no effect found in what was supplied. Click a box for its evidence.</p>"
             f"<div class='wide'><svg viewBox='0 0 {width} {len(levels) * (h + gap)}' width='{width}' style='max-width:100%;height:auto' role='img' aria-label='Dependency map of the failure'>"
             f"<defs><marker id='tip' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='8' markerHeight='8' orient='auto'><path d='M0 0L8 4L0 8z'/></marker></defs>{out}</svg></div>")
 
 
 def index(root: Path) -> bytes:
-    rows = ""
+    rows, seen = "", []
     for f in sorted(root.glob("*/package.json")):
         try:
             p, st = gate.load(f.parent), gate.state(f.parent)
         except (gate.GateError, ValueError, KeyError) as e:
             rows += f"<tr><td>{E(f.parent.name)}</td><td colspan='4'>Cannot be trusted: {E(e)}</td></tr>"
             continue
+        seen.append((p, st))
         rows += (f"<tr><td class='n'><a href='/case/{quote(f.parent.name)}'>{E(p['case_id'])}</a></td><td>{E(VERDICT_TEXT[p['assessment']['verdict']])}</td><td>{E(p['assessment']['severity'])}</td>"
                  f"<td>{E(p['diagnosis']['root_cause']['statement'])}</td><td>{E(DECIDED[st])}</td></tr>")
-    return page("Exhibit", "<h1>Cases for review</h1><p>The agent has finished with these. Nothing happens until a person decides.</p><div class='wide'><table>"
+    facts = "".join(f"<span>{k}<b>{n}</b></span>" for k, n in (("Cases", len(seen)), ("Real incidents", sum(p["assessment"]["verdict"] == "real_incident" for p, _ in seen)),
+                    ("False alarms", sum(p["assessment"]["verdict"] == "false_alarm" for p, _ in seen)), ("SEV1 or SEV2", sum(p["assessment"]["severity"] in ("SEV1", "SEV2") for p, _ in seen)),
+                    ("Cause not established", sum(p["diagnosis"]["status"] == "not_established" for p, _ in seen)), ("Awaiting a decision", sum(st == "awaiting_human_decision" for _, st in seen))))
+    return page("Exhibit", f"<h1>Cases for review</h1><p>The agent has finished with these. Nothing happens until a person decides.</p><div class='facts'>{facts}</div><div class='wide'><table>"
                 f"<tr><th>Case</th><th>Verdict</th><th>Severity</th><th>Finding</th><th>Decision</th></tr>{rows}</table></div>" if rows else
                 "<h1>No cases yet</h1><p>Run <code>python -m exhibit investigate</code>, then reload this page.</p>")
 
 
+def usage(folder: Path) -> str:
+    """What the model cost, from the record of the run. Nothing is shown for a run that used none."""
+    try:
+        u = json.loads((folder / "usage.json").read_text("utf-8"))
+        if not u.get("model"):
+            return ""
+        read = sum(u.get(k, 0) for k in ("input_tokens", "cache_read_tokens", "cache_write_tokens"))
+        return (f"Recorded for this run: {count(u['calls'], 'model call')}, {read:,} tokens read, {u['output_tokens']:,} written, {count(u['tool_calls'], 'tool call')}"
+                + (f", {u['seconds']:.0f} s" if u.get("seconds") else "") + (f", ${u['list_price_usd']:.2f} at list price" if u.get("list_price_usd") else "") + ". ")
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
+
+
 def case(folder: Path, token: str, message: str = "", typed: dict | None = None) -> bytes:
     was = lambda k: E((typed or {}).get(k, ""))            # a refused decision keeps what the person wrote
-    pick = lambda k: f"<option value='{k}'{' selected' if was('decision') == k else ''}>{k.replace('_', ' ').capitalize()}</option>"
+    pick = lambda k: f"<option value='{k}'{' selected' if was('decision') == k else ''}>{'Request further investigation' if k == 'send_back' else k.capitalize()}</option>"
     p, st, log = gate.load(folder), gate.state(folder), gate.history(folder)
     a, d, r, s = p["assessment"], p["diagnosis"], p["recommendation"], p["safety"]
     b = [f"<p><a href='/'>All cases</a></p><h1>{E(p['case_id'])}, revision {p['revision']}</h1><p>Alert at {T(p['signal']['time'])}{' (assumed from the latest record, as the signal gave no time)' if p['signal'].get('time_assumed') and p['signal']['time'] != 'unknown time' else ''}: {T(p['signal']['message'].rstrip('. '))}.</p>"]
     if p.get("reviewer_note"):
         b.append(f"<div class='warn'>{T(about_note(p))}</div>")
+    if p.get("compared_with_previous"):
+        c = p["compared_with_previous"]
+        say = lambda k, v: E(STATUS_TEXT.get(v, v) if k == "status" else VERDICT_TEXT.get(v, v) if k == "verdict" else "not determined" if v is None else v)
+        b.append(f"<div class='warn'><b>What changed since revision {c['previous_revision']}</b><div class='wide'><table><tr><th></th><th>Revision {c['previous_revision']}</th><th>This revision</th></tr>"
+                 + "".join(f"<tr><th>{k.replace('_', ' ').capitalize()}</th><td>{say(k, c['before'][k])}</td><td>{say(k, c['after'][k])}</td></tr>" for k in c["before"])
+                 + f"</table></div><p>Newly cited evidence: {ex(c['evidence_added']) or 'none'}. The case files {'changed' if c['case_files_changed'] else 'did not change'} in between.</p></div>")
     if message:
         b.append(f"<div class='warn' role='status'>{E(message)}</div>")
     b.append(f"<div class='cols'><div><p class='lead'>{T(d['root_cause']['statement'])} {cites(d['root_cause'])}</p><div class='facts'>"
@@ -125,6 +149,7 @@ def case(folder: Path, token: str, message: str = "", typed: dict | None = None)
     v, q = p["verification"], p["provenance"]
     who = f"Claude ({q['reasoner']['model']})" if q["reasoner"].get("model") else "The causal engine, with no language model,"
     b.append(f"<p>{E(who)} investigated. Code checked {count(v['claims_checked'], 'claim')} against {count(q['evidence_retrieved'], 'retrieved exhibit')} and removed {len(v['claims_removed'])}. "
+             + usage(folder) +
              "Click an exhibit number to read the source beside the claim.</p>")
     if v["claims_removed"]:
         b.append("<div class='warn'><b>Removed because the evidence did not support it:</b>" + "".join(f"<p>{T(x['claim'])} ({T('; '.join(x['problems']))})</p>" for x in v["claims_removed"]) + "</div>")
@@ -143,15 +168,19 @@ def case(folder: Path, token: str, message: str = "", typed: dict | None = None)
     b.append(drawing(p["impact"].get("dependency_map") or {}))
     b.append("<h2>Why this verdict</h2>" + "".join(f"<p>{T(c['statement'])} {cites(c)}</p>" for c in a["reasons"]) + f"<p>{E(a['severity_basis'])}</p>")
     if p["impact"]["affected"]:
-        b.append(f"<h2>Impact</h2><p><b>Affected:</b> {E(', '.join(p['impact']['affected']))}.</p><p><b>Depends on them, no effect seen yet:</b> {E(', '.join(p['impact']['at_risk']) or 'none')}.</p>" + "".join(f"<p>{T(x['statement'])} {cites(x)}</p>" for x in p["impact"].get("measured", [])))
+        b.append("<h2>Impact</h2>" + "".join(f"<p><b>{E(k)}:</b> {E(v)}.</p>" for k, v in impact_lines(p)) + "".join(f"<p>{T(x['statement'])} {cites(x)}</p>" for x in p["impact"].get("measured", [])))
     b.append("<h2>Why this confidence</h2>" + "".join(f"<p>{T(x)}.</p>" for x in d["confidence"]["basis"]))
     b.append("<h2>Missing evidence</h2>" + ("".join(f"<p><b>{T(g['missing'])}.</b> {T(g['why_it_matters'])}</p>" for g in p["missing_evidence"]) or "<p>Nothing that would change the conclusion.</p>"))
     b.append("<h2>What to do about it</h2>")
+    if where_lines(p):
+        b.append("<table>" + "".join(f"<tr><th>{E(k)}</th><td><span class='t'>{E(v)}</span> {ex(ids)}</td></tr>" for k, v, ids in where_lines(p)) + "</table>")
     for x in r["actions"]:
-        b.append(f"<h3>{E(x['title'])}</h3><p>{E(x['detail'])}</p><table>" + "".join(f"<tr><th>{k}</th><td>{E(x[v])}</td></tr>" for k, v in
-                 (("Impact", "impact"), ("Risk", "risk"), ("Validate", "validation"), ("Roll back", "rollback"))) + "</table>")
+        b.append(f"<h3>{E(x['title'])}</h3>" + (f"<p><b>{E(x['status'])}</b></p>" if x.get("status") else "") + f"<p>{E(x['detail'])} {ex(x.get('because') or ())}</p><table>" + "".join(f"<tr><th>{k}</th><td>{E(x[v])}</td></tr>" for k, v in
+                 (*((("Before you start", "prerequisite"),) if x.get("prerequisite") else ()), ("Impact", "impact"), ("Risk", "risk"), ("Validate", "validation"), ("Roll back", "rollback"))) + "</table>")
     if r["proposed_change"]:
         b.append(f"<h3>Proposed change, not applied</h3><pre>{E(r['proposed_change'])}</pre>")
+    if r.get("withheld"):
+        b.append("<h3>Considered and not proposed</h3>" + "".join(f"<p><b>{E(x['title'])}.</b> {E(x['why'])}.</p>" for x in r["withheld"]))
     if d["hypotheses"]:
         b.append("<h2>Explanations considered</h2><div class='wide'><table><tr><th></th><th>Explanation</th><th>Status</th><th>What decided it</th></tr>")
         for h in d["hypotheses"]:
@@ -177,13 +206,14 @@ def case(folder: Path, token: str, message: str = "", typed: dict | None = None)
     if st == "awaiting_human_decision":
         b.append(f"<form method='post' action='/case/{quote(folder.name)}/decide'><h3 style='margin-top:0'>Your decision</h3><p>This records what you decided. It changes nothing on any platform.</p><input type='hidden' name='token' value='{token}'>"
                  "<label for='d'>Decision</label><select id='d' name='decision' required><option value=''>Choose</option>" + pick("approve") + pick("reject") + pick("send_back") + "</select>"
-                 "<label for='r'>Your name</label><input id='r' name='reviewer' required autocomplete='name' value='" + was("reviewer") + "'><label for='n'>Note</label><textarea id='n' name='note' rows='3' placeholder='Required to reject or send back'>" + was("note") + "</textarea>"
-                 "<label for='o'>Rule out (when sending back)</label><input id='o' name='rule_out' placeholder='For example a commit id' value='" + was("rule_out") + "'>"
+                 "<label for='r'>Your name</label><input id='r' name='reviewer' required autocomplete='name' value='" + was("reviewer") + "'><label for='n'>Note</label><textarea id='n' name='note' rows='3' placeholder='Required to reject or to request further investigation'>" + was("note") + "</textarea>"
+                 "<label for='o'>Rule out (when requesting further investigation)</label><input id='o' name='rule_out' placeholder='For example a commit id' value='" + was("rule_out") + "'>"
                  f"<label for='c'>Type {E(p['case_id'])} to confirm</label><input id='c' name='confirm' required autocomplete='off'><button>Record decision</button></form>")
     else:
         b.append(f"<div class='warn'><b>Decision recorded: {E(DECIDED[st].lower())}</b></div>")
     if log:
         b.append("<h3>History</h3>" + "".join(f"<p>Revision {e['revision']}: {E(DECIDED[e['decision']].lower())} by {E(e['reviewer'])}, {T(e['at'])}. {E(e['note'])}</p>" for e in log))
+    b.append("<h3>Download</h3><p>" + "<br>".join(f"<a href='/case/{quote(folder.name)}/{n}' download='{E(p['case_id'])}-r{p['revision']}-{n}'>{n}</a>" for n in FILES if (folder / n).exists()) + "</p>")
     b.append("</aside></div>")
     return page(p["case_id"], "".join(b))
 
@@ -195,9 +225,9 @@ def make_server(root: Path, port: int) -> ThreadingHTTPServer:
         def log_message(self, *a):
             pass
 
-        def _send(self, body: bytes, code: int = 200):
+        def _send(self, body: bytes, code: int = 200, kind: str = "text/html"):
             self.send_response(code)
-            for k, v in (("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(body))), ("X-Frame-Options", "DENY"), ("Referrer-Policy", "same-origin"),
+            for k, v in (("Content-Type", f"{kind}; charset=utf-8"), ("X-Content-Type-Options", "nosniff"), ("Content-Length", str(len(body))), ("X-Frame-Options", "DENY"), ("Referrer-Policy", "same-origin"),
                          ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")):
                 self.send_header(k, v)
             self.end_headers()
@@ -219,7 +249,11 @@ def make_server(root: Path, port: int) -> ThreadingHTTPServer:
                 return
             folder = self._folder()
             try:
-                if folder:
+                name = "/".join(unquote(urlsplit(self.path).path).strip("/").split("/")[2:])
+                if folder and name in FILES and (folder / name).is_file():
+                    gate.load(folder), gate.history(folder)    # never hand out a package or log that was edited
+                    self._send((folder / name).read_bytes(), kind=FILES[name])
+                elif folder and not name:
                     self._send(case(folder, token))
                 elif urlsplit(self.path).path == "/":
                     self._send(index(root))

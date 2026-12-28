@@ -41,18 +41,27 @@ Severity: core.shipment_facts is the most critical affected component (high). 3 
 
 ## Impact
 
-- Affected: core.shipment_facts, customs-status-sync, raw.customs_status
-- Depends on them, no effect seen yet: build-eta-features, build-hub-throughput, build-shipment-facts, eta-serving-api, hub-ops-dashboard, mart.eta_features, mart.hub_throughput
+- Directly affected, where trouble began: customs-status-sync (first sign about 2 h 2 min before the alert).
+- Affected through them: core.shipment_facts (first sign about 2 h 2 min before the alert), raw.customs_status (first sign about 2 h 2 min before the alert).
+- Downstream, checked and still normal: build-eta-features, build-hub-throughput, build-shipment-facts, eta-serving-api, hub-ops-dashboard, mart.eta_features, mart.hub_throughput.
 - core.shipment_facts null_rate rose to 0.1769 in the hour from 2026-11-21T09:00:00Z, when about 0.006892 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 99+, normal is below 6). [E2](#e2)
 - customs-status-sync api_error_rate rose to 0.7597 in the hour from 2026-11-21T09:00:00Z, when about 0.007197 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 99+, normal is below 6). [E3](#e3)
 - raw.customs_status rows_added fell to 432 in the hour from 2026-11-21T09:00:00Z, when about 1,975 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 20, normal is below 6). [E6](#e6)
 
 ## Recommendation (proposals only)
 
+Where to look:
+
+- Commit: `377dbede28` [E18](#e18)
+- File: `config/customs-status-sync.yaml` [E18](#e18)
+
 ### 1. Return to a request rate the dependency accepts
 
-Revert commit 377dbede28 [E18] on customs-status-sync, and honour Retry-After with exponential backoff and jitter.
+**PROPOSED - NOT APPLIED**
 
+Revert commit 377dbede28 [E18] on customs-status-sync, and honour Retry-After with exponential backoff and jitter. [E18](#e18) [E10](#e10)
+
+- Before you start: The owner of customs-status-sync agrees. No later change to it is on record.
 - Impact: Calls succeed again and core.shipment_facts recovers as the backlog drains.
 - Risk: Lower throughput lengthens each run. Check it still fits its schedule.
 - Validate: Run one cycle in staging at the old rate and confirm the share of rejected calls returns to baseline.
@@ -61,9 +70,10 @@ Revert commit 377dbede28 [E18] on customs-status-sync, and honour Retry-After wi
 Proposed change, for review only:
 
 ```diff
+# PROPOSED - NOT APPLIED. The cited change turned around, for review.
 --- a/config/customs-status-sync.yaml
 +++ b/config/customs-status-sync.yaml
-@@ proposed revert, not applied @@
+@@
 -max_concurrency: 32
 +max_concurrency: 4
 ```
@@ -205,6 +215,6 @@ sha=8c070e44a5; deployed_at=2026-11-19T18:03:00Z; service=build-shipment-facts; 
 ## Provenance
 
 - Reasoner: causal-engine, no language model
-- Tool calls: 10. Evidence retrieved: 18, shown above: 12.
+- Tool calls: 13. Evidence retrieved: 19, shown above: 12.
 - Case fingerprint, same before and after the run: `6aa5d3eaa470c5d2`
-- Package fingerprint: `2baf65ecd0a494ee`
+- Package fingerprint: `3729c6df7f824c57`

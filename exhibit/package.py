@@ -9,7 +9,8 @@ from . import __version__
 from .evidence import iso
 from .tools import KNOWLEDGE, Toolbox
 
-SCHEMA = "exhibit.approval-package/1"
+SCHEMA = "exhibit.approval-package/2"
+PROPOSED = "PROPOSED - NOT APPLIED"
 STATUS_TEXT = {"established": "Established", "probable": "Probable, needs confirmation", "not_established": "Not established"}
 VERDICT_TEXT = {"real_incident": "Real incident", "false_alarm": "False alarm", "inconclusive": "Cannot tell from the evidence supplied"}
 
@@ -24,7 +25,7 @@ def level(conf: float) -> str:
 
 
 def build(case_id: str, revision: int, finding: dict, removed: list[dict], tb: Toolbox, reasoner: dict, fingerprint: str,
-          second: dict | None = None, reviewer_note: str | None = None) -> dict:
+          second: dict | None = None, reviewer_note: str | None = None, previous: dict | None = None) -> dict:
     cited: list[str] = []
 
     def use(ids):
@@ -42,6 +43,12 @@ def build(case_id: str, revision: int, finding: dict, removed: list[dict], tb: T
     for c in finding.get("measured", []):
         use(x["evidence"] for x in c["citations"])
     use(n["evidence"] for n in finding.get("map", {}).get("nodes", ()) if n["evidence"])
+    detail = finding.get("impact_detail", {})
+    use(x["evidence"] for x in detail.get("affected", ()) if x["evidence"])
+    for x in finding["actions"]:
+        use(x.get("because") or ())
+    where = finding.get("where", {})
+    use(i for i in (where.get("evidence"), where.get("error_points_to", {}).get("evidence")) if i)
     sig = tb.case.signal
     cls = finding.get("failure_class")
     pkg = {
@@ -55,9 +62,9 @@ def build(case_id: str, revision: int, finding: dict, removed: list[dict], tb: T
         "diagnosis": {"status": finding["status"], "root_cause": finding["root_cause"], "component": finding["component"],
                       "confidence": {"score": finding["confidence"], "level": level(finding["confidence"]), "basis": finding["confidence_basis"]},
                       "causal_chain": finding["causal_chain"], "hypotheses": finding["hypotheses"]},
-        "impact": {"affected": finding["affected"], "at_risk": finding["at_risk"], "measured": finding.get("measured", []), "dependency_map": finding.get("map", {})},
+        "impact": {"affected": finding["affected"], "at_risk": finding["at_risk"], "detail": detail, "measured": finding.get("measured", []), "dependency_map": finding.get("map", {})},
         "timeline": finding["timeline"],
-        "recommendation": {"actions": finding["actions"], "proposed_change": finding["proposed_change"],
+        "recommendation": {"status": PROPOSED, "where": where, "actions": [{"status": PROPOSED, **x} for x in finding["actions"]], "withheld": finding.get("withheld", []), "proposed_change": finding["proposed_change"],
                            "note": "Proposals for an engineer. Nothing here has been applied."},
         "missing_evidence": finding["gaps"],
         **({"second_opinion": second} if second else {}),
@@ -68,8 +75,46 @@ def build(case_id: str, revision: int, finding: dict, removed: list[dict], tb: T
         "provenance": {"engine_version": __version__, "reasoner": reasoner, "tool_calls": tb.tool_calls, **({"tool_calls_second_opinion": second["tool_calls"]} if second else {}), "evidence_retrieved": len(tb.ledger),
                        "case_fingerprint_sha256": fingerprint},
     }
+    if previous:
+        pkg["compared_with_previous"] = compare(previous, pkg)
     pkg["package_sha256"] = digest(pkg)
     return pkg
+
+
+def compare(old: dict, new: dict) -> dict:
+    """What a new revision changed: the conclusion, and the evidence it rests on."""
+    pick = lambda p: {"verdict": p["assessment"]["verdict"], "failure_class": p["assessment"]["failure_class"], "component": p["diagnosis"]["component"],
+                      "root_cause": p["diagnosis"]["root_cause"]["statement"], "status": p["diagnosis"]["status"], "confidence": p["diagnosis"]["confidence"]["score"]}
+    key = lambda e: (e["source"], e["text"])
+    a, b = {key(e): e for e in old["evidence"]}, {key(e): e for e in new["evidence"]}
+    return {"previous_revision": old["revision"], "previous_sha256": old["package_sha256"], "before": pick(old), "after": pick(new),
+            "case_files_changed": old["provenance"]["case_fingerprint_sha256"] != new["provenance"]["case_fingerprint_sha256"],
+            "evidence_added": [e["id"] for k, e in b.items() if k not in a], "evidence_no_longer_cited": len([k for k in a if k not in b])}
+
+
+def impact_lines(p: dict) -> list[tuple[str, str]]:
+    """The impact in plain words, for both the page and the file. Unknown is said to be unknown."""
+    i, d = p["impact"], p["impact"].get("detail") or {}
+    if not d:
+        return [("Affected", ", ".join(i["affected"])), ("Depends on them", ", ".join(i["at_risk"]) or "none")]
+    names = lambda how: ", ".join(x["component"] + (f" (first sign about {x['minutes_until_alert'] // 60} h {x['minutes_until_alert'] % 60} min before the alert)" if x["minutes_until_alert"] else "")
+                                  for x in d["affected"] if x["how"] == how)
+    out = [("Directly affected, where trouble began", names("direct")), ("Affected through them", names("indirect") or "none seen"),
+           ("Downstream, checked and still normal", ", ".join(d["checked_normal"]) or "none"),
+           ("Downstream, no metrics supplied, so unknown", ", ".join(d["not_measured"]))]
+    if d["also_misbehaving"]:
+        out.append(("Also misbehaving, link to this failure not shown", ", ".join(d["also_misbehaving"])))
+    if not d["dependency_map_supplied"]:
+        out.append(("Downstream", "unknown, as no dependency map was supplied"))
+    return [(k, v) for k, v in out if v]
+
+
+def where_lines(p: dict) -> list[tuple[str, str, list[str]]]:
+    w = p["recommendation"].get("where") or {}
+    out = [("Repository", w.get("repository")), ("Commit", w.get("commit")), ("File", ", ".join(w.get("files", [])) + (f", from line {w['line']}" if w.get("line") else "")), ("Resource", w.get("resource"))]
+    rows = [(k, str(v), [w["evidence"]] if w.get("evidence") else []) for k, v in out if v]
+    e = w.get("error_points_to")
+    return rows + ([("The error points at", e["text"], [e["evidence"]])] if e else [])
 
 
 def about_time(p: dict) -> str:
@@ -107,6 +152,11 @@ def to_markdown(p: dict) -> str:
     o += [f"- {b}." for b in c["basis"]]
     if p.get("reviewer_note"):
         o += ["", about_note(p)]
+    if p.get("compared_with_previous"):
+        q = p["compared_with_previous"]
+        o += ["", f"## What changed since revision {q['previous_revision']}", "", f"| | Revision {q['previous_revision']} | This revision |", "|---|---|---|"]
+        o += [f"| {k.replace('_', ' ').capitalize()} | {_cell(q['before'][k])} | {_cell(q['after'][k])} |" for k in q["before"]]
+        o += ["", f"Newly cited evidence: {' '.join(f'[{i}](#{i.lower()})' for i in q['evidence_added']) or 'none'}. Case files {'changed' if q['case_files_changed'] else 'unchanged'} since then."]
     if p.get("second_opinion"):
         s = p["second_opinion"]
         o += ["", f"Second opinion ({s['by']}): {'agrees' if s['agrees'] else '**disagrees**'}. {s['statement']}"]
@@ -116,14 +166,20 @@ def to_markdown(p: dict) -> str:
     if d["causal_chain"]:
         o += ["", "## Causal chain", ""] + [f"{i}. {x['statement']} {_cites(x)}" for i, x in enumerate(d["causal_chain"], 1)]
     if p["impact"]["affected"]:
-        o += ["", "## Impact", "", f"- Affected: {', '.join(p['impact']['affected'])}", f"- Depends on them, no effect seen yet: {', '.join(p['impact']['at_risk']) or 'none'}"]
+        o += ["", "## Impact", ""] + [f"- {k}: {v}." for k, v in impact_lines(p)]
         o += [f"- {x['statement']} {_cites(x)}" for x in p["impact"].get("measured", [])]
     o += ["", "## Recommendation" + (" (proposals only)" if real else ""), ""]
+    link = lambda ids: " ".join(f"[{i}](#{i.lower()})" for i in ids)
+    if where_lines(p):
+        o += ["Where to look:", ""] + [f"- {k}: `{v}` {link(ids)}" for k, v, ids in where_lines(p)] + [""]
     for i, x in enumerate(r["actions"], 1):
-        o += [f"### {i}. {x['title']}", "", x["detail"], "", f"- Impact: {x['impact']}", f"- Risk: {x['risk']}",
+        o += [f"### {i}. {x['title']}", "", *([f"**{x['status']}**", ""] if x.get("status") else []), x["detail"] + (f" {link(x['because'])}" if x.get("because") else ""), "",
+              *([f"- Before you start: {x['prerequisite']}"] if x.get("prerequisite") else []), f"- Impact: {x['impact']}", f"- Risk: {x['risk']}",
               f"- Validate: {x['validation']}", f"- Roll back: {x['rollback']}", ""]
     if r["proposed_change"]:
         o += ["Proposed change, for review only:", "", "```diff", r["proposed_change"], "```", ""]
+    if r.get("withheld"):
+        o += ["Considered and not proposed:", ""] + [f"- {x['title']}. {x['why']}." for x in r["withheld"]] + [""]
     o += ["## Missing evidence", ""]
     o += [f"- **{g['missing']}.** {g['why_it_matters']}" + (f" [{g['evidence']}](#{g['evidence'].lower()})" if g.get("evidence") else "") for g in p["missing_evidence"]] or ["- Nothing that would change the conclusion."]
     if d["hypotheses"]:

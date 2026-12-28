@@ -1,5 +1,5 @@
 {
- "schema": "exhibit.approval-package/1",
+ "schema": "exhibit.approval-package/2",
  "case_id": "INC-2110",
  "revision": 1,
  "approval": {
@@ -88,6 +88,7 @@
  "impact": {
   "affected": [],
   "at_risk": [],
+  "detail": {},
   "measured": [],
   "dependency_map": {}
  },
@@ -104,8 +105,11 @@
   }
  ],
  "recommendation": {
+  "status": "PROPOSED - NOT APPLIED",
+  "where": {},
   "actions": [
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Review the threshold set for eta-serving-api",
     "detail": "Set it from the observed range at the same hour over earlier days, plus headroom. Start from the value it had before the change cited above.",
     "risk": "A threshold set too loose will miss a slow degradation. Pair it with a rate-of-change rule.",
@@ -114,6 +118,7 @@
     "rollback": "Restore the previous alert rule from version control."
    }
   ],
+  "withheld": [],
   "proposed_change": null,
   "note": "Proposals for an engineer. Nothing here has been applied."
  },
@@ -177,5 +182,5 @@
   "evidence_retrieved": 13,
   "case_fingerprint_sha256": "26f834fb3884d60b380a62e579f53b5ace3af19590d5e3bbccf0e23bf3094d09"
  },
- "package_sha256": "7215d7b640167147fbf8881683c6ec76d9e3a00a4cc87250d9c956d674f89f55"
+ "package_sha256": "a465dadb2d220b5bc1f5b63bf56c6ecbe97470a3d801e8b430ed20faf0203183"
 }

@@ -21,8 +21,11 @@ Every tool call and every reasoning step, in order. Evidence numbers match the a
 | 15 | weigh | H3 Commit 81690808e7 ("Reformat core query, no logic change") on build-shipment-facts. Score -4.0. 76 min before the first sign; refuted: trouble starts upstream of build-shipment-facts; nothing logged ties it to the failure | E25 |
 | 16 | weigh | H4 Commit 342579f059 ("Raise log retention to 45 days") on build-eta-features. Score -8.0. 3 h before the first sign; refuted: trouble starts upstream of build-eta-features; nothing in it is a known cause of this kind of failure | E24 |
 | 17 | weigh | H5 Commit 3e9cde412d ("Raise log retention to 45 days") on build-hub-throughput. Score -9.0. 37 h before the first sign; refuted: trouble starts upstream of build-hub-throughput; nothing in it is a known cause of this kind of failure | E20 |
-| 18 | conclude | Administrative action google.iam.admin.v1.SetIamPolicy on scan-stream-loader caused the trouble at mart.eta_features. Confidence 95%, established. | E18, E15 |
-| 19 | verify | 12 claims checked, 0 removed. |  |
-| 20 | stop | Package ready. The agent stops here and waits for an engineer. |  |
+| 18 | tool | `metric_anomalies(components=10 components)` returned 14, 4 new | E9, E4, E7, E6, E27, E26, E2, E3 and 6 more |
+| 19 | tool | `error_signatures(components=10 components)` returned 3, 1 new | E30, E13, E15, E16, E17 |
+| 20 | tool | `changes(start="2026-11-30T12:07:01Z", components=["scan-stream-loader"])` returned 0, 0 new |  |
+| 21 | conclude | Administrative action google.iam.admin.v1.SetIamPolicy on scan-stream-loader caused the trouble at mart.eta_features. Confidence 95%, established. | E18, E15 |
+| 22 | verify | 12 claims checked, 0 removed. |  |
+| 23 | stop | Package ready. The agent stops here and waits for an engineer. |  |
 
-Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 10.
+Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 13.

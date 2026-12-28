@@ -28,7 +28,7 @@ Why this confidence:
 - scan-stream-loader rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6). [E12](#e12)
 - scan-stream-loader began logging a new error at 2026-11-30T13:08:27Z: PERMISSION_DENIED: Permission bigquery.tables.updateData denied on table raw.scan_events for sa-scan-stream-loader@parcelgrid-data-prod.iam.gserviceaccount.com [E15](#e15)
 
-Severity: eta-serving-api is the most critical affected component (critical). 7 components show an effect and 3 more depend on them. No user-facing request failures were observed. The first sign came 2 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
+Severity: eta-serving-api is the most critical affected component (critical). 9 components show an effect and 1 more depend on them. No user-facing request failures were observed. The first sign came 2 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
 
 ## Causal chain
 
@@ -43,22 +43,33 @@ Severity: eta-serving-api is the most critical affected component (critical). 7 
 
 ## Impact
 
-- Affected: build-eta-features, build-shipment-facts, core.shipment_facts, eta-serving-api, mart.eta_features, raw.scan_events, scan-stream-loader
-- Depends on them, no effect seen yet: build-hub-throughput, hub-ops-dashboard, mart.hub_throughput
+- Directly affected, where trouble began: scan-stream-loader (first sign about 2 h 2 min before the alert).
+- Affected through them: build-eta-features (first sign about 2 h 2 min before the alert), build-shipment-facts (first sign about 2 h 2 min before the alert), core.shipment_facts (first sign about 2 h 2 min before the alert), eta-serving-api (first sign about 2 h 2 min before the alert), hub-ops-dashboard (first sign about 2 h 2 min before the alert), mart.eta_features (first sign about 2 h 2 min before the alert), mart.hub_throughput (first sign about 2 h 2 min before the alert), raw.scan_events (first sign about 2 h 2 min before the alert).
+- Downstream, checked and still normal: build-hub-throughput.
+- Also misbehaving, link to this failure not shown: scan-events.
 - build-eta-features rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 10,700 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6). [E2](#e2)
 - build-shipment-facts rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6). [E3](#e3)
 - core.shipment_facts freshness_minutes rose to 132 in the hour from 2026-11-30T13:00:00Z, when about 12.08 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 99, normal is below 6). [E4](#e4)
 - eta-serving-api feature_age_minutes rose to 137 in the hour from 2026-11-30T13:00:00Z, when about 15.37 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 86, normal is below 6). [E6](#e6)
+- hub-ops-dashboard data_age_minutes rose to 136 in the hour from 2026-11-30T13:00:00Z, when about 18.56 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 80, normal is below 6). [E26](#e26)
 - mart.eta_features freshness_minutes rose to 132 in the hour from 2026-11-30T13:00:00Z, when about 11.89 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 92, normal is below 6). [E7](#e7)
+- mart.hub_throughput freshness_minutes rose to 131 in the hour from 2026-11-30T13:00:00Z, when about 12.91 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 84, normal is below 6). [E27](#e27)
 - raw.scan_events freshness_minutes rose to 134 in the hour from 2026-11-30T13:00:00Z, when about 13.74 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 99+, normal is below 6). [E9](#e9)
 - scan-stream-loader rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6). [E12](#e12)
 
 ## Recommendation (proposals only)
 
+Where to look:
+
+- Resource: `projects/parcelgrid-data-prod` [E18](#e18)
+
 ### 1. Restore the access that scan-stream-loader needs
 
-Undo administrative action google.iam.admin.v1.SetIamPolicy [E18]. Grant only the specific role or network path that the failing call names, through the normal access-change process.
+**PROPOSED - NOT APPLIED**
 
+Undo administrative action google.iam.admin.v1.SetIamPolicy [E18]. Grant only the specific role or network path that the failing call names, through the normal access-change process. [E18](#e18) [E15](#e15)
+
+- Before you start: The owner of scan-stream-loader agrees. No later change to it is on record.
 - Impact: scan-stream-loader resumes on its next attempt. Queued input is processed then.
 - Risk: Restoring a broad role can undo a deliberate security tightening. Ask the owner of the change why it was made first.
 - Validate: Use the policy troubleshooter or a connectivity test for the exact principal, permission and resource before touching production.
@@ -66,8 +77,11 @@ Undo administrative action google.iam.admin.v1.SetIamPolicy [E18]. Grant only th
 
 ### 2. Replay the missed window
 
-Once access works, re-run scan-stream-loader for the hours it failed and let its readers catch up.
+**PROPOSED - NOT APPLIED**
 
+Once access works, re-run scan-stream-loader for the hours it failed and let its readers catch up. [E2](#e2) [E3](#e3) [E5](#e5)
+
+- Before you start: The first action is done and its validation passed.
 - Impact: Clears the staleness seen at mart.eta_features.
 - Risk: A large catch-up can hit quota. Replay in bounded batches.
 - Validate: Freshness returns to its normal range and hourly row counts match the source.
@@ -100,7 +114,9 @@ Once access works, re-run scan-stream-loader for the hours it failed and let its
 | 2026-11-30T12:00:00Z | build-shipment-facts: rows_written leaves its normal range at some point in the hour that starts here | [E3](#e3) |
 | 2026-11-30T12:00:00Z | core.shipment_facts: freshness_minutes leaves its normal range at some point in the hour that starts here | [E4](#e4) |
 | 2026-11-30T12:00:00Z | eta-serving-api: feature_age_minutes leaves its normal range at some point in the hour that starts here | [E6](#e6) |
+| 2026-11-30T12:00:00Z | hub-ops-dashboard: data_age_minutes leaves its normal range at some point in the hour that starts here | [E26](#e26) |
 | 2026-11-30T12:00:00Z | mart.eta_features: freshness_minutes leaves its normal range at some point in the hour that starts here | [E7](#e7) |
+| 2026-11-30T12:00:00Z | mart.hub_throughput: freshness_minutes leaves its normal range at some point in the hour that starts here | [E27](#e27) |
 | 2026-11-30T12:00:00Z | raw.scan_events: freshness_minutes leaves its normal range at some point in the hour that starts here | [E9](#e9) |
 | 2026-11-30T12:00:00Z | scan-events: oldest_unacked_seconds leaves its normal range at some point in the hour that starts here | [E11](#e11) |
 | 2026-11-30T12:00:00Z | scan-stream-loader: rows_written leaves its normal range at some point in the hour that starts here | [E12](#e12) |
@@ -190,6 +206,18 @@ sha=81690808e7; deployed_at=2026-11-30T11:44:00Z; service=build-shipment-facts; 
 eta-serving-api feature_age_minutes rose to 137 in the hour from 2026-11-30T13:00:00Z, when about 15.37 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 86, normal is below 6)
 ```
 
+<a id="e26"></a>**E26** shift, 2026-11-30T12:00:00Z, `telemetry/metrics.csv (182 points)`
+
+```text
+hub-ops-dashboard data_age_minutes rose to 136 in the hour from 2026-11-30T13:00:00Z, when about 18.56 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 80, normal is below 6)
+```
+
+<a id="e27"></a>**E27** shift, 2026-11-30T12:00:00Z, `telemetry/metrics.csv (182 points)`
+
+```text
+mart.hub_throughput freshness_minutes rose to 131 in the hour from 2026-11-30T13:00:00Z, when about 12.91 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 84, normal is below 6)
+```
+
 <a id="e11"></a>**E11** shift, 2026-11-30T12:00:00Z, `telemetry/metrics.csv (182 points)`
 
 ```text
@@ -253,9 +281,15 @@ sha=db16d200b2; deployed_at=2026-11-29T11:00:00Z; service=build-shipment-facts; 
 +owner: data-platform
 ```
 
+<a id="e5"></a>**E5** shift, 2026-11-30T12:00:00Z, `telemetry/metrics.csv (182 points)`
+
+```text
+core.shipment_facts rows_added fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6)
+```
+
 ## Provenance
 
 - Reasoner: causal-engine, no language model
-- Tool calls: 10. Evidence retrieved: 25, shown above: 18.
+- Tool calls: 13. Evidence retrieved: 30, shown above: 21.
 - Case fingerprint, same before and after the run: `e966fcd4fe5f04d9`
-- Package fingerprint: `c33d63b4e80cb65e`
+- Package fingerprint: `83e0b606e57cefad`

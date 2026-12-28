@@ -21,8 +21,10 @@ Every tool call and every reasoning step, in order. Evidence numbers match the a
 | 15 | weigh | H3 Commit c294c7e797 ("Fix typo in dashboard tile") on scan-stream-loader. Score -2.0. 28 h before the first sign; scan-stream-loader feeds the first broken link; nothing in it is a known cause of this kind of failure; the error was never logged before it | E19, E12 |
 | 16 | weigh | H4 Commit 744bac1a84 ("Add cost-centre label") on build-hub-throughput. Score -9.0. 14 h before the first sign; refuted: trouble starts upstream of build-hub-throughput; nothing in it is a known cause of this kind of failure | E21 |
 | 17 | weigh | H5 Commit e741ef7b74 ("Add owner to on-call rota file") on eta-serving-api. Score -9.0. 27 h before the first sign; refuted: trouble starts upstream of eta-serving-api; nothing in it is a known cause of this kind of failure | E20 |
-| 18 | conclude | Provider degradation of BigQuery caused the trouble at mart.eta_features. Confidence 95%, established. | E22, E9, E12 |
-| 19 | verify | 10 claims checked, 0 removed. |  |
-| 20 | stop | Package ready. The agent stops here and waits for an engineer. |  |
+| 18 | tool | `metric_anomalies(components=8 components)` returned 8, 3 new | E23, E3, E2, E6, E5, E4, E25, E24 |
+| 19 | tool | `error_signatures(components=8 components)` returned 4, 4 new | E26, E9, E12, E27, E10, E11, E13, E14 and 2 more |
+| 20 | conclude | Provider degradation of BigQuery caused the trouble at mart.eta_features. Confidence 95%, established. | E22, E9, E12 |
+| 21 | verify | 10 claims checked, 0 removed. |  |
+| 22 | stop | Package ready. The agent stops here and waits for an engineer. |  |
 
-Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 10.
+Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 12.

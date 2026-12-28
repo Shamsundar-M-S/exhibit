@@ -1,5 +1,5 @@
 {
- "schema": "exhibit.approval-package/1",
+ "schema": "exhibit.approval-package/2",
  "case_id": "INC-2111",
  "revision": 1,
  "approval": {
@@ -400,6 +400,21 @@
    "eta-serving-api"
   ],
   "at_risk": [],
+  "detail": {
+   "affected": [
+    {
+     "component": "eta-serving-api",
+     "how": "direct",
+     "since": "2026-11-09T13:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E2"
+    }
+   ],
+   "checked_normal": [],
+   "not_measured": [],
+   "also_misbehaving": [],
+   "dependency_map_supplied": true
+  },
   "measured": [
    {
     "statement": "eta-serving-api p95_latency_ms rose to 392 in the hour from 2026-11-09T14:00:00Z, when about 120 was expected. It first left its normal range in the hour from 2026-11-09T13:00:00Z (deviation score 48, normal is below 6).",
@@ -436,8 +451,11 @@
   }
  ],
  "recommendation": {
+  "status": "PROPOSED - NOT APPLIED",
+  "where": {},
   "actions": [
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Collect the missing evidence before changing anything",
     "detail": "Obtain the items listed under missing evidence, then test the leading candidate in a non-production environment: Commit f5699b700d (\"Update serving runtime image\") on eta-serving-api.",
     "risk": "The symptom continues while evidence is gathered. If users are affected, a reversible rollback of the most recent change is a fair holding step, and is the engineer's call.",
@@ -446,6 +464,7 @@
     "rollback": "Not applicable: this changes no system."
    }
   ],
+  "withheld": [],
   "proposed_change": null,
   "note": "Proposals for an engineer. Nothing here has been applied."
  },
@@ -593,5 +612,5 @@
   "evidence_retrieved": 16,
   "case_fingerprint_sha256": "4284f7910a969eecce539009ba62ab21b6d5ebb2585b648b0ad5be440389d8c7"
  },
- "package_sha256": "a7904777901439e1aade0fe579d15e37c75ccc449030b127d6984bc20931cece"
+ "package_sha256": "7a19a955b617acdb3b3aaad264704c09322eb356f6e369df3b1c5d9b14448b52"
 }

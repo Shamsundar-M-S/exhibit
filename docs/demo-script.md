@@ -97,7 +97,7 @@ If it is right, say "It got it." If it is wrong, keep the take and say: "It got 
 
 ## 4:15 The person decides (25 seconds)
 
-**Screen:** INC-2107 in the first tab. Choose **Send back**, enter your name, write "Check the future dates before any replay", type `INC-2107` and select **Record decision**.
+**Screen:** INC-2107 in the first tab. Choose **Request further investigation**, enter your name, write "Check the future dates before any replay", type `INC-2107` and select **Record decision**.
 
 > The agent stops here. A person approves, rejects or sends it back with a note. Even approval changes nothing by itself. It records the decision, and an engineer makes the change.
 

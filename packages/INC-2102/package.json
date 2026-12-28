@@ -1,5 +1,5 @@
 {
- "schema": "exhibit.approval-package/1",
+ "schema": "exhibit.approval-package/2",
  "case_id": "INC-2102",
  "revision": 1,
  "approval": {
@@ -21,7 +21,7 @@
  "assessment": {
   "verdict": "real_incident",
   "severity": "SEV3",
-  "severity_basis": "build-shipment-facts is the most critical affected component (high). 3 components show an effect and 5 more depend on them. The first sign came 2 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.",
+  "severity_basis": "build-eta-features is the most critical affected component (high). 5 components show an effect and 3 more depend on them. The first sign came 2 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.",
   "failure_class": "sql_transform",
   "failure_class_title": "SQL or transformation error",
   "reasons": [
@@ -450,18 +450,74 @@
  },
  "impact": {
   "affected": [
+   "build-eta-features",
    "build-shipment-facts",
    "core.shipment_facts",
+   "mart.eta_features",
    "mart.hub_throughput"
   ],
   "at_risk": [
-   "build-eta-features",
    "build-hub-throughput",
    "eta-serving-api",
-   "hub-ops-dashboard",
-   "mart.eta_features"
+   "hub-ops-dashboard"
   ],
+  "detail": {
+   "affected": [
+    {
+     "component": "build-eta-features",
+     "how": "indirect",
+     "since": "2026-12-03T07:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E17"
+    },
+    {
+     "component": "build-shipment-facts",
+     "how": "direct",
+     "since": "2026-12-03T07:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E2"
+    },
+    {
+     "component": "core.shipment_facts",
+     "how": "indirect",
+     "since": "2026-12-03T07:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E3"
+    },
+    {
+     "component": "mart.eta_features",
+     "how": "indirect",
+     "since": "2026-12-03T07:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E18"
+    },
+    {
+     "component": "mart.hub_throughput",
+     "how": "indirect",
+     "since": "2026-12-03T07:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E6"
+    }
+   ],
+   "checked_normal": [
+    "build-hub-throughput",
+    "eta-serving-api",
+    "hub-ops-dashboard"
+   ],
+   "not_measured": [],
+   "also_misbehaving": [],
+   "dependency_map_supplied": true
+  },
   "measured": [
+   {
+    "statement": "build-eta-features rows_written rose to 12,871 in the hour from 2026-12-03T07:00:00Z, when about 6,784 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E17"
+     }
+    ]
+   },
    {
     "statement": "build-shipment-facts rows_written rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6).",
     "kind": "observation",
@@ -481,6 +537,15 @@
     ]
    },
    {
+    "statement": "mart.eta_features rows_added rose to 12,871 in the hour from 2026-12-03T07:00:00Z, when about 6,784 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E18"
+     }
+    ]
+   },
+   {
     "statement": "mart.hub_throughput volume_total rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6).",
     "kind": "observation",
     "citations": [
@@ -492,11 +557,6 @@
   ],
   "dependency_map": {
    "nodes": [
-    {
-     "name": "build-eta-features",
-     "role": "at_risk",
-     "evidence": null
-    },
     {
      "name": "build-hub-throughput",
      "role": "between",
@@ -513,9 +573,9 @@
      "evidence": null
     },
     {
-     "name": "mart.eta_features",
-     "role": "at_risk",
-     "evidence": null
+     "name": "build-eta-features",
+     "role": "affected",
+     "evidence": "E17"
     },
     {
      "name": "build-shipment-facts",
@@ -528,6 +588,11 @@
      "evidence": "E3"
     },
     {
+     "name": "mart.eta_features",
+     "role": "affected",
+     "evidence": "E18"
+    },
+    {
      "name": "mart.hub_throughput",
      "role": "affected",
      "evidence": "E6"
@@ -535,16 +600,12 @@
    ],
    "edges": [
     [
-     "build-eta-features",
-     "mart.eta_features"
-    ],
-    [
      "build-hub-throughput",
      "mart.hub_throughput"
     ],
     [
-     "mart.eta_features",
-     "eta-serving-api"
+     "build-eta-features",
+     "mart.eta_features"
     ],
     [
      "build-shipment-facts",
@@ -552,11 +613,15 @@
     ],
     [
      "core.shipment_facts",
-     "build-hub-throughput"
+     "build-eta-features"
     ],
     [
      "core.shipment_facts",
-     "build-eta-features"
+     "build-hub-throughput"
+    ],
+    [
+     "mart.eta_features",
+     "eta-serving-api"
     ],
     [
      "mart.hub_throughput",
@@ -583,6 +648,11 @@
   },
   {
    "time": "2026-12-03T07:00:00Z",
+   "event": "build-eta-features: rows_written leaves its normal range at some point in the hour that starts here",
+   "evidence": "E17"
+  },
+  {
+   "time": "2026-12-03T07:00:00Z",
    "event": "build-shipment-facts: rows_written leaves its normal range at some point in the hour that starts here",
    "evidence": "E2"
   },
@@ -590,6 +660,11 @@
    "time": "2026-12-03T07:00:00Z",
    "event": "core.shipment_facts: duplicate_key_rate leaves its normal range at some point in the hour that starts here",
    "evidence": "E3"
+  },
+  {
+   "time": "2026-12-03T07:00:00Z",
+   "event": "mart.eta_features: rows_added leaves its normal range at some point in the hour that starts here",
+   "evidence": "E18"
   },
   {
    "time": "2026-12-03T07:00:00Z",
@@ -603,25 +678,47 @@
   }
  ],
  "recommendation": {
+  "status": "PROPOSED - NOT APPLIED",
+  "where": {
+   "commit": "128e6e9623",
+   "files": [
+    "sql/core/build.sql"
+   ],
+   "evidence": "E16"
+  },
   "actions": [
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Revert the transformation change",
     "detail": "Revert commit 128e6e9623 [E16] on build-shipment-facts. Re-introduce the intended improvement later with a uniqueness and row-count test beside it.",
     "risk": "Anything already built on the new output will see values move back.",
     "impact": "The next run of build-shipment-facts produces correct output. Affected partitions still need rebuilding.",
     "validation": "Run old and new SQL on the same input partition and compare row count, distinct keys and totals with the last good day.",
-    "rollback": "Re-apply the commit. The query is versioned."
+    "rollback": "Re-apply the commit. The query is versioned.",
+    "prerequisite": "The owner of build-shipment-facts agrees. No later change to it is on record.",
+    "because": [
+     "E16",
+     "E4"
+    ]
    },
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Rebuild affected partitions",
     "detail": "Rebuild build-shipment-facts from the first abnormal hour, then its downstream tables in dependency order.",
     "risk": "Consumers may read a half-rebuilt table. Rebuild into a staging table and swap.",
     "impact": "Corrects the figures already published through mart.hub_throughput.",
     "validation": "Distinct keys equal total rows, and totals reconcile with the source table.",
-    "rollback": "Swap back to the previous table version."
+    "rollback": "Swap back to the previous table version.",
+    "prerequisite": "The first action is done and its validation passed.",
+    "because": [
+     "E3",
+     "E2",
+     "E4"
+    ]
    }
   ],
-  "proposed_change": "--- a/sql/core/build.sql\n+++ b/sql/core/build.sql\n@@ proposed revert, not applied @@\n-LEFT JOIN raw.customs_status b USING (tracking_id)\n+JOIN raw.customs_status b USING (tracking_id)\n+QUALIFY ROW_NUMBER() OVER (PARTITION BY tracking_id ORDER BY scan_ts DESC) = 1",
+  "withheld": [],
+  "proposed_change": "# PROPOSED - NOT APPLIED. The cited change turned around, for review.\n--- a/sql/core/build.sql\n+++ b/sql/core/build.sql\n@@\n-LEFT JOIN raw.customs_status b USING (tracking_id)\n+JOIN raw.customs_status b USING (tracking_id)\n+QUALIFY ROW_NUMBER() OVER (PARTITION BY tracking_id ORDER BY scan_ts DESC) = 1",
   "note": "Proposals for an engineer. Nothing here has been applied."
  },
  "missing_evidence": [
@@ -732,6 +829,34 @@
    "sha256_16": "d7fcf43008ffef73"
   },
   {
+   "id": "E17",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-12-03T07:00:00Z",
+   "component": "build-eta-features",
+   "source": "telemetry/metrics.csv (177 points)",
+   "text": "build-eta-features rows_written rose to 12,871 in the hour from 2026-12-03T07:00:00Z, when about 6,784 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "build-eta-features",
+    "metric": "rows_written"
+   }
+  },
+  {
+   "id": "E18",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-12-03T07:00:00Z",
+   "component": "mart.eta_features",
+   "source": "telemetry/metrics.csv (177 points)",
+   "text": "mart.eta_features rows_added rose to 12,871 in the hour from 2026-12-03T07:00:00Z, when about 6,784 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "mart.eta_features",
+    "metric": "rows_added"
+   }
+  },
+  {
    "id": "E1",
    "type": "record",
    "kind": "doc",
@@ -788,9 +913,9 @@
    "name": "causal-engine",
    "model": null
   },
-  "tool_calls": 10,
-  "evidence_retrieved": 16,
+  "tool_calls": 13,
+  "evidence_retrieved": 18,
   "case_fingerprint_sha256": "859f4e633485e8d19cf0088feb536cb4e01650e25bf81b61c1e922990845c6e8"
  },
- "package_sha256": "0b48bddecc6c344f6147fdeb1abaa2acbe36847e5bf7a52d2c07277a4f33394d"
+ "package_sha256": "e15092e50e6d33cac373a7fc4eb4abdd89d2b5f51c6b2b66443dbe33cabb0d28"
 }

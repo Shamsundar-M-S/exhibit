@@ -22,8 +22,10 @@ Every tool call and every reasoning step, in order. Evidence numbers match the a
 | 16 | weigh | H3 Commit 42e7396dd3 ("Add cost-centre label") on eta-serving-api. Score -9.0. 57 h before the first sign; refuted: trouble starts upstream of eta-serving-api; nothing in it is a known cause of this kind of failure | E16 |
 | 17 | weigh | H4 Commit 6d9d618577 ("Raise log retention to 45 days") on scan-ingest-api. Score -9.0. 19 h before the first sign; refuted: scan-ingest-api has no path to the failure; nothing in it is a known cause of this kind of failure | E18 |
 | 18 | weigh | H5 Commit d799c1a93c ("Update runbook link in header comment") on build-shipment-facts. Score -9.0. 15 h before the first sign; refuted: trouble starts upstream of build-shipment-facts; nothing in it is a known cause of this kind of failure | E19 |
-| 19 | conclude | Authentication, permissions or connectivity at customs-status-sync: "HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z", which feeds core.shipment_facts. Confidence 95%, established. | E11, E12, E13, E20 |
-| 20 | verify | 9 claims checked, 0 removed. |  |
-| 21 | stop | Package ready. The agent stops here and waits for an engineer. |  |
+| 19 | tool | `metric_anomalies(components=10 components)` returned 5, 0 new | E3, E2, E4, E6, E5 |
+| 20 | tool | `error_signatures(components=10 components)` returned 5, 2 new | E21, E9, E15, E11, E14, E22, E12, E13 |
+| 21 | conclude | Authentication, permissions or connectivity at customs-status-sync: "HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z", which feeds core.shipment_facts. Confidence 95%, established. | E11, E12, E13, E20 |
+| 22 | verify | 9 claims checked, 0 removed. |  |
+| 23 | stop | Package ready. The agent stops here and waits for an engineer. |  |
 
-Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 11.
+Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 13.

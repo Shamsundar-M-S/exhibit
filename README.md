@@ -48,6 +48,15 @@ python -m platform_sim reveal mystery-4242
 
 The number chooses the fault, the business, the names and the timing. The answer stays in a separate folder that the agent never reads.
 
+## Take evidence away and see what it still believes
+
+```
+python -m exhibit whatif INC-2107 --without E24
+python -m exhibit whatif INC-2107 --without change log
+```
+
+Name exhibits from the package, or whole kinds of evidence. The causal engine investigates again in memory and prints both answers side by side. The case and its package stay as they are. A good answer gets less certain when its best evidence goes.
+
 ## Use Claude as the reasoner
 
 By default a deterministic causal engine does the reasoning, so results are free and repeatable. Claude can take its place, with the same read-only tools and the same claim checks. The engine then investigates separately as a second opinion. If the two disagree, confidence is capped at 0.50.
@@ -79,7 +88,7 @@ You can set `ANTHROPIC_API_KEY` instead of using the [ant command](https://platf
 | Standard cases | 159 of 160 |
 | Hard cases: misleading changes added, one evidence source removed | 144 of 160 |
 
-In 8 of the 16 hard misses the agent declined to conclude rather than guess. In the other 8 it found the true cause but, with no dependency map, placed it at the wrong component. Its worst habit is trusting a plausible innocent change once the real cause has been deleted from the records, which happened in 2 of 80 hard cases here and 8 of 80 on an earlier set. In eleven live runs over five cases, Claude reached the right conclusion each time. 
+Ten more unused seeds after the last change gave 160 of 160 and 145 of 160. In 8 of the 16 hard misses in the table the agent declined to conclude rather than guess. In the other 8 it found the true cause but, with no dependency map, placed it at the wrong component. Its worst habit is trusting a plausible innocent change once the real cause has been deleted from the records, which happened in 2 of 80 hard cases here and 8 of 80 on an earlier set. In eleven live runs over five cases, Claude reached the right conclusion each time.
 
 We also wrote 86 worst-case incidents by hand: other industries, other log formats, planted instructions, several changes at once, missing and contradictory records. Seventy of them were sealed before the agent first saw them. It was right on 49 of those 70 at first sight, and the version before that work on 27. Each miss led to a general fix, and 84 of the 86 are now right. Expect a new incident to do about as well as the first-sight figure. Run them with `python -m tests.worst`. [The evaluation](docs/evaluation.md) covers every kind of miss.
 
@@ -110,6 +119,7 @@ Each folder holds the approval package (`package.md`, `package.json`), every too
 | Investigate one case and watch each step | `python -m exhibit investigate INC-2107` |
 | Review in the browser | `python -m exhibit serve` |
 | Review in the terminal | `python -m exhibit review INC-2107` |
+| Ask what the answer would be without some evidence | `python -m exhibit whatif INC-2107 --without E24` |
 | List packages and decisions | `python -m exhibit list` |
 | Install the `exhibit` command, Claude support and test tools | `python -m pip install -e ".[claude,dev]"` |
 | Run the tests | `python -m pytest` |

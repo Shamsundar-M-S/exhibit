@@ -28,7 +28,7 @@ Why this confidence:
 - scan-stream-loader rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6). [E8](#e8)
 - scan-stream-loader began logging a new error at 2026-11-11T05:12:20Z: Worker harness 365 killed: java.lang.OutOfMemoryError: Java heap space. Container exit code 137 [E14](#e14)
 
-Severity: build-shipment-facts is the most critical affected component (high). 5 components show an effect and 5 more depend on them. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
+Severity: build-eta-features is the most critical affected component (high). 7 components show an effect and 3 more depend on them. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
 
 ## Causal chain
 
@@ -42,20 +42,32 @@ Severity: build-shipment-facts is the most critical affected component (high). 5
 
 ## Impact
 
-- Affected: build-shipment-facts, core.shipment_facts, mart.hub_throughput, raw.scan_events, scan-stream-loader
-- Depends on them, no effect seen yet: build-eta-features, build-hub-throughput, eta-serving-api, hub-ops-dashboard, mart.eta_features
+- Directly affected, where trouble began: scan-stream-loader (first sign about 3 h 2 min before the alert).
+- Affected through them: build-eta-features (first sign about 3 h 2 min before the alert), build-shipment-facts (first sign about 3 h 2 min before the alert), core.shipment_facts (first sign about 3 h 2 min before the alert), mart.eta_features (first sign about 3 h 2 min before the alert), mart.hub_throughput (first sign about 3 h 2 min before the alert), raw.scan_events (first sign about 3 h 2 min before the alert).
+- Downstream, checked and still normal: build-hub-throughput, eta-serving-api, hub-ops-dashboard.
+- Also misbehaving, link to this failure not shown: scan-events.
+- build-eta-features rows_written fell to 2,107 in the hour from 2026-11-11T06:00:00Z, when about 5,661 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6). [E23](#e23)
 - build-shipment-facts rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6). [E2](#e2)
 - core.shipment_facts rows_added fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6). [E3](#e3)
+- mart.eta_features rows_added fell to 2,107 in the hour from 2026-11-11T06:00:00Z, when about 5,661 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6). [E24](#e24)
 - mart.hub_throughput volume_total fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6). [E5](#e5)
 - raw.scan_events rows_added fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6). [E6](#e6)
 - scan-stream-loader rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6). [E8](#e8)
 
 ## Recommendation (proposals only)
 
+Where to look:
+
+- Commit: `13827e3499` [E22](#e22)
+- File: `terraform/dataflow.tf` [E22](#e22)
+
 ### 1. Restore the previous capacity setting
 
-Revert commit 13827e3499 [E22] for scan-stream-loader. If the aim was cost, size it from observed peak use plus headroom.
+**PROPOSED - NOT APPLIED**
 
+Revert commit 13827e3499 [E22] for scan-stream-loader. If the aim was cost, size it from observed peak use plus headroom. [E22](#e22) [E14](#e14)
+
+- Before you start: The owner of scan-stream-loader agrees. No later change to it is on record.
 - Impact: scan-stream-loader stops failing and drains its backlog. Expect a short surge downstream.
 - Risk: Restarting a streaming worker pauses processing briefly and can replay in-flight records.
 - Validate: Plan the change and confirm that only the intended fields move. Load test at the last seven-day peak.
@@ -63,8 +75,11 @@ Revert commit 13827e3499 [E22] for scan-stream-loader. If the aim was cost, size
 
 ### 2. Confirm the backlog drains cleanly
 
-Watch the oldest waiting record and the duplicate rate on scan-stream-loader until both return to baseline.
+**PROPOSED - NOT APPLIED**
 
+Watch the oldest waiting record and the duplicate rate on scan-stream-loader until both return to baseline. [E7](#e7)
+
+- Before you start: The first action is done and its validation passed.
 - Impact: Confirms that mart.hub_throughput has recovered, not only the worker.
 - Risk: Input older than the retention period is lost, so check the backlog age before anything else.
 - Validate: Backlog age falls steadily and hourly output matches input.
@@ -73,9 +88,10 @@ Watch the oldest waiting record and the duplicate rate on scan-stream-loader unt
 Proposed change, for review only:
 
 ```diff
+# PROPOSED - NOT APPLIED. The cited change turned around, for review.
 --- a/terraform/dataflow.tf
 +++ b/terraform/dataflow.tf
-@@ proposed revert, not applied @@
+@@
 -  machine_type = "n2-standard-2"
 -  max_workers  = 4
 +  machine_type = "n2-highmem-8"
@@ -102,8 +118,10 @@ Proposed change, for review only:
 | Time (UTC) | Event | |
 |---|---|---|
 | 2026-11-11T03:29:00Z | Commit 4ef7a3f99c ("Fix typo in dashboard tile") on load-hub-manifest | [E21](#e21) |
+| 2026-11-11T04:00:00Z | build-eta-features: rows_written leaves its normal range at some point in the hour that starts here | [E23](#e23) |
 | 2026-11-11T04:00:00Z | build-shipment-facts: rows_written leaves its normal range at some point in the hour that starts here | [E2](#e2) |
 | 2026-11-11T04:00:00Z | core.shipment_facts: rows_added leaves its normal range at some point in the hour that starts here | [E3](#e3) |
+| 2026-11-11T04:00:00Z | mart.eta_features: rows_added leaves its normal range at some point in the hour that starts here | [E24](#e24) |
 | 2026-11-11T04:00:00Z | mart.hub_throughput: volume_total leaves its normal range at some point in the hour that starts here | [E5](#e5) |
 | 2026-11-11T04:00:00Z | raw.scan_events: rows_added leaves its normal range at some point in the hour that starts here | [E6](#e6) |
 | 2026-11-11T04:00:00Z | scan-events: oldest_unacked_seconds leaves its normal range at some point in the hour that starts here | [E7](#e7) |
@@ -178,6 +196,18 @@ sha=4ef7a3f99c; deployed_at=2026-11-11T03:29:00Z; service=load-hub-manifest; aut
 +"title": "Throughput"
 ```
 
+<a id="e23"></a>**E23** shift, 2026-11-11T04:00:00Z, `telemetry/metrics.csv (175 points)`
+
+```text
+build-eta-features rows_written fell to 2,107 in the hour from 2026-11-11T06:00:00Z, when about 5,661 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6)
+```
+
+<a id="e24"></a>**E24** shift, 2026-11-11T04:00:00Z, `telemetry/metrics.csv (175 points)`
+
+```text
+mart.eta_features rows_added fell to 2,107 in the hour from 2026-11-11T06:00:00Z, when about 5,661 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6)
+```
+
 <a id="e7"></a>**E7** shift, 2026-11-11T04:00:00Z, `telemetry/metrics.csv (175 points)`
 
 ```text
@@ -233,6 +263,6 @@ sha=c0c54b0e7c; deployed_at=2026-11-10T11:20:00Z; service=build-shipment-facts; 
 ## Provenance
 
 - Reasoner: causal-engine, no language model
-- Tool calls: 10. Evidence retrieved: 22, shown above: 14.
+- Tool calls: 13. Evidence retrieved: 25, shown above: 16.
 - Case fingerprint, same before and after the run: `24dbc05d2f39ad24`
-- Package fingerprint: `0dfeaef5e3fe72ec`
+- Package fingerprint: `ab19e7778ba63350`

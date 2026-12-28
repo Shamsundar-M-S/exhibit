@@ -32,7 +32,7 @@ def _same_answer(a: dict, b: dict, tb: Toolbox) -> bool:
 def investigate(case_folder: Path, out_root: Path, provider=None, on_event=None) -> dict:
     """Investigate one case and write its package. Stops there: a person decides what happens next."""
     case_folder, out = Path(case_folder), Path(out_root) / Path(case_folder).name
-    revision, note, ruled_out = 1, None, ()
+    revision, note, ruled_out, previous = 1, None, (), None
     if (out / "package.json").exists():
         old = gate.load(out)
         revision = old["revision"]
@@ -41,6 +41,7 @@ def investigate(case_folder: Path, out_root: Path, provider=None, on_event=None)
             note = sent_back[-1]["note"]
             ruled_out = tuple(e["rule_out"] for e in sent_back if e["rule_out"])
         if gate.state(out) != "awaiting_human_decision":
+            previous = old
             revision += 1                                  # never overwrite a package someone has decided on
 
     before = fingerprint(case_folder)
@@ -84,10 +85,43 @@ def investigate(case_folder: Path, out_root: Path, provider=None, on_event=None)
         after = fingerprint(case_folder)
         if before != after:
             raise RuntimeError("the case folder changed during the investigation")
-        pkg = package.build(case_folder.name, revision, finding, removed, tb, reasoner, before, second, note)
+        pkg = package.build(case_folder.name, revision, finding, removed, tb, reasoner, before, second, note, previous)
     usage = provider.usage.as_dict() if provider else {"model": None, "calls": 0, "input_tokens": 0, "output_tokens": 0}
     package.write(out, pkg, tb.trace, {**usage, "tool_calls": tb.tool_calls, **({"seconds": seconds} if provider else {}), **({"tool_calls_second_opinion": second["tool_calls"]} if second else {})})
     return pkg
 
 
-__all__ = ["investigate", "ProviderError"]
+def what_if(case_folder: Path, pkg: dict, without: list[str]) -> dict:
+    """Investigate again as if some evidence did not exist. Works in memory: no file, package or record is touched."""
+    ledger = {e["id"].lower(): e for e in pkg["evidence"]}
+    with read_only():
+        case, gone = Case(Path(case_folder)), []
+        held = {r.kind for r in case.records} - {"doc"}
+        for w in without:
+            e = ledger.get(w.lower())
+            if e and e["type"] == "computed" and e["recipe"]["tool"] != "shift":
+                raise ValueError(f"{w} records an absence, so there is nothing to leave out")
+            if e and e["type"] == "computed":              # a computed exhibit stands for its whole series
+                name = e["recipe"]["metric"]
+                hit = [r for r in case.records if r.kind == "metric" and (r.component or "unknown") == e["recipe"]["component"] and name in map(str, r.fields.values())]
+            elif e:
+                hit = [r for r in case.records if r.sha == e["sha256_16"] and r.kind == e["kind"]]
+            elif w.lower() in held:
+                hit = [r for r in case.records if r.kind == w.lower()]
+            else:
+                raise ValueError(f"{w!r} is neither an exhibit in this package nor a kind of evidence. Kinds here: {', '.join(sorted(held))}")
+            if any(r.kind == "doc" for r in hit):
+                raise ValueError(f"{w} is the signal itself, which cannot be left out")
+            gone += hit
+        ids = {id(r) for r in gone}
+        case.records = [r for r in case.records if id(r) not in ids]
+        tb = Toolbox(case)
+        finding, _ = verify(Engine(tb).investigate(), tb)
+        base = Toolbox(Case(Path(case_folder)))
+        first, _ = verify(Engine(base).investigate(), base)
+    pick = lambda f: {"verdict": f["verdict"], "status": f["status"], "failure_class": f["failure_class"], "component": f["component"],
+                      "confidence": f["confidence"], "root_cause": f["root_cause"]["statement"]}
+    return {"removed_records": len(ids), "before": pick(first), "after": pick(finding), "missing": [g["missing"] for g in finding["gaps"]]}
+
+
+__all__ = ["investigate", "what_if", "ProviderError"]

@@ -9,6 +9,10 @@
 # harm_up / harm_down : settings that cause this failure when raised / lowered
 # harm_removed / harm_added : words whose removal / appearance causes this failure
 # actions  : remediation templates. {component} {symptom} {cause} are filled in.
+#            needs = [...] : proposed only when the metrics show that damage
+#                            (wrong_output, missing_output, rejected_input, stale_output)
+# no_change: replaces the first action when no change is to blame
+# never_ran: replaces the first action when the step failed before writing anything
 
 [schema_contract]
 title = "Schema or data-contract change"
@@ -25,11 +29,19 @@ validation = "In a non-production project, replay one hour of input and run the 
 rollback = "Re-apply the change. It is a single versioned commit or schema revision."
 [[schema_contract.actions]]
 title = "Backfill the affected window"
-detail = "After the contract is restored, reprocess {component} and its readers from the first abnormal hour."
+needs = ["missing_output", "wrong_output"]
+detail = "After the contract is restored, reprocess everything that reads from {component}, from the first abnormal hour."
 risk = "A backfill competes with live runs for capacity and can create duplicates if a load is not idempotent."
 impact = "Closes the gap that {symptom} is showing."
 validation = "Row counts per hour match the source for the whole window, with no duplicate keys."
 rollback = "Restore the affected partitions from a snapshot or time travel."
+[schema_contract.no_change]
+title = "Find which side of the contract moved"
+detail = "Compare the schema {component} expects with the one it now receives, starting from {cause}. Nothing supplied shows who changed it, so do not edit either side yet."
+risk = "Adapting the reader to an accidental change makes the accident permanent."
+impact = "Shows whether the producer or the reader has to move."
+validation = "List the columns of the last good input and of the first failing one, and compare names and types."
+rollback = "Not applicable: this changes no system."
 
 [sql_transform]
 title = "SQL or transformation error"
@@ -47,11 +59,26 @@ validation = "Run old and new SQL on the same input partition and compare row co
 rollback = "Re-apply the commit. The query is versioned."
 [[sql_transform.actions]]
 title = "Rebuild affected partitions"
+needs = ["wrong_output"]
 detail = "Rebuild {component} from the first abnormal hour, then its downstream tables in dependency order."
 risk = "Consumers may read a half-rebuilt table. Rebuild into a staging table and swap."
 impact = "Corrects the figures already published through {symptom}."
 validation = "Distinct keys equal total rows, and totals reconcile with the source table."
 rollback = "Swap back to the previous table version."
+[sql_transform.no_change]
+title = "Correct the statement that fails"
+detail = "Fix the statement named in {cause} on {component}. No recent change explains it, so check first whether its input changed."
+risk = "A quick edit can hide a change in the input data."
+impact = "{component} runs again."
+validation = "Dry-run the statement, then run it on one input partition in a non-production project."
+rollback = "Restore the present version of the query from version control."
+[sql_transform.never_ran]
+title = "Restore the last version that ran"
+detail = "Revert {cause} on {component}, or correct only the statement the error points at. It failed before writing, so there is no bad output to repair."
+risk = "A revert also removes whatever the change was meant to add."
+impact = "The next run of {component} completes, and the readers catch up from there."
+validation = "Dry-run the statement: it must parse and resolve every name. Then run it on one input partition in a non-production project."
+rollback = "Re-apply the commit. The query is versioned."
 
 [auth_connectivity]
 title = "Authentication, permissions or connectivity"
@@ -69,6 +96,7 @@ validation = "Use the policy troubleshooter or a connectivity test for the exact
 rollback = "Remove the binding or rule again. Both are recorded in the audit log."
 [[auth_connectivity.actions]]
 title = "Replay the missed window"
+needs = ["missing_output", "stale_output"]
 detail = "Once access works, re-run {component} for the hours it failed and let its readers catch up."
 risk = "A large catch-up can hit quota. Replay in bounded batches."
 impact = "Clears the staleness seen at {symptom}."
@@ -122,11 +150,19 @@ validation = "Plan the change and confirm that only the intended fields move. Lo
 rollback = "Re-apply the current setting from version control."
 [[infra_config.actions]]
 title = "Confirm the backlog drains cleanly"
+needs = ["stale_output", "missing_output"]
 detail = "Watch the oldest waiting record and the duplicate rate on {component} until both return to baseline."
 risk = "Input older than the retention period is lost, so check the backlog age before anything else."
 impact = "Confirms that {symptom} has recovered, not only the worker."
 validation = "Backlog age falls steadily and hourly output matches input."
 rollback = "Not applicable: observation only."
+[infra_config.no_change]
+title = "Give {component} the headroom it lacks"
+detail = "Compare the limit named in {cause} with recent use on {component}, and raise that one limit. No recent change explains the shortage, so look for growth in input as well."
+risk = "More capacity can hide a leak. Watch whether use keeps climbing afterwards."
+impact = "{component} stops failing while the reason for the growth is found."
+validation = "Load test at the last seven-day peak with the new limit in a non-production project."
+rollback = "Restore the previous limit from version control."
 
 [app_defect]
 title = "Framework or application-code defect"
@@ -143,11 +179,19 @@ validation = "Run the previous version on a sample of rejected records in a non-
 rollback = "Redeploy the current version. Both images are immutable."
 [[app_defect.actions]]
 title = "Replay rejected records"
+needs = ["rejected_input", "missing_output"]
 detail = "After the fix, replay what {component} rejected or dropped since the release."
 risk = "Replays can double-count if the writer has no idempotency key."
 impact = "Recovers the data missing from {symptom}."
 validation = "Replayed count equals rejected count, and keys stay unique."
 rollback = "Delete the replayed records by their load identifier."
+[app_defect.no_change]
+title = "Reproduce the failure, then fix it"
+detail = "Reproduce {cause} from one failing record on {component}. No recent release explains it, so rolling back is unlikely to help. Look at what is new in the input."
+risk = "Skipping failing records to keep running loses data unless they are kept aside."
+impact = "Shows whether code or input has to change."
+validation = "The failing record becomes a regression test that passes after the fix."
+rollback = "Redeploy the current version."
 
 [data_quality]
 title = "Data quality or unexpected source data"
@@ -157,6 +201,7 @@ metrics = ['null_rate','duplicate','invalid','unassigned','out_of_range']
 self_explaining = ['data.?quality', 'malformed', '(?:null|missing) .{0,30}values?', 'checksum']
 [[data_quality.actions]]
 title = "Quarantine the bad input"
+needs = ["wrong_output", "rejected_input"]
 detail = "Hold the affected deliveries at {component} out of downstream builds, and ask the supplier for a corrected file."
 risk = "Leaving rows out makes totals low until corrected data arrives. Label the period as incomplete."
 impact = "Stops bad values from reaching {symptom}."
@@ -185,6 +230,7 @@ validation = "Provider reports recovery and three runs in a row finish within th
 rollback = "Restore the usual retry settings."
 [[gcp_service.actions]]
 title = "Catch up after recovery"
+needs = ["missing_output", "stale_output"]
 detail = "Re-run missed windows of the affected jobs in dependency order."
 risk = "Everyone catches up at once after an outage. Stagger the runs."
 impact = "Closes the remaining gap at {symptom}."
@@ -214,6 +260,13 @@ risk = "Backfills take longer."
 impact = "Stops the same contention from returning."
 validation = "Start a small test backfill and confirm that scheduled queue time does not move."
 rollback = "Remove the extra pool."
+[pipeline.no_change]
+title = "Clear what {component} is waiting for"
+detail = "Find what holds the resource named in {cause}, and release or finish it. No recent change explains the wait."
+risk = "Killing the holder can leave half-finished work. Check what it was writing."
+impact = "{component} runs on its next schedule."
+validation = "Queue time returns to baseline and the next two scheduled runs finish on time."
+rollback = "Restart the released work."
 
 # Used when a failure is plain to see but matches none of the classes above.
 [unclassified]
@@ -229,3 +282,10 @@ risk = "This kind of failure is not in the knowledge file, so the advice is gene
 impact = "{symptom} recovers if the cause is confirmed."
 validation = "Replay the input that failed and check that the cited error no longer appears."
 rollback = "Re-apply the change if the error persists without it."
+[unclassified.no_change]
+title = "Identify what set this off"
+detail = "Start from {cause} on {component}. This kind of failure is not in the knowledge file and no change explains it."
+risk = "Acting before the trigger is known can make it worse."
+impact = "Points the fix at the right place."
+validation = "The cited error can be reproduced in a non-production project."
+rollback = "Not applicable: this changes no system."

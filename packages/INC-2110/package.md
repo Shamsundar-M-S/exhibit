@@ -31,6 +31,8 @@ Severity: No remediation of the platform is needed.
 
 ### 1. Review the threshold set for eta-serving-api
 
+**PROPOSED - NOT APPLIED**
+
 Set it from the observed range at the same hour over earlier days, plus headroom. Start from the value it had before the change cited above.
 
 - Impact: Fewer false pages. No data or service is touched.
@@ -84,4 +86,4 @@ eta-serving-api p95_latency_ms is 113.4, above the alert threshold of 110
 - Reasoner: causal-engine, no language model
 - Tool calls: 9. Evidence retrieved: 13, shown above: 3.
 - Case fingerprint, same before and after the run: `26f834fb3884d60b`
-- Package fingerprint: `7215d7b640167147`
+- Package fingerprint: `a465dadb2d220b5b`

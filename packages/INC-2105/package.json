@@ -1,5 +1,5 @@
 {
- "schema": "exhibit.approval-package/1",
+ "schema": "exhibit.approval-package/2",
  "case_id": "INC-2105",
  "revision": 1,
  "approval": {
@@ -21,7 +21,7 @@
  "assessment": {
   "verdict": "real_incident",
   "severity": "SEV2",
-  "severity_basis": "eta-serving-api is the most critical affected component (critical). 5 components show an effect and 3 more depend on them. No user-facing request failures were observed. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.",
+  "severity_basis": "eta-serving-api is the most critical affected component (critical). 8 components show an effect and 0 more depend on them. No user-facing request failures were observed. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.",
   "failure_class": "gcp_service",
   "failure_class_title": "Cloud service degradation or misconfiguration",
   "reasons": [
@@ -483,16 +483,79 @@
  "impact": {
   "affected": [
    "build-eta-features",
+   "build-hub-throughput",
    "build-shipment-facts",
    "core.shipment_facts",
    "eta-serving-api",
-   "mart.eta_features"
-  ],
-  "at_risk": [
-   "build-hub-throughput",
    "hub-ops-dashboard",
+   "mart.eta_features",
    "mart.hub_throughput"
   ],
+  "at_risk": [],
+  "detail": {
+   "affected": [
+    {
+     "component": "build-eta-features",
+     "how": "indirect",
+     "since": "2026-11-28T06:00:00Z",
+     "minutes_until_alert": 182,
+     "evidence": "E2"
+    },
+    {
+     "component": "build-hub-throughput",
+     "how": "indirect",
+     "since": "2026-11-28T06:00:00Z",
+     "minutes_until_alert": 182,
+     "evidence": "E23"
+    },
+    {
+     "component": "build-shipment-facts",
+     "how": "direct",
+     "since": "2026-11-28T06:00:00Z",
+     "minutes_until_alert": 182,
+     "evidence": "E3"
+    },
+    {
+     "component": "core.shipment_facts",
+     "how": "indirect",
+     "since": "2026-11-28T06:00:00Z",
+     "minutes_until_alert": 182,
+     "evidence": "E4"
+    },
+    {
+     "component": "eta-serving-api",
+     "how": "indirect",
+     "since": "2026-11-28T06:00:00Z",
+     "minutes_until_alert": 182,
+     "evidence": "E5"
+    },
+    {
+     "component": "hub-ops-dashboard",
+     "how": "indirect",
+     "since": "2026-11-28T06:00:00Z",
+     "minutes_until_alert": 182,
+     "evidence": "E24"
+    },
+    {
+     "component": "mart.eta_features",
+     "how": "indirect",
+     "since": "2026-11-28T06:00:00Z",
+     "minutes_until_alert": 182,
+     "evidence": "E6"
+    },
+    {
+     "component": "mart.hub_throughput",
+     "how": "indirect",
+     "since": "2026-11-28T06:00:00Z",
+     "minutes_until_alert": 182,
+     "evidence": "E25"
+    }
+   ],
+   "checked_normal": [],
+   "not_measured": [],
+   "also_misbehaving": [],
+   "dependency_map_supplied": true
+  },
   "measured": [
    {
     "statement": "build-eta-features run_seconds rose to 401 in the hour from 2026-11-28T08:00:00Z, when about 60.06 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 99+, normal is below 6).",
@@ -500,6 +563,15 @@
     "citations": [
      {
       "evidence": "E2"
+     }
+    ]
+   },
+   {
+    "statement": "build-hub-throughput run_seconds rose to 334 in the hour from 2026-11-28T07:00:00Z, when about 46.63 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E23"
      }
     ]
    },
@@ -531,6 +603,15 @@
     ]
    },
    {
+    "statement": "hub-ops-dashboard data_age_minutes rose to 72.31 in the hour from 2026-11-28T07:00:00Z, when about 18.29 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 28, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E24"
+     }
+    ]
+   },
+   {
     "statement": "mart.eta_features freshness_minutes rose to 67.74 in the hour from 2026-11-28T08:00:00Z, when about 11.39 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 74, normal is below 6).",
     "kind": "observation",
     "citations": [
@@ -538,29 +619,28 @@
       "evidence": "E6"
      }
     ]
+   },
+   {
+    "statement": "mart.hub_throughput freshness_minutes rose to 64.29 in the hour from 2026-11-28T07:00:00Z, when about 12.54 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 38, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E25"
+     }
+    ]
    }
   ],
   "dependency_map": {
    "nodes": [
     {
-     "name": "build-hub-throughput",
-     "role": "at_risk",
-     "evidence": null
-    },
-    {
-     "name": "hub-ops-dashboard",
-     "role": "at_risk",
-     "evidence": null
-    },
-    {
-     "name": "mart.hub_throughput",
-     "role": "at_risk",
-     "evidence": null
-    },
-    {
      "name": "build-eta-features",
      "role": "affected",
      "evidence": "E9"
+    },
+    {
+     "name": "build-hub-throughput",
+     "role": "affected",
+     "evidence": "E23"
     },
     {
      "name": "build-shipment-facts",
@@ -578,23 +658,29 @@
      "evidence": "E5"
     },
     {
+     "name": "hub-ops-dashboard",
+     "role": "affected",
+     "evidence": "E24"
+    },
+    {
      "name": "mart.eta_features",
      "role": "affected",
      "evidence": "E6"
+    },
+    {
+     "name": "mart.hub_throughput",
+     "role": "affected",
+     "evidence": "E25"
     }
    ],
    "edges": [
     [
-     "build-hub-throughput",
-     "mart.hub_throughput"
-    ],
-    [
-     "mart.hub_throughput",
-     "hub-ops-dashboard"
-    ],
-    [
      "build-eta-features",
      "mart.eta_features"
+    ],
+    [
+     "build-hub-throughput",
+     "mart.hub_throughput"
     ],
     [
      "build-shipment-facts",
@@ -602,15 +688,19 @@
     ],
     [
      "core.shipment_facts",
-     "build-hub-throughput"
+     "build-eta-features"
     ],
     [
      "core.shipment_facts",
-     "build-eta-features"
+     "build-hub-throughput"
     ],
     [
      "mart.eta_features",
      "eta-serving-api"
+    ],
+    [
+     "mart.hub_throughput",
+     "hub-ops-dashboard"
     ]
    ]
   }
@@ -620,6 +710,11 @@
    "time": "2026-11-28T06:00:00Z",
    "event": "build-eta-features: run_seconds leaves its normal range at some point in the hour that starts here",
    "evidence": "E2"
+  },
+  {
+   "time": "2026-11-28T06:00:00Z",
+   "event": "build-hub-throughput: run_seconds leaves its normal range at some point in the hour that starts here",
+   "evidence": "E23"
   },
   {
    "time": "2026-11-28T06:00:00Z",
@@ -638,8 +733,18 @@
   },
   {
    "time": "2026-11-28T06:00:00Z",
+   "event": "hub-ops-dashboard: data_age_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E24"
+  },
+  {
+   "time": "2026-11-28T06:00:00Z",
    "event": "mart.eta_features: freshness_minutes leaves its normal range at some point in the hour that starts here",
    "evidence": "E6"
+  },
+  {
+   "time": "2026-11-28T06:00:00Z",
+   "event": "mart.hub_throughput: freshness_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E25"
   },
   {
    "time": "2026-11-28T06:33:00Z",
@@ -657,30 +762,51 @@
    "evidence": "E12"
   },
   {
+   "time": "2026-11-28T07:49:36Z",
+   "event": "build-hub-throughput logs a new error: backendError: Error encountered during execution. 503 Service Unavailable. Retrying may solve the problem. (4 by the time of the signal)",
+   "evidence": "E27"
+  },
+  {
    "time": "2026-11-28T09:02:00Z",
    "event": "Signal received",
    "evidence": "E1"
   }
  ],
  "recommendation": {
+  "status": "PROPOSED - NOT APPLIED",
+  "where": {},
   "actions": [
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Wait for the provider, protect the consumers",
     "detail": "Do not change build-shipment-facts. Follow the provider incident (the condition in [E22]), lengthen retry backoff, and mark mart.eta_features as stale for its users.",
     "risk": "The provider sets the recovery time. Moving region mid-incident is riskier than waiting unless the delay breaks a hard deadline.",
     "impact": "Data arrives late but correct. No repair is needed if loads are idempotent.",
     "validation": "Provider reports recovery and three runs in a row finish within their normal duration.",
-    "rollback": "Restore the usual retry settings."
+    "rollback": "Restore the usual retry settings.",
+    "prerequisite": "The owner of build-shipment-facts agrees.",
+    "because": [
+     "E22",
+     "E9"
+    ]
    },
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Catch up after recovery",
     "detail": "Re-run missed windows of the affected jobs in dependency order.",
     "risk": "Everyone catches up at once after an outage. Stagger the runs.",
     "impact": "Closes the remaining gap at mart.eta_features.",
     "validation": "No missing hours, and freshness back in its normal range.",
-    "rollback": "Stop the catch-up. Finished partitions stay valid."
+    "rollback": "Stop the catch-up. Finished partitions stay valid.",
+    "prerequisite": "The first action is done and its validation passed.",
+    "because": [
+     "E6",
+     "E5",
+     "E4"
+    ]
    }
   ],
+  "withheld": [],
   "proposed_change": null,
   "note": "Proposals for an engineer. Nothing here has been applied."
  },
@@ -786,6 +912,20 @@
    }
   },
   {
+   "id": "E23",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-28T06:00:00Z",
+   "component": "build-hub-throughput",
+   "source": "telemetry/metrics.csv (177 points)",
+   "text": "build-hub-throughput run_seconds rose to 334 in the hour from 2026-11-28T07:00:00Z, when about 46.63 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "build-hub-throughput",
+    "metric": "run_seconds"
+   }
+  },
+  {
    "id": "E5",
    "type": "computed",
    "kind": "shift",
@@ -798,6 +938,44 @@
     "component": "eta-serving-api",
     "metric": "feature_age_minutes"
    }
+  },
+  {
+   "id": "E24",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-28T06:00:00Z",
+   "component": "hub-ops-dashboard",
+   "source": "telemetry/metrics.csv (177 points)",
+   "text": "hub-ops-dashboard data_age_minutes rose to 72.31 in the hour from 2026-11-28T07:00:00Z, when about 18.29 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 28, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "hub-ops-dashboard",
+    "metric": "data_age_minutes"
+   }
+  },
+  {
+   "id": "E25",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-28T06:00:00Z",
+   "component": "mart.hub_throughput",
+   "source": "telemetry/metrics.csv (177 points)",
+   "text": "mart.hub_throughput freshness_minutes rose to 64.29 in the hour from 2026-11-28T07:00:00Z, when about 12.54 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 38, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "mart.hub_throughput",
+    "metric": "freshness_minutes"
+   }
+  },
+  {
+   "id": "E27",
+   "type": "record",
+   "kind": "log",
+   "time": "2026-11-28T07:49:36Z",
+   "component": "build-hub-throughput",
+   "source": "telemetry/logs.jsonl:513",
+   "text": "backendError: Error encountered during execution. 503 Service Unavailable. Retrying may solve the problem.",
+   "sha256_16": "ea16941a0cd2954a"
   },
   {
    "id": "E1",
@@ -876,9 +1054,9 @@
    "name": "causal-engine",
    "model": null
   },
-  "tool_calls": 10,
-  "evidence_retrieved": 22,
+  "tool_calls": 12,
+  "evidence_retrieved": 29,
   "case_fingerprint_sha256": "b4cf951b84cb71878e4687d387405cc38063ae5c5dc27303c7a61f436d84c387"
  },
- "package_sha256": "c3c9d460c6a94aabf4724bb2cba79d10890a49de7202f1e73e72ada720052e57"
+ "package_sha256": "39cbe4aeb4a61ee3a9382165940a3481db23bc04777ee781ade65ea656cdf31e"
 }

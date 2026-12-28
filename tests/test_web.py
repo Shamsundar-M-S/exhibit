@@ -63,3 +63,15 @@ def test_bad_requests_and_edited_packages_get_an_answer(site):
     assert not (folder / "decisions.jsonl").exists()
     f.write_text("{", "utf-8")
     assert ask("GET", "/case/INC-2103")[0] == 409
+
+
+def test_downloads_are_named_files_and_only_when_intact(site):
+    ask, folder = site
+    status, body = ask("GET", "/case/INC-2103/package.json")
+    assert status == 200 and '"case_id": "INC-2103"' in body
+    assert ask("GET", "/case/INC-2103/package.md")[0] == 200
+    for other in ("usage.json", "..%2F..%2Fpackage.json", "x/package.json", "decisions.jsonl"):
+        assert ask("GET", f"/case/INC-2103/{other}")[0] == 404
+    f = folder / "package.json"
+    f.write_text(f.read_text("utf-8").replace("SEV2", "SEV4"), "utf-8")
+    assert ask("GET", "/case/INC-2103/package.json")[0] == 409

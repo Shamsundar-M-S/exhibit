@@ -1,5 +1,5 @@
 {
- "schema": "exhibit.approval-package/1",
+ "schema": "exhibit.approval-package/2",
  "case_id": "INC-2112",
  "revision": 1,
  "approval": {
@@ -405,6 +405,43 @@
    "mart.eta_features",
    "mart.hub_throughput"
   ],
+  "detail": {
+   "affected": [
+    {
+     "component": "core.shipment_facts",
+     "how": "indirect",
+     "since": "2026-11-10T12:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E2"
+    },
+    {
+     "component": "customs-status-sync",
+     "how": "direct",
+     "since": "2026-11-10T12:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E3"
+    },
+    {
+     "component": "raw.customs_status",
+     "how": "indirect",
+     "since": "2026-11-10T12:00:00Z",
+     "minutes_until_alert": 122,
+     "evidence": "E6"
+    }
+   ],
+   "checked_normal": [
+    "build-eta-features",
+    "build-hub-throughput",
+    "build-shipment-facts",
+    "eta-serving-api",
+    "hub-ops-dashboard",
+    "mart.eta_features",
+    "mart.hub_throughput"
+   ],
+   "not_measured": [],
+   "also_misbehaving": [],
+   "dependency_map_supplied": true
+  },
   "measured": [
    {
     "statement": "core.shipment_facts null_rate rose to 0.225 in the hour from 2026-11-10T13:00:00Z, when about 0.005486 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00Z (deviation score 99+, normal is below 6).",
@@ -510,11 +547,11 @@
     ],
     [
      "core.shipment_facts",
-     "build-hub-throughput"
+     "build-eta-features"
     ],
     [
      "core.shipment_facts",
-     "build-eta-features"
+     "build-hub-throughput"
     ],
     [
      "customs-status-sync",
@@ -560,24 +597,39 @@
   }
  ],
  "recommendation": {
+  "status": "PROPOSED - NOT APPLIED",
+  "where": {},
   "actions": [
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Renew the credential or path that customs-status-sync depends on",
     "detail": "Issue a new credential through the secret manager and point customs-status-sync at the new version. No recent change explains the failure, so check its expiry and ownership.",
     "risk": "Other jobs may share the credential. List its users before disabling the old version.",
     "impact": "customs-status-sync can authenticate again. Missed windows still need a replay.",
     "validation": "Make one read-only call with the new credential from a non-production runner.",
-    "rollback": "Point back to the previous secret version."
+    "rollback": "Point back to the previous secret version.",
+    "prerequisite": "The owner of customs-status-sync agrees.",
+    "because": [
+     "E11",
+     "E12"
+    ]
    },
    {
+    "status": "PROPOSED - NOT APPLIED",
     "title": "Replay the missed window",
     "detail": "Once access works, re-run customs-status-sync for the hours it failed and let its readers catch up.",
     "risk": "A large catch-up can hit quota. Replay in bounded batches.",
     "impact": "Clears the staleness seen at core.shipment_facts.",
     "validation": "Freshness returns to its normal range and hourly row counts match the source.",
-    "rollback": "Stop the replay. Loads are per partition, so completed hours are safe."
+    "rollback": "Stop the replay. Loads are per partition, so completed hours are safe.",
+    "prerequisite": "The first action is done and its validation passed.",
+    "because": [
+     "E4",
+     "E6"
+    ]
    }
   ],
+  "withheld": [],
   "proposed_change": null,
   "note": "Proposals for an engineer. Nothing here has been applied."
  },
@@ -782,9 +834,9 @@
    "name": "causal-engine",
    "model": null
   },
-  "tool_calls": 11,
-  "evidence_retrieved": 20,
+  "tool_calls": 13,
+  "evidence_retrieved": 22,
   "case_fingerprint_sha256": "c83bc3ba09a98551442cd9117885897b1c08b6ad90befa6a4c2a6c08d67284b2"
  },
- "package_sha256": "abb9f1beebcd4f7088782a796d28d41edb4dd366875be051478457f6b409ffa6"
+ "package_sha256": "58b71e83a770b4579a7e30ba617505b17798be1f9b27bc72e9e8e1f46471cf8f"
 }

@@ -21,8 +21,11 @@ Every tool call and every reasoning step, in order. Evidence numbers match the a
 | 15 | weigh | H3 Commit 3b357ef671 ("Raise log retention to 45 days") on scan-ingest-api. Score -2.0. 28 h before the first sign; scan-ingest-api feeds the first broken link; nothing in it is a known cause of this kind of failure; the error was never logged before it | E23, E18, E15 |
 | 16 | weigh | H4 Commit b48219136b ("Fix typo in dashboard tile") on customs-status-sync. Score -2.0. 20 h before the first sign; customs-status-sync feeds the first broken link; nothing in it is a known cause of this kind of failure; the error was never logged before it | E25, E18, E15 |
 | 17 | weigh | H5 Commit c65fa05e90 ("Add owner to on-call rota file") on build-eta-features. Score -8.0. 10 h before the first sign; refuted: trouble starts upstream of build-eta-features; nothing in it is a known cause of this kind of failure | E26 |
-| 18 | conclude | Administrative action composer.dagRuns.trigger on build-shipment-facts caused the trouble at hub-ops-dashboard. Confidence 95%, established. | E21, E18, E15 |
-| 19 | verify | 10 claims checked, 0 removed. |  |
-| 20 | stop | Package ready. The agent stops here and waits for an engineer. |  |
+| 18 | tool | `metric_anomalies(components=8 components)` returned 11, 4 new | E3, E6, E29, E5, E28, E27, E2, E4 and 3 more |
+| 19 | tool | `error_signatures(components=8 components)` returned 4, 2 new | E31, E32, E18, E15, E19, E20, E16, E17 |
+| 20 | tool | `changes(start="2026-11-19T08:31:01Z", components=["build-shipment-facts"])` returned 0, 0 new |  |
+| 21 | conclude | Administrative action composer.dagRuns.trigger on build-shipment-facts caused the trouble at hub-ops-dashboard. Confidence 95%, established. | E21, E18, E15 |
+| 22 | verify | 10 claims checked, 0 removed. |  |
+| 23 | stop | Package ready. The agent stops here and waits for an engineer. |  |
 
-Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 10.
+Model: none. Model calls: 0. Input tokens: 0. Output tokens: 0. Tool calls: 13.

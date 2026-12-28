@@ -32,7 +32,8 @@ Three commitments follow:
 | Observe | Compare metrics with their own seasonal history; read the signal | Real incident, false alarm or inconclusive; severity |
 | Investigate | Walk upstream to the first broken link; gather changes, errors, notices and gaps in the logs | Hypotheses, timeline, dependencies |
 | Diagnose | Put every hypothesis through the same tests | Root cause, causal chain, confidence |
-| Recommend | Fill remediation templates for the failure class | Proposals with impact, risk, validation and rollback |
+| Impact | Measure every component downstream of the failure, on all branches | Who is hit directly, who through them, who was checked and is normal, who was not measured |
+| Recommend | Choose proposals for the failure class. A repair such as a rebuild needs evidence of the damage it repairs | Proposals marked "not applied", with place, prerequisite, impact, risk, validation and rollback |
 | Package | Check every claim, write the files, stop | A package waiting for a decision |
 
 **Loading.** Files are recognised by the shape of their contents, so a case from another platform needs no adapter. Six hand-written cases in other formats test this, including a Cloud Logging export and Kubernetes logs. Secrets and personal data are masked as records load, before any reasoner sees them.
@@ -80,7 +81,7 @@ A cause is called established from 0.70 and probable from 0.50. Below that, the 
 
 Two layers matter for planted instructions. Flagging is helpful but can miss a new phrasing. The stronger protection is structural: whatever a log line says, the agent has no tool that could obey it.
 
-**After the decision.** Approval records consent and does nothing else; an engineer carries out the change through the usual process. Rejecting needs a reason. Sending back can rule out an explanation, and the next revision obeys it. Decisions are linked by hash to each other and to the exact package reviewed, so a later edit to either shows. Deleting the whole log would not.
+**After the decision.** Approval records consent and does nothing else; an engineer carries out the change through the usual process. Rejecting needs a reason. Asking for further investigation can rule out an explanation. The next revision obeys it and shows both conclusions side by side. Decisions are linked by hash to each other and to the exact package reviewed, so a later edit to either shows. Deleting the whole log would not.
 
 ## 5. The simulated platform
 

@@ -27,7 +27,7 @@ Why this confidence:
 - mart.hub_throughput volume_total rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6). [E6](#e6)
 - build-shipment-facts rows_written rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6). [E2](#e2)
 
-Severity: build-shipment-facts is the most critical affected component (high). 3 components show an effect and 5 more depend on them. The first sign came 2 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
+Severity: build-eta-features is the most critical affected component (high). 5 components show an effect and 3 more depend on them. The first sign came 2 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
 
 ## Causal chain
 
@@ -38,18 +38,29 @@ Severity: build-shipment-facts is the most critical affected component (high). 3
 
 ## Impact
 
-- Affected: build-shipment-facts, core.shipment_facts, mart.hub_throughput
-- Depends on them, no effect seen yet: build-eta-features, build-hub-throughput, eta-serving-api, hub-ops-dashboard, mart.eta_features
+- Directly affected, where trouble began: build-shipment-facts (first sign about 2 h 2 min before the alert).
+- Affected through them: build-eta-features (first sign about 2 h 2 min before the alert), core.shipment_facts (first sign about 2 h 2 min before the alert), mart.eta_features (first sign about 2 h 2 min before the alert), mart.hub_throughput (first sign about 2 h 2 min before the alert).
+- Downstream, checked and still normal: build-hub-throughput, eta-serving-api, hub-ops-dashboard.
+- build-eta-features rows_written rose to 12,871 in the hour from 2026-12-03T07:00:00Z, when about 6,784 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6). [E17](#e17)
 - build-shipment-facts rows_written rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6). [E2](#e2)
 - core.shipment_facts duplicate_key_rate rose to 0.46 in the hour from 2026-12-03T08:00:00Z, when about 0.0004267 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 99+, normal is below 6). [E3](#e3)
+- mart.eta_features rows_added rose to 12,871 in the hour from 2026-12-03T07:00:00Z, when about 6,784 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6). [E18](#e18)
 - mart.hub_throughput volume_total rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6). [E6](#e6)
 
 ## Recommendation (proposals only)
 
+Where to look:
+
+- Commit: `128e6e9623` [E16](#e16)
+- File: `sql/core/build.sql` [E16](#e16)
+
 ### 1. Revert the transformation change
 
-Revert commit 128e6e9623 [E16] on build-shipment-facts. Re-introduce the intended improvement later with a uniqueness and row-count test beside it.
+**PROPOSED - NOT APPLIED**
 
+Revert commit 128e6e9623 [E16] on build-shipment-facts. Re-introduce the intended improvement later with a uniqueness and row-count test beside it. [E16](#e16) [E4](#e4)
+
+- Before you start: The owner of build-shipment-facts agrees. No later change to it is on record.
 - Impact: The next run of build-shipment-facts produces correct output. Affected partitions still need rebuilding.
 - Risk: Anything already built on the new output will see values move back.
 - Validate: Run old and new SQL on the same input partition and compare row count, distinct keys and totals with the last good day.
@@ -57,8 +68,11 @@ Revert commit 128e6e9623 [E16] on build-shipment-facts. Re-introduce the intende
 
 ### 2. Rebuild affected partitions
 
-Rebuild build-shipment-facts from the first abnormal hour, then its downstream tables in dependency order.
+**PROPOSED - NOT APPLIED**
 
+Rebuild build-shipment-facts from the first abnormal hour, then its downstream tables in dependency order. [E3](#e3) [E2](#e2) [E4](#e4)
+
+- Before you start: The first action is done and its validation passed.
 - Impact: Corrects the figures already published through mart.hub_throughput.
 - Risk: Consumers may read a half-rebuilt table. Rebuild into a staging table and swap.
 - Validate: Distinct keys equal total rows, and totals reconcile with the source table.
@@ -67,9 +81,10 @@ Rebuild build-shipment-facts from the first abnormal hour, then its downstream t
 Proposed change, for review only:
 
 ```diff
+# PROPOSED - NOT APPLIED. The cited change turned around, for review.
 --- a/sql/core/build.sql
 +++ b/sql/core/build.sql
-@@ proposed revert, not applied @@
+@@
 -LEFT JOIN raw.customs_status b USING (tracking_id)
 +JOIN raw.customs_status b USING (tracking_id)
 +QUALIFY ROW_NUMBER() OVER (PARTITION BY tracking_id ORDER BY scan_ts DESC) = 1
@@ -98,8 +113,10 @@ Proposed change, for review only:
 | 2026-12-03T04:00:00Z | Commit 88a3b99e68 ("Update runbook link in header comment") on eta-serving-api | [E14](#e14) |
 | 2026-12-03T05:19:00Z | Commit db161b56bb ("Fix typo in dashboard tile") on eta-serving-api | [E15](#e15) |
 | 2026-12-03T07:00:00Z | Commit 128e6e9623 ("Simplify core query, remove redundant window step") on build-shipment-facts | [E16](#e16) |
+| 2026-12-03T07:00:00Z | build-eta-features: rows_written leaves its normal range at some point in the hour that starts here | [E17](#e17) |
 | 2026-12-03T07:00:00Z | build-shipment-facts: rows_written leaves its normal range at some point in the hour that starts here | [E2](#e2) |
 | 2026-12-03T07:00:00Z | core.shipment_facts: duplicate_key_rate leaves its normal range at some point in the hour that starts here | [E3](#e3) |
+| 2026-12-03T07:00:00Z | mart.eta_features: rows_added leaves its normal range at some point in the hour that starts here | [E18](#e18) |
 | 2026-12-03T07:00:00Z | mart.hub_throughput: volume_total leaves its normal range at some point in the hour that starts here | [E6](#e6) |
 | 2026-12-03T09:02:00Z | Signal received | [E1](#e1) |
 
@@ -166,6 +183,18 @@ sha=db161b56bb; deployed_at=2026-12-03T05:19:00Z; service=eta-serving-api; autho
 +"title": "Throughput"
 ```
 
+<a id="e17"></a>**E17** shift, 2026-12-03T07:00:00Z, `telemetry/metrics.csv (177 points)`
+
+```text
+build-eta-features rows_written rose to 12,871 in the hour from 2026-12-03T07:00:00Z, when about 6,784 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6)
+```
+
+<a id="e18"></a>**E18** shift, 2026-12-03T07:00:00Z, `telemetry/metrics.csv (177 points)`
+
+```text
+mart.eta_features rows_added rose to 12,871 in the hour from 2026-12-03T07:00:00Z, when about 6,784 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6)
+```
+
 <a id="e1"></a>**E1** doc, 2026-12-03T09:02:00Z, `signal.json:1`
 
 ```text
@@ -215,6 +244,6 @@ sha=b468e07e03; deployed_at=2026-12-02T04:46:00Z; service=eta-serving-api; autho
 ## Provenance
 
 - Reasoner: causal-engine, no language model
-- Tool calls: 10. Evidence retrieved: 16, shown above: 12.
+- Tool calls: 13. Evidence retrieved: 18, shown above: 14.
 - Case fingerprint, same before and after the run: `859f4e633485e8d1`
-- Package fingerprint: `0b48bddecc6c344f`
+- Package fingerprint: `e15092e50e6d33ca`

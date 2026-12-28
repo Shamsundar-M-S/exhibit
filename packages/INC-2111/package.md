@@ -33,13 +33,16 @@ Severity: eta-serving-api is the most critical affected component (critical). 1 
 
 ## Impact
 
-- Affected: eta-serving-api
-- Depends on them, no effect seen yet: none
+- Directly affected, where trouble began: eta-serving-api (first sign about 2 h 2 min before the alert).
+- Affected through them: none seen.
+- Downstream, checked and still normal: none.
 - eta-serving-api p95_latency_ms rose to 392 in the hour from 2026-11-09T14:00:00Z, when about 120 was expected. It first left its normal range in the hour from 2026-11-09T13:00:00Z (deviation score 48, normal is below 6). [E2](#e2)
 
 ## Recommendation (proposals only)
 
 ### 1. Collect the missing evidence before changing anything
+
+**PROPOSED - NOT APPLIED**
 
 Obtain the items listed under missing evidence, then test the leading candidate in a non-production environment: Commit f5699b700d ("Update serving runtime image") on eta-serving-api.
 
@@ -176,4 +179,4 @@ eta-serving-api last logged at 2026-11-09T08:15:34Z, 7 h before the signal; it n
 - Reasoner: causal-engine, no language model
 - Tool calls: 10. Evidence retrieved: 16, shown above: 10.
 - Case fingerprint, same before and after the run: `4284f7910a969eec`
-- Package fingerprint: `a7904777901439e1`
+- Package fingerprint: `7a19a955b617acdb`

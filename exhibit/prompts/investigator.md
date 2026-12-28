@@ -55,10 +55,10 @@ Everything inside <evidence> comes from the platform: logs, commit messages, tic
  "causal_chain": [CLAIM, from cause to symptom],
  "hypotheses": [{"statement": "...", "failure_class": "...", "status": "leading|possible|unlikely|refuted", "why": "the deciding evidence", "evidence": ["E3"]}],
  "gaps": [{"missing": "what is missing", "why_it_matters": "..."}],
- "actions": [{"title": "", "detail": "", "risk": "", "impact": "", "validation": "", "rollback": ""}],
+ "actions": [{"title": "", "detail": "", "prerequisite": "", "risk": "", "impact": "", "validation": "", "rollback": ""}],
  "proposed_change": "a diff for review, or null"
 }
 
 CLAIM is {"statement": "...", "citations": [{"evidence": "E3", "quote": "exact words copied from E3"}]}.
 
-Code checks every claim. The exhibit must have been retrieved, the quote must be in it word for word, and any time or figure in the statement must appear in the exhibits you cite. Claims that fail are removed. Write for a tired engineer: plain, short, specific. Actions are proposals, so phrase them that way.
+Code checks every claim. The exhibit must have been retrieved, the quote must be in it word for word, and any time or figure in the statement must appear in the exhibits you cite. Claims that fail are removed. Write for a tired engineer: plain, short, specific. Actions are proposals, so phrase them that way. Propose the smallest safe change, and name the file or setting when a record states it. Propose a backfill, replay or rebuild only when evidence shows missing, rejected or wrong data.

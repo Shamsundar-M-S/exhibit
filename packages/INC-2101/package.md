@@ -28,7 +28,7 @@ Why this confidence:
 - build-shipment-facts rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 11,937 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 25, normal is below 6). [E3](#e3)
 - build-shipment-facts began logging a new error at 2026-11-23T12:20:27Z: run failed: Query error: Unrecognized name: scan_ts; Did you mean scanned_at? at [14:9] [E19](#e19)
 
-Severity: eta-serving-api is the most critical affected component (critical). 5 components show an effect and 3 more depend on them. No user-facing request failures were observed. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
+Severity: eta-serving-api is the most critical affected component (critical). 7 components show an effect and 1 more depend on them. No user-facing request failures were observed. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
 
 ## Causal chain
 
@@ -42,20 +42,32 @@ Severity: eta-serving-api is the most critical affected component (critical). 5 
 
 ## Impact
 
-- Affected: build-eta-features, build-shipment-facts, core.shipment_facts, eta-serving-api, mart.eta_features
-- Depends on them, no effect seen yet: build-hub-throughput, hub-ops-dashboard, mart.hub_throughput
+- Directly affected, where trouble began: build-shipment-facts (first sign about 3 h 2 min before the alert).
+- Affected through them: build-eta-features (first sign about 3 h 2 min before the alert), core.shipment_facts (first sign about 3 h 2 min before the alert), eta-serving-api (first sign about 3 h 2 min before the alert), hub-ops-dashboard (first sign about 3 h 2 min before the alert), mart.eta_features (first sign about 3 h 2 min before the alert), mart.hub_throughput (first sign about 3 h 2 min before the alert).
+- Downstream, checked and still normal: build-hub-throughput.
 - build-eta-features rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 10,744 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 25, normal is below 6). [E2](#e2)
 - build-shipment-facts rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 11,937 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 25, normal is below 6). [E3](#e3)
 - core.shipment_facts freshness_minutes rose to 193 in the hour from 2026-11-23T14:00:00Z, when about 11.21 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6). [E4](#e4)
 - eta-serving-api feature_age_minutes rose to 195 in the hour from 2026-11-23T14:00:00Z, when about 14.76 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6). [E6](#e6)
+- hub-ops-dashboard data_age_minutes rose to 199 in the hour from 2026-11-23T14:00:00Z, when about 17.35 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6). [E30](#e30)
 - mart.eta_features freshness_minutes rose to 192 in the hour from 2026-11-23T14:00:00Z, when about 10.46 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6). [E7](#e7)
+- mart.hub_throughput freshness_minutes rose to 195 in the hour from 2026-11-23T14:00:00Z, when about 11.9 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6). [E31](#e31)
 
 ## Recommendation (proposals only)
 
+Where to look:
+
+- Commit: `d6089065c3` [E28](#e28)
+- File: `schemas/event_v3.json` [E28](#e28)
+- The error points at: `line 14, column 9 of the query run by build-shipment-facts` [E19](#e19)
+
 ### 1. Restore the agreed contract at the producer
 
-Revert commit d6089065c3 [E28] on scan-ingest-api, or publish the old and new field side by side until every reader has moved.
+**PROPOSED - NOT APPLIED**
 
+Revert commit d6089065c3 [E28] on scan-ingest-api, or publish the old and new field side by side until every reader has moved. [E28](#e28) [E19](#e19)
+
+- Before you start: The owner of scan-ingest-api agrees. No later change to it is on record.
 - Impact: Readers of scan-ingest-api recover on their next run. No reader has to change.
 - Risk: Records written since the change carry the new shape. A plain revert leaves a mixed period in the raw table.
 - Validate: In a non-production project, replay one hour of input and run the failing reader against it. Confirm the column resolves and its null rate is back to baseline.
@@ -63,8 +75,11 @@ Revert commit d6089065c3 [E28] on scan-ingest-api, or publish the old and new fi
 
 ### 2. Backfill the affected window
 
-After the contract is restored, reprocess scan-ingest-api and its readers from the first abnormal hour.
+**PROPOSED - NOT APPLIED**
 
+After the contract is restored, reprocess everything that reads from scan-ingest-api, from the first abnormal hour. [E2](#e2) [E3](#e3) [E5](#e5)
+
+- Before you start: The first action is done and its validation passed.
 - Impact: Closes the gap that eta-serving-api is showing.
 - Risk: A backfill competes with live runs for capacity and can create duplicates if a load is not idempotent.
 - Validate: Row counts per hour match the source for the whole window, with no duplicate keys.
@@ -73,9 +88,10 @@ After the contract is restored, reprocess scan-ingest-api and its readers from t
 Proposed change, for review only:
 
 ```diff
+# PROPOSED - NOT APPLIED. The cited change turned around, for review.
 --- a/schemas/event_v3.json
 +++ b/schemas/event_v3.json
-@@ proposed revert, not applied @@
+@@
 -    "scanned_at": {"type": "timestamp"},
 +    "scan_ts": {"type": "timestamp"},
 ```
@@ -109,7 +125,9 @@ Proposed change, for review only:
 | 2026-11-23T12:00:00Z | build-shipment-facts: rows_written leaves its normal range at some point in the hour that starts here | [E3](#e3) |
 | 2026-11-23T12:00:00Z | core.shipment_facts: freshness_minutes leaves its normal range at some point in the hour that starts here | [E4](#e4) |
 | 2026-11-23T12:00:00Z | eta-serving-api: feature_age_minutes leaves its normal range at some point in the hour that starts here | [E6](#e6) |
+| 2026-11-23T12:00:00Z | hub-ops-dashboard: data_age_minutes leaves its normal range at some point in the hour that starts here | [E30](#e30) |
 | 2026-11-23T12:00:00Z | mart.eta_features: freshness_minutes leaves its normal range at some point in the hour that starts here | [E7](#e7) |
+| 2026-11-23T12:00:00Z | mart.hub_throughput: freshness_minutes leaves its normal range at some point in the hour that starts here | [E31](#e31) |
 | 2026-11-23T12:20:27Z | build-shipment-facts logs a new error: run failed: Query error: Unrecognized name: scan_ts; Did you mean scanned_at? at [14:9] (3 by the time of the signal) | [E19](#e19) |
 | 2026-11-23T12:21:50Z | build-shipment-facts logs a new error: Query error: Unrecognized name: scan_ts; Did you mean scanned_at? at [14:9] (9 by the time of the signal) | [E16](#e16) |
 | 2026-11-23T15:02:00Z | Signal received | [E1](#e1) |
@@ -210,6 +228,18 @@ sha=2e8d28a790; deployed_at=2026-11-23T10:45:00Z; service=build-hub-throughput; 
 +retention_days: 45
 ```
 
+<a id="e30"></a>**E30** shift, 2026-11-23T12:00:00Z, `telemetry/metrics.csv (183 points)`
+
+```text
+hub-ops-dashboard data_age_minutes rose to 199 in the hour from 2026-11-23T14:00:00Z, when about 17.35 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6)
+```
+
+<a id="e31"></a>**E31** shift, 2026-11-23T12:00:00Z, `telemetry/metrics.csv (183 points)`
+
+```text
+mart.hub_throughput freshness_minutes rose to 195 in the hour from 2026-11-23T14:00:00Z, when about 11.9 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6)
+```
+
 <a id="e1"></a>**E1** doc, 2026-11-23T15:02:00Z, `signal.json:1`
 
 ```text
@@ -246,9 +276,15 @@ sha=f53e9421ce; deployed_at=2026-11-22T22:27:00Z; service=load-hub-manifest; aut
 +owner: data-platform
 ```
 
+<a id="e5"></a>**E5** shift, 2026-11-23T12:00:00Z, `telemetry/metrics.csv (183 points)`
+
+```text
+core.shipment_facts rows_added fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 11,937 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 25, normal is below 6)
+```
+
 ## Provenance
 
 - Reasoner: causal-engine, no language model
-- Tool calls: 10. Evidence retrieved: 29, shown above: 16.
+- Tool calls: 13. Evidence retrieved: 33, shown above: 19.
 - Case fingerprint, same before and after the run: `f4546ac8b4837cda`
-- Package fingerprint: `ab56f43612afbfe3`
+- Package fingerprint: `4f19667fa8546398`
