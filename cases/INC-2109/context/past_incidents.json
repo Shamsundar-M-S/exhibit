@@ -1,0 +1,23 @@
+[
+ {
+  "incident_id": "PM-0311",
+  "opened_at": "2026-08-30T00:00:00Z",
+  "title": "mart.eta_features stale for five hours",
+  "root_cause": "A vendor file arrived late and the sensor gave up.",
+  "resolution": "Sensor timeout raised, supplier contacted."
+ },
+ {
+  "incident_id": "PM-0327",
+  "opened_at": "2026-09-28T00:00:00Z",
+  "title": "customs-status-sync rejected by customs-partner-api",
+  "root_cause": "The partner lowered its rate limit without notice.",
+  "resolution": "Requests per second reduced and backoff added."
+ },
+ {
+  "incident_id": "PM-0340",
+  "opened_at": "2026-10-20T00:00:00Z",
+  "title": "scan-stream-loader backlog after a release",
+  "root_cause": "A library upgrade leaked memory in the worker.",
+  "resolution": "Release rolled back, memory test added."
+ }
+]

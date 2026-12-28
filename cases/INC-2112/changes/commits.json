@@ -1,0 +1,58 @@
+[
+ {
+  "sha": "42e7396dd3",
+  "deployed_at": "2026-11-08T04:15:00Z",
+  "service": "eta-serving-api",
+  "author": {
+   "name": "Lakshmi Iyer",
+   "email": "lakshmi.iyer@parcelgrid.example"
+  },
+  "message": "Add cost-centre label",
+  "files": [
+   "eta-serving-api/deploy/labels.yaml"
+  ],
+  "diff": "--- a/eta-serving-api/deploy/labels.yaml\n+++ b/eta-serving-api/deploy/labels.yaml\n@@\n-team: data\n+team: data\n+cost_centre: 4410"
+ },
+ {
+  "sha": "0f5bc93383",
+  "deployed_at": "2026-11-09T12:20:00Z",
+  "service": "build-eta-features",
+  "author": {
+   "name": "Sofia Almeida",
+   "email": "sofia.almeida@parcelgrid.example"
+  },
+  "message": "Update runbook link in header comment",
+  "files": [
+   "build-eta-features/README.md"
+  ],
+  "diff": "--- a/build-eta-features/README.md\n+++ b/build-eta-features/README.md\n@@\n-see wiki/old\n+see wiki/new"
+ },
+ {
+  "sha": "6d9d618577",
+  "deployed_at": "2026-11-09T18:23:00Z",
+  "service": "scan-ingest-api",
+  "author": {
+   "name": "Omar Haddad",
+   "email": "omar.haddad@parcelgrid.example"
+  },
+  "message": "Raise log retention to 45 days",
+  "files": [
+   "scan-ingest-api/deploy/logging.yaml"
+  ],
+  "diff": "--- a/scan-ingest-api/deploy/logging.yaml\n+++ b/scan-ingest-api/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45"
+ },
+ {
+  "sha": "d799c1a93c",
+  "deployed_at": "2026-11-09T22:20:00Z",
+  "service": "build-shipment-facts",
+  "author": {
+   "name": "Daniel Okoro",
+   "email": "daniel.okoro@parcelgrid.example"
+  },
+  "message": "Update runbook link in header comment",
+  "files": [
+   "build-shipment-facts/README.md"
+  ],
+  "diff": "--- a/build-shipment-facts/README.md\n+++ b/build-shipment-facts/README.md\n@@\n-see wiki/old\n+see wiki/new"
+ }
+]

@@ -1,0 +1,231 @@
+# General knowledge about how data platforms fail. Nothing here names a real
+# system, table, job or past incident. To teach the framework a new failure
+# class, add a block; no code changes are needed.
+#
+# errors   : phrases that appear in logs or run errors when this happens
+# changes  : phrases that appear in a change capable of causing it
+# metrics  : metric names that move in a way typical of this class
+# self_explaining : an error that names its own cause, so no change is needed to explain it
+# harm_up / harm_down : settings that cause this failure when raised / lowered
+# harm_removed / harm_added : words whose removal / appearance causes this failure
+# actions  : remediation templates. {component} {symptom} {cause} are filled in.
+
+[schema_contract]
+title = "Schema or data-contract change"
+errors = ['unrecognized name', 'no such (?:field|column)', 'column .{0,40}(?:not found|does not exist|missing)', 'schema (?:mismatch|update|drift|valid)', 'cannot (?:cast|coerce|parse) .{0,40}\b(?:type|as)\b', 'missing required field', 'type mismatch', 'cannot be assigned to', 'contract violation', 'unknown field', '(?:table|relation|view|dataset|object|index)\b.{0,60}(?:not found|does not exist)', 'no such table', 'invalid object name']
+changes = ['\bschemas?/', '\.avsc\b', '\.proto\b', 'rename.{0,30}(?:field|column|attribute)', 'alter table', '\bcolumns?\b', 'data.?contract', 'field.{0,20}(?:type|renamed|removed)', '\bINT64\b.*\bSTRING\b', 'SchemaField']
+metrics = ['null_rate','missing_field']
+self_explaining = []
+[[schema_contract.actions]]
+title = "Restore the agreed contract at the producer"
+detail = "Revert {cause} on {component}, or publish the old and new field side by side until every reader has moved."
+risk = "Records written since the change carry the new shape. A plain revert leaves a mixed period in the raw table."
+impact = "Readers of {component} recover on their next run. No reader has to change."
+validation = "In a non-production project, replay one hour of input and run the failing reader against it. Confirm the column resolves and its null rate is back to baseline."
+rollback = "Re-apply the change. It is a single versioned commit or schema revision."
+[[schema_contract.actions]]
+title = "Backfill the affected window"
+detail = "After the contract is restored, reprocess {component} and its readers from the first abnormal hour."
+risk = "A backfill competes with live runs for capacity and can create duplicates if a load is not idempotent."
+impact = "Closes the gap that {symptom} is showing."
+validation = "Row counts per hour match the source for the whole window, with no duplicate keys."
+rollback = "Restore the affected partitions from a snapshot or time travel."
+
+[sql_transform]
+title = "SQL or transformation error"
+errors = ['syntax error', 'invalidquery', 'division by zero', 'query (?:error|failed)', 'ambiguous column', 'duplicate (?:key|row)', 'not unique', 'aggregate function', 'slow query', '(?:full|seq(?:uential)?) (?:table )?scan']
+changes = ['\.sql\b', '\bselect\b', '\bjoin\b', 'qualify', 'group by', 'row_number', 'dedup', '\bmerge into\b', 'where clause', '\b(?:create|drop) index\b']
+metrics = ['duplicate','fan.?out', '(?:^|_)rows?(?:_|$)', 'row_?count']
+self_explaining = []
+harm_removed = ['qualify', 'row_number', 'distinct', 'group by', 'dedup', 'unique']
+[[sql_transform.actions]]
+title = "Revert the transformation change"
+detail = "Revert {cause} on {component}. Re-introduce the intended improvement later with a uniqueness and row-count test beside it."
+risk = "Anything already built on the new output will see values move back."
+impact = "The next run of {component} produces correct output. Affected partitions still need rebuilding."
+validation = "Run old and new SQL on the same input partition and compare row count, distinct keys and totals with the last good day."
+rollback = "Re-apply the commit. The query is versioned."
+[[sql_transform.actions]]
+title = "Rebuild affected partitions"
+detail = "Rebuild {component} from the first abnormal hour, then its downstream tables in dependency order."
+risk = "Consumers may read a half-rebuilt table. Rebuild into a staging table and swap."
+impact = "Corrects the figures already published through {symptom}."
+validation = "Distinct keys equal total rows, and totals reconcile with the source table."
+rollback = "Swap back to the previous table version."
+
+[auth_connectivity]
+title = "Authentication, permissions or connectivity"
+errors = ['permission.?denied', '\b(?:access|request) denied', '\b40[13]\b', 'unauthori[sz]ed', 'forbidden', 'does not have .{0,60}(?:permission|access)', 'expired', 'invalid_(?:client|grant|token)', 'authenticat', 'connection (?:timed out|refused|reset)', 'could not resolve', 'no route to host', 'tls|certificate', 'handshake', 'access.?denied', 'not authorized', '(?:token|credential|key) (?:was |is |has been )?(?:revoked|disabled)', 'name or service not known', 'temporary failure in name resolution']
+changes = ['iampolicy', '\brole(?:s)?/', '\biam\b', 'binding', 'service.?account', 'firewall', '\bvpc\b', 'egress', 'credential', 'secret.{0,20}(?:version|rotat|disab)', 'network polic', '\bdns\b', '^[+-].{0,20}\b(?:host|port|proxy)\b', '\w*polic(?:y|ies)\b', 'security.?group', '\bacl\b', '\brole.?(?:binding|assignment|policy)', '\b(?:grant|revoke)', '\bpasswords?\b', '\brotat(?:e|ed|ion)\b', '(?:\b|_)(?:host|port|proxy)\b', '\bpermissions?\b', '\bch(?:mod|own)\b', '\bnon-?root\b', '\buser\b.{0,4}\broot\b', '\brun.?as\b']
+metrics = ['auth_fail','denied']
+self_explaining = ['expired']
+harm_added = ['\bREMOVE\b', '\bden(?:y|ied)\b', 'revoke', '\bdisabl']
+[[auth_connectivity.actions]]
+title = "Restore the access that {component} needs"
+detail = "Undo {cause}. Grant only the specific role or network path that the failing call names, through the normal access-change process."
+risk = "Restoring a broad role can undo a deliberate security tightening. Ask the owner of the change why it was made first."
+impact = "{component} resumes on its next attempt. Queued input is processed then."
+validation = "Use the policy troubleshooter or a connectivity test for the exact principal, permission and resource before touching production."
+rollback = "Remove the binding or rule again. Both are recorded in the audit log."
+[[auth_connectivity.actions]]
+title = "Replay the missed window"
+detail = "Once access works, re-run {component} for the hours it failed and let its readers catch up."
+risk = "A large catch-up can hit quota. Replay in bounded batches."
+impact = "Clears the staleness seen at {symptom}."
+validation = "Freshness returns to its normal range and hourly row counts match the source."
+rollback = "Stop the replay. Loads are per partition, so completed hours are safe."
+[auth_connectivity.no_change]
+title = "Renew the credential or path that {component} depends on"
+detail = "Issue a new credential through the secret manager and point {component} at the new version. No recent change explains the failure, so check its expiry and ownership."
+risk = "Other jobs may share the credential. List its users before disabling the old version."
+impact = "{component} can authenticate again. Missed windows still need a replay."
+validation = "Make one read-only call with the new credential from a non-production runner."
+rollback = "Point back to the previous secret version."
+
+[api_dependency]
+title = "API failure, rate limit or dependency issue"
+errors = ['\b429\b', 'too many requests', 'rate.?limit', 'quota exceeded', 'retry-after', '\b50[234]\b', 'bad gateway', 'service unavailable', 'upstream (?:error|connect|request)', 'gateway time', 'deadline exceeded', '\b410\b', 'resource.?exhausted', '(?:api|endpoint|version)\b.{0,40}\b(?:retired|sunset|deprecated|no longer (?:supported|available))']
+changes = ['concurrency', 'rate.?limit', 'requests?_per', 'max_(?:workers|connections|in_?flight|parallel)', 'poll(?:ing)?_interval', 'retr(?:y|ies)', 'batch_size', 'api.?version', 'endpoint', 'base_url', 'quota']
+metrics = ['api_error','throttl','http_[45]']
+self_explaining = ['\b50[234]\b.{0,60} from ', 'bad gateway', 'upstream (?:error|connect)', '\b(?:retired|sunset|no longer (?:supported|available))\b']
+harm_up = ['concurren', 'requests?_per', 'parallel', 'max_(?:workers|connections|in_?flight)', 'batch_size', 'retr(?:y|ies)']
+harm_down = ['interval', 'backoff', 'delay', 'timeout']
+[[api_dependency.actions]]
+title = "Return to a request rate the dependency accepts"
+detail = "Revert {cause} on {component}, and honour Retry-After with exponential backoff and jitter."
+risk = "Lower throughput lengthens each run. Check it still fits its schedule."
+impact = "Calls succeed again and {symptom} recovers as the backlog drains."
+validation = "Run one cycle in staging at the old rate and confirm the share of rejected calls returns to baseline."
+rollback = "Restore the new setting. It is one configuration value."
+[api_dependency.no_change]
+title = "Contain the outside failure and escalate to its owner"
+detail = "Nothing on our side explains the failure. Contact the owner of the dependency behind {component} with the error counts and first-seen time in this package. Hold retries at a low rate meanwhile."
+risk = "Aggressive retries can extend the outage or trigger a block."
+impact = "Data through {component} stays late until the dependency recovers. Consumers should be told it is stale."
+validation = "Probe the dependency at a low rate and resume when the success rate holds for 30 minutes."
+rollback = "Not applicable: this changes no system."
+
+[infra_config]
+title = "Infrastructure or configuration change"
+errors = ['out ?of ?memory', '\boom', 'heap space', 'exit code 137', 'lost contact with (?:the )?worker', 'disk (?:full|quota)', 'no space left', 'insufficient (?:cpu|memory|resources)', 'evicted', 'cpu throttl', 'cannot (?:allocate|schedule)', 'pull(?:ing)? .{0,10}image', 'image.?pull', 'crash.?loop', 'too many (?:connections|clients|open files)', 'connection slots', '(?:connection|worker|thread) pool .{0,20}(?:exhaust|full|timeout)']
+changes = ['\.tf\b', 'terraform', 'machine_?type', '\bmemory\b', '\bcpu\b', '(?:max|min|num)_?(?:workers|instances|replicas)', 'autoscal', 'disk_?size', 'node.?pool', 'helm', 'environment variable', 'previous_?version', 'max_?connections', 'pool_?size']
+metrics = ['memory','cpu','restart','disk']
+self_explaining = []
+harm_down = ['memory', 'machine_?type', '(?:max|min|num)_?(?:workers|instances|replicas)', 'cpu', 'disk', 'node', 'max_?connections']
+harm_up = ['batch_size', 'window']
+[[infra_config.actions]]
+title = "Restore the previous capacity setting"
+detail = "Revert {cause} for {component}. If the aim was cost, size it from observed peak use plus headroom."
+risk = "Restarting a streaming worker pauses processing briefly and can replay in-flight records."
+impact = "{component} stops failing and drains its backlog. Expect a short surge downstream."
+validation = "Plan the change and confirm that only the intended fields move. Load test at the last seven-day peak."
+rollback = "Re-apply the current setting from version control."
+[[infra_config.actions]]
+title = "Confirm the backlog drains cleanly"
+detail = "Watch the oldest waiting record and the duplicate rate on {component} until both return to baseline."
+risk = "Input older than the retention period is lost, so check the backlog age before anything else."
+impact = "Confirms that {symptom} has recovered, not only the worker."
+validation = "Backlog age falls steadily and hourly output matches input."
+rollback = "Not applicable: observation only."
+
+[app_defect]
+title = "Framework or application-code defect"
+errors = ['traceback', 'exception', 'nullpointer', 'typeerror', 'valueerror', 'keyerror', 'indexerror', 'attributeerror', 'segfault', 'assertion', 'unhandled', 'stack trace', 'dead.?letter', '\b(?:decode|import|type|value|key|index|attribute|name|syntax|assertion|runtime)error\b', '(?:json|unicode)\w*error']
+changes = ['\.py\b', '\.java\b', '\.go\b', '\.scala\b', '\.kt\b', '\.[jt]s\b', '\bdef \w+', 'requirements', 'upgrade', 'bump', 'refactor', 'image:', 'release', 'feature.?flag', '\bflag\b', '\brollout\b']
+metrics = ['reject','dead.?letter','crash','exception']
+self_explaining = []
+[[app_defect.actions]]
+title = "Roll back the faulty release"
+detail = "Redeploy the version of {component} that ran before {cause}. Fix forward with a regression test built from a failing record."
+risk = "Other changes in the same release are rolled back too. Read the full release diff."
+impact = "New records process correctly. Records rejected since the release still need a replay."
+validation = "Run the previous version on a sample of rejected records in a non-production environment and expect no failures."
+rollback = "Redeploy the current version. Both images are immutable."
+[[app_defect.actions]]
+title = "Replay rejected records"
+detail = "After the fix, replay what {component} rejected or dropped since the release."
+risk = "Replays can double-count if the writer has no idempotency key."
+impact = "Recovers the data missing from {symptom}."
+validation = "Replayed count equals rejected count, and keys stay unique."
+rollback = "Delete the replayed records by their load identifier."
+
+[data_quality]
+title = "Data quality or unexpected source data"
+errors = ['data.?quality', '(?:null|missing) .{0,30}(?:rate|ratio|values?|codes?)', 'out of (?:expected )?range', 'expectation', 'malformed', 'invalid (?:value|record|row)', 'duplicate (?:file|record)', 'unexpected (?:value|format)', 'checksum']
+changes = ['data.?quality', 'validation rule', 'expectation']
+metrics = ['null_rate','duplicate','invalid','unassigned','out_of_range']
+self_explaining = ['data.?quality', 'malformed', '(?:null|missing) .{0,30}values?', 'checksum']
+[[data_quality.actions]]
+title = "Quarantine the bad input"
+detail = "Hold the affected deliveries at {component} out of downstream builds, and ask the supplier for a corrected file."
+risk = "Leaving rows out makes totals low until corrected data arrives. Label the period as incomplete."
+impact = "Stops bad values from reaching {symptom}."
+validation = "Profile the quarantined set and confirm that all bad values, and few good ones, are inside it."
+rollback = "Release the quarantine. Nothing is deleted."
+[[data_quality.actions]]
+title = "Add an input check that fails early"
+detail = "Reject a delivery to {component} when its null rate or value range leaves the band seen over earlier days."
+risk = "A band set too tight blocks valid data. Run it in warn-only mode first."
+impact = "The next bad delivery stops at the door."
+validation = "Replay the last month of deliveries and count false rejections."
+rollback = "Switch the check back to warn-only."
+
+[gcp_service]
+title = "Cloud service degradation or misconfiguration"
+errors = ['backend ?error', '\b503\b', 'internal ?error', 'service (?:is )?(?:currently )?(?:unavailable|degraded)', 'please try again', 'retry the (?:job|request)', '\bslots? (?:capacity|quota|contention|reservation)', '(?:query|bigquery|compute) slots?', 'resources exceeded', 'unavailable']
+changes = ['reservation', 'region', 'location']
+metrics = []
+self_explaining = []
+[[gcp_service.actions]]
+title = "Wait for the provider, protect the consumers"
+detail = "Do not change {component}. Follow the provider incident ({cause}), lengthen retry backoff, and mark {symptom} as stale for its users."
+risk = "The provider sets the recovery time. Moving region mid-incident is riskier than waiting unless the delay breaks a hard deadline."
+impact = "Data arrives late but correct. No repair is needed if loads are idempotent."
+validation = "Provider reports recovery and three runs in a row finish within their normal duration."
+rollback = "Restore the usual retry settings."
+[[gcp_service.actions]]
+title = "Catch up after recovery"
+detail = "Re-run missed windows of the affected jobs in dependency order."
+risk = "Everyone catches up at once after an outage. Stagger the runs."
+impact = "Closes the remaining gap at {symptom}."
+validation = "No missing hours, and freshness back in its normal range."
+rollback = "Stop the catch-up. Finished partitions stay valid."
+
+[pipeline]
+title = "Data pipeline failure"
+errors = ['task .{0,40}(?:timed? ?out|stuck|zombie)', 'sensor .{0,40}time', 'pool .{0,40}(?:full|exhaust)', 'no (?:open|available|free) slots', 'queued for', 'upstream_failed', 'missed .{0,20}schedule', 'sla miss', 'scheduler', 'deadlock', 'lock (?:wait )?timeout', 'could not obtain lock', 'waiting for .{0,20}lock']
+changes = ['backfill', 'dagruns?', 'schedule', '\bcron\b', '\bpool\b', 'pause', 'depends_on', 'trigger']
+metrics = ['queue','slots','pending_tasks']
+self_explaining = []
+harm_added = ['backfill', '\bpause']
+harm_up = ['parallel', 'concurren']
+harm_down = ['timeout', 'slots', 'pool']
+[[pipeline.actions]]
+title = "Free the blocked schedule"
+detail = "Pause or throttle what {cause} started so that scheduled runs of {component} get their slots back."
+risk = "A stopped backfill leaves a partly filled range. Record where it stopped."
+impact = "Scheduled runs resume and {symptom} catches up within a few cycles."
+validation = "Queue time returns to baseline and the next two scheduled runs finish on time."
+rollback = "Resume the paused work from the recorded point."
+[[pipeline.actions]]
+title = "Separate bulk work from scheduled work"
+detail = "Give backfills their own pool with a small limit and a lower priority."
+risk = "Backfills take longer."
+impact = "Stops the same contention from returning."
+validation = "Start a small test backfill and confirm that scheduled queue time does not move."
+rollback = "Remove the extra pool."
+
+# Used when a failure is plain to see but matches none of the classes above.
+[unclassified]
+title = "Failure of a kind not in the knowledge file"
+errors = []
+changes = []
+metrics = []
+self_explaining = []
+[[unclassified.actions]]
+title = "Undo what set this off, once confirmed"
+detail = "Test {cause} on {component} in a non-production project. If undoing it clears the error, revert it."
+risk = "This kind of failure is not in the knowledge file, so the advice is general. An engineer who knows {component} should read the error first."
+impact = "{symptom} recovers if the cause is confirmed."
+validation = "Replay the input that failed and check that the cited error no longer appears."
+rollback = "Re-apply the change if the error persists without it."

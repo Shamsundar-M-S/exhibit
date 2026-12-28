@@ -1,0 +1,10 @@
+{
+ "alert_id": "ALR-88846",
+ "timestamp": "2026-11-15T11:02:00Z",
+ "source": "Cloud Monitoring",
+ "component": "raw.scan_events",
+ "metric": "rows_added",
+ "observed_value": 3421.579,
+ "threshold": 5409.3092,
+ "message": "raw.scan_events rows_added is 3422, below the alert threshold of 5409"
+}

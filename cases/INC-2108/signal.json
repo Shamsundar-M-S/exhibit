@@ -1,0 +1,10 @@
+{
+ "alert_id": "ALR-18951",
+ "timestamp": "2026-11-24T12:02:00Z",
+ "source": "Cloud Monitoring",
+ "component": "mart.hub_throughput",
+ "metric": "unassigned_share",
+ "observed_value": 0.3851,
+ "threshold": 0.0408,
+ "message": "mart.hub_throughput unassigned_share is 0.3851, above the alert threshold of 0.04083"
+}

@@ -1,0 +1,10 @@
+{
+ "alert_id": "ALR-31148",
+ "timestamp": "2026-11-23T15:02:00Z",
+ "source": "Cloud Monitoring",
+ "component": "eta-serving-api",
+ "metric": "feature_age_minutes",
+ "observed_value": 195.3889,
+ "threshold": 76.5918,
+ "message": "eta-serving-api feature_age_minutes is 195.4, above the alert threshold of 76.59"
+}

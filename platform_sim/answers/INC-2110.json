@@ -1,0 +1,12 @@
+{
+ "fault": "monitor_mistuned",
+ "seed": 101,
+ "names": "parcel",
+ "verdict": "false_alarm",
+ "failure_class": null,
+ "component": null,
+ "cause_refs": [
+  "e3e456e424"
+ ],
+ "explanation": "The alert threshold was set below the normal value. The service did not change."
+}

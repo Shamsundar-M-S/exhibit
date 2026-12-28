@@ -1,0 +1,12 @@
+{
+ "fault": "provider_degradation",
+ "seed": 53,
+ "names": "parcel",
+ "verdict": "real_incident",
+ "failure_class": "gcp_service",
+ "component": "BigQuery",
+ "cause_refs": [
+  "SERVICE_DISRUPTION"
+ ],
+ "explanation": "Regional BigQuery degradation. Nothing changed on our side."
+}

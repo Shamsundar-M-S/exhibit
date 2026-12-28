@@ -1,0 +1,693 @@
+{
+ "schema": "exhibit.approval-package/1",
+ "case_id": "INC-2102",
+ "revision": 1,
+ "approval": {
+  "status": "awaiting_human_decision",
+  "options": [
+   "approve",
+   "reject",
+   "send_back"
+  ],
+  "scope": "Approval records that an engineer accepts this analysis. Exhibit has no code that can carry out a change."
+ },
+ "signal": {
+  "component": "mart.hub_throughput",
+  "metric": "volume_total",
+  "time": "2026-12-03T09:02:00Z",
+  "message": "mart.hub_throughput volume_total is 1.595e+04, above the alert threshold of 1.295e+04",
+  "source": "signal.json:1"
+ },
+ "assessment": {
+  "verdict": "real_incident",
+  "severity": "SEV3",
+  "severity_basis": "build-shipment-facts is the most critical affected component (high). 3 components show an effect and 5 more depend on them.",
+  "failure_class": "sql_transform",
+  "failure_class_title": "SQL or transformation error",
+  "reasons": [
+   {
+    "statement": "mart.hub_throughput volume_total rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E6",
+      "quote": "mart.hub_throughput volume_total rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts rows_written rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "build-shipment-facts rows_written rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07"
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosis": {
+  "status": "established",
+  "root_cause": {
+   "statement": "Commit 128e6e9623 (\"Simplify core query, remove redundant window step\") on build-shipment-facts caused the trouble at mart.hub_throughput.",
+   "kind": "inference",
+   "citations": [
+    {
+     "evidence": "E16",
+     "quote": "sha=128e6e9623; deployed_at=2026-12-03T07:00:00Z; service=build-shipment-facts; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Simplify core query, remove redundant window"
+    },
+    {
+     "evidence": "E4",
+     "quote": "core.shipment_facts rows_added rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00"
+    }
+   ]
+  },
+  "component": "build-shipment-facts",
+  "confidence": {
+   "score": 0.95,
+   "level": "high",
+   "basis": [
+    "H1 scores 8.5. The next best rival scores -1.5",
+    "An unknown cause starts at 4.0 and must be beaten",
+    "Limited to 0.95: the score is a ranking aid, not a measured probability"
+   ]
+  },
+  "causal_chain": [
+   {
+    "statement": "Commit 128e6e9623 (\"Simplify core query, remove redundant window step\") on build-shipment-facts at 2026-12-03T07:00:00Z.",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E16",
+      "quote": "sha=128e6e9623; deployed_at=2026-12-03T07:00:00Z; service=build-shipment-facts; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Simplify core query, remove redundant window"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts rows_written rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "build-shipment-facts rows_written rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07"
+     }
+    ]
+   },
+   {
+    "statement": "core.shipment_facts duplicate_key_rate rose to 0.46 in the hour from 2026-12-03T08:00:00Z, when about 0.0004267 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3",
+      "quote": "core.shipment_facts duplicate_key_rate rose to 0.46 in the hour from 2026-12-03T08:00:00Z, when about 0.0004267 was expected. It first left its normal range in the hour from 2026-1"
+     }
+    ]
+   },
+   {
+    "statement": "mart.hub_throughput volume_total rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E6",
+      "quote": "mart.hub_throughput volume_total rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:"
+     }
+    ]
+   }
+  ],
+  "hypotheses": [
+   {
+    "id": "H1",
+    "statement": "Commit 128e6e9623 (\"Simplify core query, remove redundant window step\") on build-shipment-facts.",
+    "failure_class": "sql_transform",
+    "score": 8.5,
+    "status": "leading",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "60 min before the first sign",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "first_broken_link",
+      "note": "build-shipment-facts is where trouble first appears",
+      "weight": 2.0
+     },
+     "mechanism": {
+      "result": "metrics_match",
+      "note": "rows_added moved the way this kind of change moves it",
+      "weight": 2.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "harmful",
+      "note": "it removed QUALIFY",
+      "weight": 2.0
+     },
+     "contrast": {
+      "result": "inputs_normal",
+      "note": "inputs to build-shipment-facts are normal",
+      "weight": 0.5
+     }
+    },
+    "evidence": [
+     "E16",
+     "E4"
+    ]
+   },
+   {
+    "id": "H2",
+    "statement": "Commit 7071e2b0cf (\"Fix typo in dashboard tile\") on scan-ingest-api.",
+    "failure_class": null,
+    "score": -1.5,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "same_day",
+      "note": "12 h before the first sign",
+      "weight": 1.0
+     },
+     "position": {
+      "result": "upstream",
+      "note": "scan-ingest-api feeds the first broken link",
+      "weight": 0.5
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E13"
+    ]
+   },
+   {
+    "id": "H3",
+    "statement": "Commit f5fe555a63 (\"Raise log retention to 45 days\") on scan-stream-loader.",
+    "failure_class": null,
+    "score": -2.5,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "57 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "upstream",
+      "note": "scan-stream-loader feeds the first broken link",
+      "weight": 0.5
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E10"
+    ]
+   },
+   {
+    "id": "H4",
+    "statement": "Commit f7a43c5e11 (\"Update runbook link in header comment\") on scan-stream-loader.",
+    "failure_class": null,
+    "score": -2.5,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "50 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "upstream",
+      "note": "scan-stream-loader feeds the first broken link",
+      "weight": 0.5
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E11"
+    ]
+   },
+   {
+    "id": "H5",
+    "statement": "Commit db161b56bb (\"Fix typo in dashboard tile\") on eta-serving-api.",
+    "failure_class": null,
+    "score": -7.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "161 min before the first sign",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of eta-serving-api",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E15"
+    ]
+   },
+   {
+    "id": "H6",
+    "statement": "Commit 88a3b99e68 (\"Update runbook link in header comment\") on eta-serving-api.",
+    "failure_class": null,
+    "score": -8.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "same_day",
+      "note": "4 h before the first sign",
+      "weight": 1.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of eta-serving-api",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E14"
+    ]
+   },
+   {
+    "id": "H7",
+    "statement": "Commit b468e07e03 (\"Raise log retention to 45 days\") on eta-serving-api.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "27 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of eta-serving-api",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E12"
+    ]
+   }
+  ]
+ },
+ "impact": {
+  "affected": [
+   "build-shipment-facts",
+   "core.shipment_facts",
+   "mart.hub_throughput"
+  ],
+  "at_risk": [
+   "build-eta-features",
+   "build-hub-throughput",
+   "eta-serving-api",
+   "hub-ops-dashboard",
+   "mart.eta_features"
+  ]
+ },
+ "timeline": [
+  {
+   "time": "2026-12-03T04:00:00Z",
+   "event": "Commit 88a3b99e68 (\"Update runbook link in header comment\") on eta-serving-api",
+   "evidence": "E14"
+  },
+  {
+   "time": "2026-12-03T05:19:00Z",
+   "event": "Commit db161b56bb (\"Fix typo in dashboard tile\") on eta-serving-api",
+   "evidence": "E15"
+  },
+  {
+   "time": "2026-12-03T07:00:00Z",
+   "event": "Commit 128e6e9623 (\"Simplify core query, remove redundant window step\") on build-shipment-facts",
+   "evidence": "E16"
+  },
+  {
+   "time": "2026-12-03T07:00:00Z",
+   "event": "build-shipment-facts: rows_written leaves its normal range at some point in the hour that starts here",
+   "evidence": "E2"
+  },
+  {
+   "time": "2026-12-03T07:00:00Z",
+   "event": "core.shipment_facts: duplicate_key_rate leaves its normal range at some point in the hour that starts here",
+   "evidence": "E3"
+  },
+  {
+   "time": "2026-12-03T07:00:00Z",
+   "event": "mart.hub_throughput: volume_total leaves its normal range at some point in the hour that starts here",
+   "evidence": "E6"
+  },
+  {
+   "time": "2026-12-03T09:02:00Z",
+   "event": "Signal received",
+   "evidence": "E1"
+  }
+ ],
+ "recommendation": {
+  "actions": [
+   {
+    "title": "Revert the transformation change",
+    "detail": "Revert commit 128e6e9623 [E16] on build-shipment-facts. Re-introduce the intended improvement later with a uniqueness and row-count test beside it.",
+    "risk": "Anything already built on the new output will see values move back.",
+    "impact": "The next run of build-shipment-facts produces correct output. Affected partitions still need rebuilding.",
+    "validation": "Run old and new SQL on the same input partition and compare row count, distinct keys and totals with the last good day.",
+    "rollback": "Re-apply the commit. The query is versioned."
+   },
+   {
+    "title": "Rebuild affected partitions",
+    "detail": "Rebuild build-shipment-facts from the first abnormal hour, then its downstream tables in dependency order.",
+    "risk": "Consumers may read a half-rebuilt table. Rebuild into a staging table and swap.",
+    "impact": "Corrects the figures already published through mart.hub_throughput.",
+    "validation": "Distinct keys equal total rows, and totals reconcile with the source table.",
+    "rollback": "Swap back to the previous table version."
+   }
+  ],
+  "proposed_change": "--- a/sql/core/build.sql\n+++ b/sql/core/build.sql\n@@ proposed revert, not applied @@\n-LEFT JOIN raw.customs_status b USING (tracking_id)\n+JOIN raw.customs_status b USING (tracking_id)\n+QUALIFY ROW_NUMBER() OVER (PARTITION BY tracking_id ORDER BY scan_ts DESC) = 1",
+  "note": "Proposals for an engineer. Nothing here has been applied."
+ },
+ "missing_evidence": [
+  {
+   "missing": "An abnormal metric at build-hub-throughput",
+   "evidence": null,
+   "why_it_matters": "The metrics supplied for this step stay normal, so its part in the chain is inferred from the dependency map."
+  }
+ ],
+ "safety": {
+  "instruction_like_records": [],
+  "instruction_like_total": 0,
+  "masked_values": {
+   "EMAIL": 8,
+   "PERSON": 7
+  },
+  "unreadable_files": []
+ },
+ "verification": {
+  "claims_checked": 7,
+  "claims_removed": []
+ },
+ "evidence": [
+  {
+   "id": "E16",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-12-03T07:00:00Z",
+   "component": "build-shipment-facts",
+   "source": "changes/commits.json:7",
+   "text": "sha=128e6e9623; deployed_at=2026-12-03T07:00:00Z; service=build-shipment-facts; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Simplify core query, remove redundant window step; files=sql/core/build.sql; diff=--- a/sql/core/build.sql\n+++ b/sql/core/build.sql\n@@\n-JOIN raw.customs_status b USING (tracking_id)\n-QUALIFY ROW_NUMBER() OVER (PARTITION BY tracking_id ORDER BY scan_ts DESC) = 1\n+LEFT JOIN raw.customs_status b USING (tracking_id)",
+   "sha256_16": "8e0a1007dcd5ca9d"
+  },
+  {
+   "id": "E4",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-12-03T07:00:00Z",
+   "component": "core.shipment_facts",
+   "source": "telemetry/metrics.csv (177 points)",
+   "text": "core.shipment_facts rows_added rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "core.shipment_facts",
+    "metric": "rows_added"
+   }
+  },
+  {
+   "id": "E6",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-12-03T07:00:00Z",
+   "component": "mart.hub_throughput",
+   "source": "telemetry/metrics.csv (177 points)",
+   "text": "mart.hub_throughput volume_total rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "mart.hub_throughput",
+    "metric": "volume_total"
+   }
+  },
+  {
+   "id": "E2",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-12-03T07:00:00Z",
+   "component": "build-shipment-facts",
+   "source": "telemetry/metrics.csv (177 points)",
+   "text": "build-shipment-facts rows_written rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "build-shipment-facts",
+    "metric": "rows_written"
+   }
+  },
+  {
+   "id": "E3",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-12-03T07:00:00Z",
+   "component": "core.shipment_facts",
+   "source": "telemetry/metrics.csv (177 points)",
+   "text": "core.shipment_facts duplicate_key_rate rose to 0.46 in the hour from 2026-12-03T08:00:00Z, when about 0.0004267 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "core.shipment_facts",
+    "metric": "duplicate_key_rate"
+   }
+  },
+  {
+   "id": "E14",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-12-03T04:00:00Z",
+   "component": "eta-serving-api",
+   "source": "changes/commits.json:5",
+   "text": "sha=88a3b99e68; deployed_at=2026-12-03T04:00:00Z; service=eta-serving-api; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Update runbook link in header comment; files=eta-serving-api/README.md; diff=--- a/eta-serving-api/README.md\n+++ b/eta-serving-api/README.md\n@@\n-see wiki/old\n+see wiki/new",
+   "sha256_16": "39e3e2f1e51a8b63"
+  },
+  {
+   "id": "E15",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-12-03T05:19:00Z",
+   "component": "eta-serving-api",
+   "source": "changes/commits.json:6",
+   "text": "sha=db161b56bb; deployed_at=2026-12-03T05:19:00Z; service=eta-serving-api; author.name=<PERSON#5>; author.email=<EMAIL#5>; message=Fix typo in dashboard tile; files=eta-serving-api/dashboards/tile.json; diff=--- a/eta-serving-api/dashboards/tile.json\n+++ b/eta-serving-api/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\"",
+   "sha256_16": "d7fcf43008ffef73"
+  },
+  {
+   "id": "E1",
+   "type": "record",
+   "kind": "doc",
+   "time": "2026-12-03T09:02:00Z",
+   "component": "mart.hub_throughput",
+   "source": "signal.json:1",
+   "text": "mart.hub_throughput volume_total is 1.595e+04, above the alert threshold of 1.295e+04",
+   "sha256_16": "a5bd1be17760be40"
+  },
+  {
+   "id": "E13",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-12-02T19:34:00Z",
+   "component": "scan-ingest-api",
+   "source": "changes/commits.json:4",
+   "text": "sha=7071e2b0cf; deployed_at=2026-12-02T19:34:00Z; service=scan-ingest-api; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Fix typo in dashboard tile; files=scan-ingest-api/dashboards/tile.json; diff=--- a/scan-ingest-api/dashboards/tile.json\n+++ b/scan-ingest-api/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\"",
+   "sha256_16": "01d1f098ed70b90a"
+  },
+  {
+   "id": "E10",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-30T23:04:00Z",
+   "component": "scan-stream-loader",
+   "source": "changes/commits.json:1",
+   "text": "sha=f5fe555a63; deployed_at=2026-11-30T23:04:00Z; service=scan-stream-loader; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Raise log retention to 45 days; files=scan-stream-loader/deploy/logging.yaml; diff=--- a/scan-stream-loader/deploy/logging.yaml\n+++ b/scan-stream-loader/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45",
+   "sha256_16": "f85ec4d05c65a52a"
+  },
+  {
+   "id": "E11",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-12-01T06:23:00Z",
+   "component": "scan-stream-loader",
+   "source": "changes/commits.json:2",
+   "text": "sha=f7a43c5e11; deployed_at=2026-12-01T06:23:00Z; service=scan-stream-loader; author.name=<PERSON#2>; author.email=<EMAIL#2>; message=Update runbook link in header comment; files=scan-stream-loader/README.md; diff=--- a/scan-stream-loader/README.md\n+++ b/scan-stream-loader/README.md\n@@\n-see wiki/old\n+see wiki/new",
+   "sha256_16": "0fefd0fddd79c92a"
+  },
+  {
+   "id": "E12",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-12-02T04:46:00Z",
+   "component": "eta-serving-api",
+   "source": "changes/commits.json:3",
+   "text": "sha=b468e07e03; deployed_at=2026-12-02T04:46:00Z; service=eta-serving-api; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Raise log retention to 45 days; files=eta-serving-api/deploy/logging.yaml; diff=--- a/eta-serving-api/deploy/logging.yaml\n+++ b/eta-serving-api/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45",
+   "sha256_16": "63a7733d2593d93c"
+  }
+ ],
+ "provenance": {
+  "engine_version": "1.0.0",
+  "reasoner": {
+   "name": "causal-engine",
+   "model": null
+  },
+  "tool_calls": 10,
+  "evidence_retrieved": 16,
+  "case_fingerprint_sha256": "859f4e633485e8d19cf0088feb536cb4e01650e25bf81b61c1e922990845c6e8"
+ },
+ "package_sha256": "1d9c03cdb170180af1b17c620add687ca35ebbd8468a40276eb5457d475a6274"
+}

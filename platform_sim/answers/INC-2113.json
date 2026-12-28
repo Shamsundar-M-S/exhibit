@@ -1,0 +1,12 @@
+{
+ "fault": "backfill_contention",
+ "seed": 131,
+ "names": "parcel",
+ "verdict": "real_incident",
+ "failure_class": "pipeline",
+ "component": "build-shipment-facts",
+ "cause_refs": [
+  "4e84d410b8"
+ ],
+ "explanation": "A four-month backfill took every slot in the shared pool."
+}

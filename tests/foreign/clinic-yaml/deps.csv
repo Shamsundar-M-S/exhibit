@@ -1,0 +1,3 @@
+upstream,downstream
+claims-intake,claims-scorer
+claims-scorer,payout-queue

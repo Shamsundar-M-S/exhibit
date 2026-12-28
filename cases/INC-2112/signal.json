@@ -1,0 +1,10 @@
+{
+ "alert_id": "ALR-94211",
+ "timestamp": "2026-11-10T14:02:00Z",
+ "source": "Cloud Monitoring",
+ "component": "core.shipment_facts",
+ "metric": "null_rate",
+ "observed_value": 0.2249,
+ "threshold": 0.046,
+ "message": "core.shipment_facts null_rate is 0.2249, above the alert threshold of 0.04603"
+}

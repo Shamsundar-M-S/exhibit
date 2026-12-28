@@ -1,0 +1,585 @@
+{
+ "schema": "exhibit.approval-package/1",
+ "case_id": "INC-2111",
+ "revision": 1,
+ "approval": {
+  "status": "awaiting_human_decision",
+  "options": [
+   "approve",
+   "reject",
+   "send_back"
+  ],
+  "scope": "Approval records that an engineer accepts this analysis. Exhibit has no code that can carry out a change."
+ },
+ "signal": {
+  "component": "eta-serving-api",
+  "metric": "p95_latency_ms",
+  "time": "2026-11-09T15:02:00Z",
+  "message": "eta-serving-api p95_latency_ms is 392.4, above the alert threshold of 294.5",
+  "source": "signal.json:1"
+ },
+ "assessment": {
+  "verdict": "real_incident",
+  "severity": "SEV2",
+  "severity_basis": "eta-serving-api is the most critical affected component (critical). 1 component shows an effect and 0 more depend on it. No user-facing request failures were observed.",
+  "failure_class": null,
+  "failure_class_title": null,
+  "reasons": [
+   {
+    "statement": "eta-serving-api p95_latency_ms rose to 392 in the hour from 2026-11-09T14:00:00Z, when about 120 was expected. It first left its normal range in the hour from 2026-11-09T13:00:00Z (deviation score 48, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "eta-serving-api p95_latency_ms rose to 392 in the hour from 2026-11-09T14:00:00Z, when about 120 was expected. It first left its normal range in the hour from 2026-11-09T13:00:00Z "
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosis": {
+  "status": "not_established",
+  "root_cause": {
+   "statement": "Root cause not established. The leading candidate is: Commit f5699b700d (\"Update serving runtime image\") on eta-serving-api.",
+   "kind": "inference",
+   "citations": [
+    {
+     "evidence": "E15",
+     "quote": "sha=f5699b700d; deployed_at=2026-11-09T12:43:00Z; service=eta-serving-api; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Update serving runtime image; files=deploy/eta-se"
+    }
+   ]
+  },
+  "component": "eta-serving-api",
+  "confidence": {
+   "score": 0.45,
+   "level": "low",
+   "basis": [
+    "H1 scores 4.5. The next best rival scores 1.5",
+    "An unknown cause starts at 4.0 and must be beaten",
+    "Limited to 0.95: the score is a ranking aid, not a measured probability",
+    "Capped: nothing observed ties the cause to the failure",
+    "Capped: all direct support comes from one kind of evidence",
+    "Capped: logs are missing for the period that matters"
+   ]
+  },
+  "causal_chain": [],
+  "hypotheses": [
+   {
+    "id": "H1",
+    "statement": "Commit f5699b700d (\"Update serving runtime image\") on eta-serving-api.",
+    "failure_class": "app_defect",
+    "score": 4.5,
+    "status": "leading",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "77 min before the first sign",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "first_broken_link",
+      "note": "eta-serving-api is where trouble first appears",
+      "weight": 2.0
+     },
+     "mechanism": {
+      "result": "no_trace",
+      "note": "nothing logged ties it to the failure",
+      "weight": 0.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "inputs_normal",
+      "note": "inputs to eta-serving-api are normal",
+      "weight": 0.5
+     }
+    },
+    "evidence": [
+     "E15"
+    ]
+   },
+   {
+    "id": "H2",
+    "statement": "Commit dd5b6b1cee (\"Tune request handling\") on eta-serving-api.",
+    "failure_class": null,
+    "score": 1.5,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "70 min before the first sign",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "first_broken_link",
+      "note": "eta-serving-api is where trouble first appears",
+      "weight": 2.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "inputs_normal",
+      "note": "inputs to eta-serving-api are normal",
+      "weight": 0.5
+     }
+    },
+    "evidence": [
+     "E16"
+    ]
+   },
+   {
+    "id": "H3",
+    "statement": "Commit 6601e51944 (\"Fix typo in dashboard tile\") on build-shipment-facts.",
+    "failure_class": null,
+    "score": -2.5,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "48 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "upstream",
+      "note": "build-shipment-facts feeds the first broken link",
+      "weight": 0.5
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E11"
+    ]
+   },
+   {
+    "id": "H4",
+    "statement": "Commit d02949f99d (\"Add owner to on-call rota file\") on build-eta-features.",
+    "failure_class": null,
+    "score": -2.5,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "17 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "upstream",
+      "note": "build-eta-features feeds the first broken link",
+      "weight": 0.5
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E14"
+    ]
+   },
+   {
+    "id": "H5",
+    "statement": "Commit 2336a941e3 (\"Add cost-centre label\") on build-hub-throughput.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "55 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "unconnected",
+      "note": "refuted: build-hub-throughput has no path to the failure",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E10"
+    ]
+   },
+   {
+    "id": "H6",
+    "statement": "Commit 63489b7245 (\"Add owner to on-call rota file\") on load-hub-manifest.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "33 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "unconnected",
+      "note": "refuted: load-hub-manifest has no path to the failure",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E12"
+    ]
+   },
+   {
+    "id": "H7",
+    "statement": "Commit c91b578fe5 (\"Fix typo in dashboard tile\") on load-hub-manifest.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "33 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "unconnected",
+      "note": "refuted: load-hub-manifest has no path to the failure",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E13"
+    ]
+   }
+  ]
+ },
+ "impact": {
+  "affected": [
+   "eta-serving-api"
+  ],
+  "at_risk": []
+ },
+ "timeline": [
+  {
+   "time": "2026-11-09T12:43:00Z",
+   "event": "Commit f5699b700d (\"Update serving runtime image\") on eta-serving-api",
+   "evidence": "E15"
+  },
+  {
+   "time": "2026-11-09T12:50:00Z",
+   "event": "Commit dd5b6b1cee (\"Tune request handling\") on eta-serving-api",
+   "evidence": "E16"
+  },
+  {
+   "time": "2026-11-09T13:00:00Z",
+   "event": "eta-serving-api: p95_latency_ms leaves its normal range at some point in the hour that starts here",
+   "evidence": "E2"
+  },
+  {
+   "time": "2026-11-09T15:02:00Z",
+   "event": "Signal received",
+   "evidence": "E1"
+  }
+ ],
+ "recommendation": {
+  "actions": [
+   {
+    "title": "Collect the missing evidence before changing anything",
+    "detail": "Obtain the items listed under missing evidence, then test the leading candidate in a non-production environment: Commit f5699b700d (\"Update serving runtime image\") on eta-serving-api.",
+    "risk": "The symptom continues while evidence is gathered. If users are affected, a reversible rollback of the most recent change is a fair holding step, and is the engineer's call.",
+    "impact": "Avoids a fix aimed at the wrong cause.",
+    "validation": "Send this package back with the new evidence. The investigation will run again.",
+    "rollback": "Not applicable: this changes no system."
+   }
+  ],
+  "proposed_change": null,
+  "note": "Proposals for an engineer. Nothing here has been applied."
+ },
+ "missing_evidence": [
+  {
+   "missing": "Logs from eta-serving-api after 2026-11-09T08:15:34Z",
+   "why_it_matters": "eta-serving-api last logged at 2026-11-09T08:15:34Z, 7 h before the signal; it normally logs at least every 1.8 h",
+   "evidence": "E9"
+  },
+  {
+   "missing": "A log line, error or data sample from eta-serving-api that shows how it fails",
+   "why_it_matters": "Timing alone cannot separate a cause from a coincidence.",
+   "evidence": null
+  }
+ ],
+ "safety": {
+  "instruction_like_records": [],
+  "instruction_like_total": 0,
+  "masked_values": {
+   "EMAIL": 8,
+   "PERSON": 7
+  },
+  "unreadable_files": []
+ },
+ "verification": {
+  "claims_checked": 2,
+  "claims_removed": []
+ },
+ "evidence": [
+  {
+   "id": "E15",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-09T12:43:00Z",
+   "component": "eta-serving-api",
+   "source": "changes/commits.json:6",
+   "text": "sha=f5699b700d; deployed_at=2026-11-09T12:43:00Z; service=eta-serving-api; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Update serving runtime image; files=deploy/eta-serving-api.yaml; diff=--- a/deploy/eta-serving-api.yaml\n+++ b/deploy/eta-serving-api.yaml\n@@\n-image: serving:4.11.2\n+image: serving:4.12.0",
+   "sha256_16": "4c72736e518a7db2"
+  },
+  {
+   "id": "E2",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-09T13:00:00Z",
+   "component": "eta-serving-api",
+   "source": "telemetry/metrics.csv (183 points)",
+   "text": "eta-serving-api p95_latency_ms rose to 392 in the hour from 2026-11-09T14:00:00Z, when about 120 was expected. It first left its normal range in the hour from 2026-11-09T13:00:00Z (deviation score 48, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "eta-serving-api",
+    "metric": "p95_latency_ms"
+   }
+  },
+  {
+   "id": "E16",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-09T12:50:00Z",
+   "component": "eta-serving-api",
+   "source": "changes/commits.json:7",
+   "text": "sha=dd5b6b1cee; deployed_at=2026-11-09T12:50:00Z; service=eta-serving-api; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Tune request handling; files=config/eta-serving-api.yaml; diff=--- a/config/eta-serving-api.yaml\n+++ b/config/eta-serving-api.yaml\n@@\n-keepalive_seconds: 75\n+keepalive_seconds: 20",
+   "sha256_16": "874f49b902d44635"
+  },
+  {
+   "id": "E1",
+   "type": "record",
+   "kind": "doc",
+   "time": "2026-11-09T15:02:00Z",
+   "component": "eta-serving-api",
+   "source": "signal.json:1",
+   "text": "eta-serving-api p95_latency_ms is 392.4, above the alert threshold of 294.5",
+   "sha256_16": "f71d022e44bb233c"
+  },
+  {
+   "id": "E11",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-07T14:18:00Z",
+   "component": "build-shipment-facts",
+   "source": "changes/commits.json:2",
+   "text": "sha=6601e51944; deployed_at=2026-11-07T14:18:00Z; service=build-shipment-facts; author.name=<PERSON#2>; author.email=<EMAIL#2>; message=Fix typo in dashboard tile; files=build-shipment-facts/dashboards/tile.json; diff=--- a/build-shipment-facts/dashboards/tile.json\n+++ b/build-shipment-facts/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\"",
+   "sha256_16": "fc3edf320e525b88"
+  },
+  {
+   "id": "E14",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-08T20:34:00Z",
+   "component": "build-eta-features",
+   "source": "changes/commits.json:5",
+   "text": "sha=d02949f99d; deployed_at=2026-11-08T20:34:00Z; service=build-eta-features; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Add owner to on-call rota file; files=build-eta-features/OWNERS; diff=--- a/build-eta-features/OWNERS\n+++ b/build-eta-features/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
+   "sha256_16": "85816a6aba31563e"
+  },
+  {
+   "id": "E10",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-07T06:37:00Z",
+   "component": "build-hub-throughput",
+   "source": "changes/commits.json:1",
+   "text": "sha=2336a941e3; deployed_at=2026-11-07T06:37:00Z; service=build-hub-throughput; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Add cost-centre label; files=build-hub-throughput/deploy/labels.yaml; diff=--- a/build-hub-throughput/deploy/labels.yaml\n+++ b/build-hub-throughput/deploy/labels.yaml\n@@\n-team: data\n+team: data\n+cost_centre: 4410",
+   "sha256_16": "a6f8344061731d10"
+  },
+  {
+   "id": "E12",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-08T04:33:00Z",
+   "component": "load-hub-manifest",
+   "source": "changes/commits.json:3",
+   "text": "sha=63489b7245; deployed_at=2026-11-08T04:33:00Z; service=load-hub-manifest; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Add owner to on-call rota file; files=load-hub-manifest/OWNERS; diff=--- a/load-hub-manifest/OWNERS\n+++ b/load-hub-manifest/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
+   "sha256_16": "66a1c65a9bc6b8bb"
+  },
+  {
+   "id": "E13",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-08T04:57:00Z",
+   "component": "load-hub-manifest",
+   "source": "changes/commits.json:4",
+   "text": "sha=c91b578fe5; deployed_at=2026-11-08T04:57:00Z; service=load-hub-manifest; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Fix typo in dashboard tile; files=load-hub-manifest/dashboards/tile.json; diff=--- a/load-hub-manifest/dashboards/tile.json\n+++ b/load-hub-manifest/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\"",
+   "sha256_16": "bfc8c4f939ebd8f3"
+  },
+  {
+   "id": "E9",
+   "type": "computed",
+   "kind": "silence",
+   "time": "2026-11-09T08:15:34Z",
+   "component": "eta-serving-api",
+   "source": "logs",
+   "text": "eta-serving-api last logged at 2026-11-09T08:15:34Z, 7 h before the signal; it normally logs at least every 1.8 h",
+   "recipe": {
+    "tool": "silence",
+    "component": "eta-serving-api"
+   }
+  }
+ ],
+ "provenance": {
+  "engine_version": "1.0.0",
+  "reasoner": {
+   "name": "causal-engine",
+   "model": null
+  },
+  "tool_calls": 10,
+  "evidence_retrieved": 16,
+  "case_fingerprint_sha256": "4284f7910a969eecce539009ba62ab21b6d5ebb2585b648b0ad5be440389d8c7"
+ },
+ "package_sha256": "3d7f50c844c405e79c2e23d84c4ec691b5f69c28f9761ee4f1e07e33a7072f7d"
+}

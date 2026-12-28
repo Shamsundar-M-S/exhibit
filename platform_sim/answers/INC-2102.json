@@ -1,0 +1,12 @@
+{
+ "fault": "sql_fanout",
+ "seed": 23,
+ "names": "parcel",
+ "verdict": "real_incident",
+ "failure_class": "sql_transform",
+ "component": "build-shipment-facts",
+ "cause_refs": [
+  "128e6e9623"
+ ],
+ "explanation": "Removing the de-duplication step multiplied rows. Every run still reports success."
+}

@@ -1,0 +1,12 @@
+{
+ "fault": "partner_rate_limit",
+ "seed": 41,
+ "names": "parcel",
+ "verdict": "real_incident",
+ "failure_class": "api_dependency",
+ "component": "customs-status-sync",
+ "cause_refs": [
+  "377dbede28"
+ ],
+ "explanation": "An eight-fold rise in concurrency broke the partner's rate limit."
+}

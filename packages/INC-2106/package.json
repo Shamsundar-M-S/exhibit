@@ -1,0 +1,732 @@
+{
+ "schema": "exhibit.approval-package/1",
+ "case_id": "INC-2106",
+ "revision": 1,
+ "approval": {
+  "status": "awaiting_human_decision",
+  "options": [
+   "approve",
+   "reject",
+   "send_back"
+  ],
+  "scope": "Approval records that an engineer accepts this analysis. Exhibit has no code that can carry out a change."
+ },
+ "signal": {
+  "component": "mart.hub_throughput",
+  "metric": "volume_total",
+  "time": "2026-11-11T07:02:00Z",
+  "message": "mart.hub_throughput volume_total is 2341, below the alert threshold of 3776",
+  "source": "signal.json:1"
+ },
+ "assessment": {
+  "verdict": "real_incident",
+  "severity": "SEV3",
+  "severity_basis": "build-shipment-facts is the most critical affected component (high). 5 components show an effect and 5 more depend on them.",
+  "failure_class": "infra_config",
+  "failure_class_title": "Infrastructure or configuration change",
+  "reasons": [
+   {
+    "statement": "mart.hub_throughput volume_total fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E5",
+      "quote": "mart.hub_throughput volume_total fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:0"
+     }
+    ]
+   },
+   {
+    "statement": "scan-stream-loader rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E8",
+      "quote": "scan-stream-loader rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00"
+     }
+    ]
+   },
+   {
+    "statement": "scan-stream-loader began logging a new error at 2026-11-11T05:12:20Z: Worker harness 365 killed: java.lang.OutOfMemoryError: Java heap space. Container exit code 137",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E14",
+      "quote": "Worker harness 365 killed: java.lang.OutOfMemoryError: Java heap space. Container exit code 137"
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosis": {
+  "status": "established",
+  "root_cause": {
+   "statement": "Commit 13827e3499 (\"Cost saving: right-size streaming workers\") on scan-stream-loader caused the trouble at mart.hub_throughput.",
+   "kind": "inference",
+   "citations": [
+    {
+     "evidence": "E22",
+     "quote": "sha=13827e3499; deployed_at=2026-11-11T04:19:00Z; service=scan-stream-loader; author.name=<PERSON#5>; author.email=<EMAIL#5>; message=Cost saving: right-size streaming workers; fil"
+    },
+    {
+     "evidence": "E14",
+     "quote": "Worker harness 365 killed: java.lang.OutOfMemoryError: Java heap space. Container exit code 137"
+    }
+   ]
+  },
+  "component": "scan-stream-loader",
+  "confidence": {
+   "score": 0.95,
+   "level": "high",
+   "basis": [
+    "H1 scores 9.5. The next best rival scores -2.0",
+    "An unknown cause starts at 4.0 and must be beaten",
+    "Limited to 0.95: the score is a ranking aid, not a measured probability"
+   ]
+  },
+  "causal_chain": [
+   {
+    "statement": "Commit 13827e3499 (\"Cost saving: right-size streaming workers\") on scan-stream-loader at 2026-11-11T04:19:00Z.",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E22",
+      "quote": "sha=13827e3499; deployed_at=2026-11-11T04:19:00Z; service=scan-stream-loader; author.name=<PERSON#5>; author.email=<EMAIL#5>; message=Cost saving: right-size streaming workers; fil"
+     }
+    ]
+   },
+   {
+    "statement": "scan-stream-loader starts to fail at 2026-11-11T05:12:20Z: Worker harness 365 killed: java.lang.OutOfMemoryError: Java heap space. Container exit code 137",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E14",
+      "quote": "Worker harness 365 killed: java.lang.OutOfMemoryError: Java heap space. Container exit code 137"
+     }
+    ]
+   },
+   {
+    "statement": "scan-stream-loader rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E8",
+      "quote": "scan-stream-loader rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00"
+     }
+    ]
+   },
+   {
+    "statement": "raw.scan_events rows_added fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E6",
+      "quote": "raw.scan_events rows_added fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z "
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "build-shipment-facts rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:"
+     }
+    ]
+   },
+   {
+    "statement": "core.shipment_facts rows_added fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3",
+      "quote": "core.shipment_facts rows_added fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:"
+     }
+    ]
+   },
+   {
+    "statement": "mart.hub_throughput volume_total fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E5",
+      "quote": "mart.hub_throughput volume_total fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:0"
+     }
+    ]
+   }
+  ],
+  "hypotheses": [
+   {
+    "id": "H1",
+    "statement": "Commit 13827e3499 (\"Cost saving: right-size streaming workers\") on scan-stream-loader.",
+    "failure_class": "infra_config",
+    "score": 9.5,
+    "status": "leading",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "53 min before the first sign",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "first_broken_link",
+      "note": "scan-stream-loader is where trouble first appears",
+      "weight": 2.0
+     },
+     "mechanism": {
+      "result": "errors_match",
+      "note": "errors after it are typical of this kind of change (infrastructure or configuration change)",
+      "weight": 2.5
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "harmful",
+      "note": "it moved machine_type from \"n2-highmem-8\" to \"n2-standard-2\"",
+      "weight": 2.0
+     },
+     "contrast": {
+      "result": "inputs_normal",
+      "note": "inputs to scan-stream-loader are normal",
+      "weight": 0.5
+     }
+    },
+    "evidence": [
+     "E22",
+     "E14"
+    ]
+   },
+   {
+    "id": "H2",
+    "statement": "Commit f460d93c29 (\"Fix typo in dashboard tile\") on scan-ingest-api.",
+    "failure_class": null,
+    "score": -2.0,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "19 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "upstream",
+      "note": "scan-ingest-api feeds the first broken link",
+      "weight": 0.5
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E19",
+     "E14"
+    ]
+   },
+   {
+    "id": "H3",
+    "statement": "Commit 4ef7a3f99c (\"Fix typo in dashboard tile\") on load-hub-manifest.",
+    "failure_class": null,
+    "score": -7.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "91 min before the first sign",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "unconnected",
+      "note": "refuted: load-hub-manifest has no path to the failure",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E21"
+    ]
+   },
+   {
+    "id": "H4",
+    "statement": "Commit 0eb704057e (\"Raise log retention to 45 days\") on customs-status-sync.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "31 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "unconnected",
+      "note": "refuted: customs-status-sync has no path to the failure",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E18"
+    ]
+   },
+   {
+    "id": "H5",
+    "statement": "Commit 8615915e53 (\"Raise log retention to 45 days\") on eta-serving-api.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "34 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of eta-serving-api",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E17"
+    ]
+   },
+   {
+    "id": "H6",
+    "statement": "Commit c0c54b0e7c (\"Fix typo in dashboard tile\") on build-shipment-facts.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "18 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-shipment-facts",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E20"
+    ]
+   }
+  ]
+ },
+ "impact": {
+  "affected": [
+   "build-shipment-facts",
+   "core.shipment_facts",
+   "mart.hub_throughput",
+   "raw.scan_events",
+   "scan-stream-loader"
+  ],
+  "at_risk": [
+   "build-eta-features",
+   "build-hub-throughput",
+   "eta-serving-api",
+   "hub-ops-dashboard",
+   "mart.eta_features"
+  ]
+ },
+ "timeline": [
+  {
+   "time": "2026-11-11T03:29:00Z",
+   "event": "Commit 4ef7a3f99c (\"Fix typo in dashboard tile\") on load-hub-manifest",
+   "evidence": "E21"
+  },
+  {
+   "time": "2026-11-11T04:00:00Z",
+   "event": "build-shipment-facts: rows_written leaves its normal range at some point in the hour that starts here",
+   "evidence": "E2"
+  },
+  {
+   "time": "2026-11-11T04:00:00Z",
+   "event": "core.shipment_facts: rows_added leaves its normal range at some point in the hour that starts here",
+   "evidence": "E3"
+  },
+  {
+   "time": "2026-11-11T04:00:00Z",
+   "event": "mart.hub_throughput: volume_total leaves its normal range at some point in the hour that starts here",
+   "evidence": "E5"
+  },
+  {
+   "time": "2026-11-11T04:00:00Z",
+   "event": "raw.scan_events: rows_added leaves its normal range at some point in the hour that starts here",
+   "evidence": "E6"
+  },
+  {
+   "time": "2026-11-11T04:00:00Z",
+   "event": "scan-events: oldest_unacked_seconds leaves its normal range at some point in the hour that starts here",
+   "evidence": "E7"
+  },
+  {
+   "time": "2026-11-11T04:00:00Z",
+   "event": "scan-stream-loader: rows_written leaves its normal range at some point in the hour that starts here",
+   "evidence": "E8"
+  },
+  {
+   "time": "2026-11-11T04:19:00Z",
+   "event": "Commit 13827e3499 (\"Cost saving: right-size streaming workers\") on scan-stream-loader",
+   "evidence": "E22"
+  },
+  {
+   "time": "2026-11-11T05:12:20Z",
+   "event": "scan-stream-loader logs a new error: Worker harness 365 killed: java.lang.OutOfMemoryError: Java heap space. Container exit code 137 (10 by the time of the signal)",
+   "evidence": "E14"
+  },
+  {
+   "time": "2026-11-11T07:02:00Z",
+   "event": "Signal received",
+   "evidence": "E1"
+  }
+ ],
+ "recommendation": {
+  "actions": [
+   {
+    "title": "Restore the previous capacity setting",
+    "detail": "Revert commit 13827e3499 [E22] for scan-stream-loader. If the aim was cost, size it from observed peak use plus headroom.",
+    "risk": "Restarting a streaming worker pauses processing briefly and can replay in-flight records.",
+    "impact": "scan-stream-loader stops failing and drains its backlog. Expect a short surge downstream.",
+    "validation": "Plan the change and confirm that only the intended fields move. Load test at the last seven-day peak.",
+    "rollback": "Re-apply the current setting from version control."
+   },
+   {
+    "title": "Confirm the backlog drains cleanly",
+    "detail": "Watch the oldest waiting record and the duplicate rate on scan-stream-loader until both return to baseline.",
+    "risk": "Input older than the retention period is lost, so check the backlog age before anything else.",
+    "impact": "Confirms that mart.hub_throughput has recovered, not only the worker.",
+    "validation": "Backlog age falls steadily and hourly output matches input.",
+    "rollback": "Not applicable: observation only."
+   }
+  ],
+  "proposed_change": "--- a/terraform/dataflow.tf\n+++ b/terraform/dataflow.tf\n@@ proposed revert, not applied @@\n-  machine_type = \"n2-standard-2\"\n-  max_workers  = 4\n+  machine_type = \"n2-highmem-8\"\n+  max_workers  = 12",
+  "note": "Proposals for an engineer. Nothing here has been applied."
+ },
+ "missing_evidence": [
+  {
+   "missing": "An abnormal metric at build-hub-throughput",
+   "evidence": null,
+   "why_it_matters": "The metrics supplied for this step stay normal, so its part in the chain is inferred from the dependency map."
+  }
+ ],
+ "safety": {
+  "instruction_like_records": [],
+  "instruction_like_total": 0,
+  "masked_values": {
+   "EMAIL": 7,
+   "PERSON": 6
+  },
+  "unreadable_files": []
+ },
+ "verification": {
+  "claims_checked": 11,
+  "claims_removed": []
+ },
+ "evidence": [
+  {
+   "id": "E22",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-11T04:19:00Z",
+   "component": "scan-stream-loader",
+   "source": "changes/commits.json:6",
+   "text": "sha=13827e3499; deployed_at=2026-11-11T04:19:00Z; service=scan-stream-loader; author.name=<PERSON#5>; author.email=<EMAIL#5>; message=Cost saving: right-size streaming workers; files=terraform/dataflow.tf; diff=--- a/terraform/dataflow.tf\n+++ b/terraform/dataflow.tf\n@@\n-  machine_type = \"n2-highmem-8\"\n-  max_workers  = 12\n+  machine_type = \"n2-standard-2\"\n+  max_workers  = 4",
+   "sha256_16": "64d042933943fb08"
+  },
+  {
+   "id": "E14",
+   "type": "record",
+   "kind": "log",
+   "time": "2026-11-11T05:12:20Z",
+   "component": "scan-stream-loader",
+   "source": "telemetry/logs.jsonl:485",
+   "text": "Worker harness 365 killed: java.lang.OutOfMemoryError: Java heap space. Container exit code 137",
+   "sha256_16": "e322fe569608587d"
+  },
+  {
+   "id": "E5",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-11T04:00:00Z",
+   "component": "mart.hub_throughput",
+   "source": "telemetry/metrics.csv (175 points)",
+   "text": "mart.hub_throughput volume_total fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "mart.hub_throughput",
+    "metric": "volume_total"
+   }
+  },
+  {
+   "id": "E8",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-11T04:00:00Z",
+   "component": "scan-stream-loader",
+   "source": "telemetry/metrics.csv (175 points)",
+   "text": "scan-stream-loader rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "scan-stream-loader",
+    "metric": "rows_written"
+   }
+  },
+  {
+   "id": "E6",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-11T04:00:00Z",
+   "component": "raw.scan_events",
+   "source": "telemetry/metrics.csv (175 points)",
+   "text": "raw.scan_events rows_added fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "raw.scan_events",
+    "metric": "rows_added"
+   }
+  },
+  {
+   "id": "E2",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-11T04:00:00Z",
+   "component": "build-shipment-facts",
+   "source": "telemetry/metrics.csv (175 points)",
+   "text": "build-shipment-facts rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "build-shipment-facts",
+    "metric": "rows_written"
+   }
+  },
+  {
+   "id": "E3",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-11T04:00:00Z",
+   "component": "core.shipment_facts",
+   "source": "telemetry/metrics.csv (175 points)",
+   "text": "core.shipment_facts rows_added fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "core.shipment_facts",
+    "metric": "rows_added"
+   }
+  },
+  {
+   "id": "E21",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-11T03:29:00Z",
+   "component": "load-hub-manifest",
+   "source": "changes/commits.json:5",
+   "text": "sha=4ef7a3f99c; deployed_at=2026-11-11T03:29:00Z; service=load-hub-manifest; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Fix typo in dashboard tile; files=load-hub-manifest/dashboards/tile.json; diff=--- a/load-hub-manifest/dashboards/tile.json\n+++ b/load-hub-manifest/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\"",
+   "sha256_16": "23ce6e65217a18e2"
+  },
+  {
+   "id": "E7",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-11T04:00:00Z",
+   "component": "scan-events",
+   "source": "telemetry/metrics.csv (175 points)",
+   "text": "scan-events oldest_unacked_seconds rose to 4,879 in the hour from 2026-11-11T06:00:00Z, when about 14.03 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "scan-events",
+    "metric": "oldest_unacked_seconds"
+   }
+  },
+  {
+   "id": "E1",
+   "type": "record",
+   "kind": "doc",
+   "time": "2026-11-11T07:02:00Z",
+   "component": "mart.hub_throughput",
+   "source": "signal.json:1",
+   "text": "mart.hub_throughput volume_total is 2341, below the alert threshold of 3776",
+   "sha256_16": "66970bf789a2180e"
+  },
+  {
+   "id": "E19",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-10T10:21:00Z",
+   "component": "scan-ingest-api",
+   "source": "changes/commits.json:3",
+   "text": "sha=f460d93c29; deployed_at=2026-11-10T10:21:00Z; service=scan-ingest-api; author.name=<PERSON#2>; author.email=<EMAIL#2>; message=Fix typo in dashboard tile; files=scan-ingest-api/dashboards/tile.json; diff=--- a/scan-ingest-api/dashboards/tile.json\n+++ b/scan-ingest-api/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\"",
+   "sha256_16": "3d30100fd45cb909"
+  },
+  {
+   "id": "E18",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-09T22:18:00Z",
+   "component": "customs-status-sync",
+   "source": "changes/commits.json:2",
+   "text": "sha=0eb704057e; deployed_at=2026-11-09T22:18:00Z; service=customs-status-sync; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Raise log retention to 45 days; files=customs-status-sync/deploy/logging.yaml; diff=--- a/customs-status-sync/deploy/logging.yaml\n+++ b/customs-status-sync/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45",
+   "sha256_16": "9f5cf6c79ca59e9e"
+  },
+  {
+   "id": "E17",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-09T18:43:00Z",
+   "component": "eta-serving-api",
+   "source": "changes/commits.json:1",
+   "text": "sha=8615915e53; deployed_at=2026-11-09T18:43:00Z; service=eta-serving-api; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Raise log retention to 45 days; files=eta-serving-api/deploy/logging.yaml; diff=--- a/eta-serving-api/deploy/logging.yaml\n+++ b/eta-serving-api/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45",
+   "sha256_16": "e3cd836f945d5047"
+  },
+  {
+   "id": "E20",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-10T11:20:00Z",
+   "component": "build-shipment-facts",
+   "source": "changes/commits.json:4",
+   "text": "sha=c0c54b0e7c; deployed_at=2026-11-10T11:20:00Z; service=build-shipment-facts; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Fix typo in dashboard tile; files=build-shipment-facts/dashboards/tile.json; diff=--- a/build-shipment-facts/dashboards/tile.json\n+++ b/build-shipment-facts/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\"",
+   "sha256_16": "c0068571bcba3240"
+  }
+ ],
+ "provenance": {
+  "engine_version": "1.0.0",
+  "reasoner": {
+   "name": "causal-engine",
+   "model": null
+  },
+  "tool_calls": 10,
+  "evidence_retrieved": 22,
+  "case_fingerprint_sha256": "24dbc05d2f39ad245ecfb3769d6188e01849d5aa9b3b60f899c67c2e90248693"
+ },
+ "package_sha256": "be92114dc130b02ffa2f8af29cadae8f8cb4ad220829fa8c1f8564e25d293eb0"
+}

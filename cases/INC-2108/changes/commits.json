@@ -1,0 +1,72 @@
+[
+ {
+  "sha": "e5100ebc5a",
+  "deployed_at": "2026-11-22T01:35:00Z",
+  "service": "load-hub-manifest",
+  "author": {
+   "name": "Omar Haddad",
+   "email": "omar.haddad@parcelgrid.example"
+  },
+  "message": "Fix typo in dashboard tile",
+  "files": [
+   "load-hub-manifest/dashboards/tile.json"
+  ],
+  "diff": "--- a/load-hub-manifest/dashboards/tile.json\n+++ b/load-hub-manifest/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\""
+ },
+ {
+  "sha": "665921d4b9",
+  "deployed_at": "2026-11-22T13:18:00Z",
+  "service": "scan-ingest-api",
+  "author": {
+   "name": "Arjun Nair",
+   "email": "arjun.nair@parcelgrid.example"
+  },
+  "message": "Update runbook link in header comment",
+  "files": [
+   "scan-ingest-api/README.md"
+  ],
+  "diff": "--- a/scan-ingest-api/README.md\n+++ b/scan-ingest-api/README.md\n@@\n-see wiki/old\n+see wiki/new"
+ },
+ {
+  "sha": "d46883a253",
+  "deployed_at": "2026-11-22T17:18:00Z",
+  "service": "build-hub-throughput",
+  "author": {
+   "name": "Lakshmi Iyer",
+   "email": "lakshmi.iyer@parcelgrid.example"
+  },
+  "message": "Update runbook link in header comment",
+  "files": [
+   "build-hub-throughput/README.md"
+  ],
+  "diff": "--- a/build-hub-throughput/README.md\n+++ b/build-hub-throughput/README.md\n@@\n-see wiki/old\n+see wiki/new"
+ },
+ {
+  "sha": "74d540be6e",
+  "deployed_at": "2026-11-23T03:34:00Z",
+  "service": "build-eta-features",
+  "author": {
+   "name": "Priya Raman",
+   "email": "priya.raman@parcelgrid.example"
+  },
+  "message": "Fix typo in dashboard tile",
+  "files": [
+   "build-eta-features/dashboards/tile.json"
+  ],
+  "diff": "--- a/build-eta-features/dashboards/tile.json\n+++ b/build-eta-features/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\""
+ },
+ {
+  "sha": "8e8adf5a79",
+  "deployed_at": "2026-11-23T21:15:00Z",
+  "service": "scan-stream-loader",
+  "author": {
+   "name": "Priya Raman",
+   "email": "priya.raman@parcelgrid.example"
+  },
+  "message": "Add owner to on-call rota file",
+  "files": [
+   "scan-stream-loader/OWNERS"
+  ],
+  "diff": "--- a/scan-stream-loader/OWNERS\n+++ b/scan-stream-loader/OWNERS\n@@\n-owner: tbd\n+owner: data-platform"
+ }
+]

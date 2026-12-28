@@ -1,0 +1,596 @@
+{
+ "schema": "exhibit.approval-package/1",
+ "case_id": "INC-2108",
+ "revision": 1,
+ "approval": {
+  "status": "awaiting_human_decision",
+  "options": [
+   "approve",
+   "reject",
+   "send_back"
+  ],
+  "scope": "Approval records that an engineer accepts this analysis. Exhibit has no code that can carry out a change."
+ },
+ "signal": {
+  "component": "mart.hub_throughput",
+  "metric": "unassigned_share",
+  "time": "2026-11-24T12:02:00Z",
+  "message": "mart.hub_throughput unassigned_share is 0.3851, above the alert threshold of 0.04083",
+  "source": "signal.json:1"
+ },
+ "assessment": {
+  "verdict": "real_incident",
+  "severity": "SEV4",
+  "severity_basis": "load-hub-manifest is the most critical affected component (medium). 3 components show an effect and 2 more depend on them.",
+  "failure_class": "data_quality",
+  "failure_class_title": "Data quality or unexpected source data",
+  "reasons": [
+   {
+    "statement": "mart.hub_throughput unassigned_share rose to 0.3851 in the hour from 2026-11-24T11:00:00Z, when about 0.004083 was expected. It first left its normal range in the hour from 2026-11-24T10:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "mart.hub_throughput unassigned_share rose to 0.3851 in the hour from 2026-11-24T11:00:00Z, when about 0.004083 was expected. It first left its normal range in the hour from 2026-11"
+     }
+    ]
+   },
+   {
+    "statement": "load-hub-manifest began logging a new error at 2026-11-24T10:26:24Z: Data quality check: 40 percent of rows have missing values in column hub_code, usual level below 1 percent",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E13",
+      "quote": "Data quality check: 40 percent of rows have missing values in column hub_code, usual level below 1 percent"
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosis": {
+  "status": "established",
+  "root_cause": {
+   "statement": "Data quality or unexpected source data at hub-manifest-drop: \"Data quality check: 40 percent of rows have missing values in column hub_code, usual level below 1 percent\", which feeds mart.hub_throughput.",
+   "kind": "inference",
+   "citations": [
+    {
+     "evidence": "E13",
+     "quote": "Data quality check: 40 percent of rows have missing values in column hub_code, usual level below 1 percent"
+    },
+    {
+     "evidence": "E14",
+     "quote": "Data quality check: 45 percent of rows have missing values in column hub_code, usual level below 1 percent"
+    },
+    {
+     "evidence": "E3",
+     "quote": "raw.hub_manifest null_rate rose to 0.3853 in the hour from 2026-11-24T11:00:00Z, when about 0.004757 was expected. It first left its normal range in the hour from 2026-11-24T10:00:"
+    }
+   ]
+  },
+  "component": "hub-manifest-drop",
+  "confidence": {
+   "score": 0.95,
+   "level": "high",
+   "basis": [
+    "H1 scores 11.0. The next best rival scores 0.0",
+    "An unknown cause starts at 4.0 and must be beaten",
+    "Limited to 0.95: the score is a ranking aid, not a measured probability"
+   ]
+  },
+  "causal_chain": [
+   {
+    "statement": "load-hub-manifest starts to fail at 2026-11-24T10:26:24Z: Data quality check: 40 percent of rows have missing values in column hub_code, usual level below 1 percent",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E13",
+      "quote": "Data quality check: 40 percent of rows have missing values in column hub_code, usual level below 1 percent"
+     }
+    ]
+   },
+   {
+    "statement": "raw.hub_manifest null_rate rose to 0.3853 in the hour from 2026-11-24T11:00:00Z, when about 0.004757 was expected. It first left its normal range in the hour from 2026-11-24T10:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3",
+      "quote": "raw.hub_manifest null_rate rose to 0.3853 in the hour from 2026-11-24T11:00:00Z, when about 0.004757 was expected. It first left its normal range in the hour from 2026-11-24T10:00:"
+     }
+    ]
+   },
+   {
+    "statement": "mart.hub_throughput unassigned_share rose to 0.3851 in the hour from 2026-11-24T11:00:00Z, when about 0.004083 was expected. It first left its normal range in the hour from 2026-11-24T10:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "mart.hub_throughput unassigned_share rose to 0.3851 in the hour from 2026-11-24T11:00:00Z, when about 0.004083 was expected. It first left its normal range in the hour from 2026-11"
+     }
+    ]
+   }
+  ],
+  "hypotheses": [
+   {
+    "id": "H1",
+    "statement": "Data quality or unexpected source data at hub-manifest-drop: \"Data quality check: 40 percent of rows have missing values in column hub_code, usual level below 1 percent\".",
+    "failure_class": "data_quality",
+    "score": 11.0,
+    "status": "leading",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "first logged at 2026-11-24T10:26:24Z",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "first_broken_link",
+      "note": "load-hub-manifest is where trouble first appears",
+      "weight": 2.0
+     },
+     "mechanism": {
+      "result": "errors_match",
+      "note": "2 new errors of this kind",
+      "weight": 2.5
+     },
+     "specific_link": {
+      "result": "named",
+      "note": "the message states its own cause",
+      "weight": 3.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "never logged before",
+      "weight": 0.5
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "no_change_explains": {
+      "result": "yes",
+      "note": "no recent change accounts for it",
+      "weight": 1.0
+     }
+    },
+    "evidence": [
+     "E13",
+     "E14",
+     "E3"
+    ]
+   },
+   {
+    "id": "H2",
+    "statement": "Commit e5100ebc5a (\"Fix typo in dashboard tile\") on load-hub-manifest.",
+    "failure_class": null,
+    "score": 0.0,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "57 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "first_broken_link",
+      "note": "load-hub-manifest is where trouble first appears",
+      "weight": 2.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "inputs_normal",
+      "note": "inputs to load-hub-manifest are normal",
+      "weight": 0.5
+     }
+    },
+    "evidence": [
+     "E15",
+     "E13"
+    ]
+   },
+   {
+    "id": "H3",
+    "statement": "Commit 665921d4b9 (\"Update runbook link in header comment\") on scan-ingest-api.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "46 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "unconnected",
+      "note": "refuted: scan-ingest-api has no path to the failure",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E16"
+    ]
+   },
+   {
+    "id": "H4",
+    "statement": "Commit 74d540be6e (\"Fix typo in dashboard tile\") on build-eta-features.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "32 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "unconnected",
+      "note": "refuted: build-eta-features has no path to the failure",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E18"
+    ]
+   },
+   {
+    "id": "H5",
+    "statement": "Commit 8e8adf5a79 (\"Add owner to on-call rota file\") on scan-stream-loader.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "14 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "unconnected",
+      "note": "refuted: scan-stream-loader has no path to the failure",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E19"
+    ]
+   },
+   {
+    "id": "H6",
+    "statement": "Commit d46883a253 (\"Update runbook link in header comment\") on build-hub-throughput.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "42 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-hub-throughput",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E17"
+    ]
+   }
+  ]
+ },
+ "impact": {
+  "affected": [
+   "load-hub-manifest",
+   "mart.hub_throughput",
+   "raw.hub_manifest"
+  ],
+  "at_risk": [
+   "build-hub-throughput",
+   "hub-ops-dashboard"
+  ]
+ },
+ "timeline": [
+  {
+   "time": "2026-11-24T10:00:00Z",
+   "event": "mart.hub_throughput: unassigned_share leaves its normal range at some point in the hour that starts here",
+   "evidence": "E2"
+  },
+  {
+   "time": "2026-11-24T10:00:00Z",
+   "event": "raw.hub_manifest: null_rate leaves its normal range at some point in the hour that starts here",
+   "evidence": "E3"
+  },
+  {
+   "time": "2026-11-24T10:26:24Z",
+   "event": "load-hub-manifest logs a new warn: Data quality check: 40 percent of rows have missing values in column hub_code, usual level below 1 percent (2 by the time of the signal)",
+   "evidence": "E13"
+  },
+  {
+   "time": "2026-11-24T12:02:00Z",
+   "event": "Signal received",
+   "evidence": "E1"
+  }
+ ],
+ "recommendation": {
+  "actions": [
+   {
+    "title": "Quarantine the bad input",
+    "detail": "Hold the affected deliveries at hub-manifest-drop out of downstream builds, and ask the supplier for a corrected file.",
+    "risk": "Leaving rows out makes totals low until corrected data arrives. Label the period as incomplete.",
+    "impact": "Stops bad values from reaching mart.hub_throughput.",
+    "validation": "Profile the quarantined set and confirm that all bad values, and few good ones, are inside it.",
+    "rollback": "Release the quarantine. Nothing is deleted."
+   },
+   {
+    "title": "Add an input check that fails early",
+    "detail": "Reject a delivery to hub-manifest-drop when its null rate or value range leaves the band seen over earlier days.",
+    "risk": "A band set too tight blocks valid data. Run it in warn-only mode first.",
+    "impact": "The next bad delivery stops at the door.",
+    "validation": "Replay the last month of deliveries and count false rejections.",
+    "rollback": "Switch the check back to warn-only."
+   }
+  ],
+  "proposed_change": null,
+  "note": "Proposals for an engineer. Nothing here has been applied."
+ },
+ "missing_evidence": [
+  {
+   "missing": "An abnormal metric at load-hub-manifest, build-hub-throughput",
+   "evidence": null,
+   "why_it_matters": "The metrics supplied for this step stay normal, so its part in the chain is inferred from the dependency map."
+  }
+ ],
+ "safety": {
+  "instruction_like_records": [],
+  "instruction_like_total": 0,
+  "masked_values": {
+   "EMAIL": 6,
+   "PERSON": 5
+  },
+  "unreadable_files": []
+ },
+ "verification": {
+  "claims_checked": 6,
+  "claims_removed": []
+ },
+ "evidence": [
+  {
+   "id": "E13",
+   "type": "record",
+   "kind": "log",
+   "time": "2026-11-24T10:26:24Z",
+   "component": "load-hub-manifest",
+   "source": "telemetry/logs.jsonl:542",
+   "text": "Data quality check: 40 percent of rows have missing values in column hub_code, usual level below 1 percent",
+   "sha256_16": "e48f412aca23ea65"
+  },
+  {
+   "id": "E14",
+   "type": "record",
+   "kind": "log",
+   "time": "2026-11-24T11:34:24Z",
+   "component": "load-hub-manifest",
+   "source": "telemetry/logs.jsonl:554",
+   "text": "Data quality check: 45 percent of rows have missing values in column hub_code, usual level below 1 percent",
+   "sha256_16": "9f2003c87d48092e"
+  },
+  {
+   "id": "E3",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-24T10:00:00Z",
+   "component": "raw.hub_manifest",
+   "source": "telemetry/metrics.csv (180 points)",
+   "text": "raw.hub_manifest null_rate rose to 0.3853 in the hour from 2026-11-24T11:00:00Z, when about 0.004757 was expected. It first left its normal range in the hour from 2026-11-24T10:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "raw.hub_manifest",
+    "metric": "null_rate"
+   }
+  },
+  {
+   "id": "E2",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-24T10:00:00Z",
+   "component": "mart.hub_throughput",
+   "source": "telemetry/metrics.csv (180 points)",
+   "text": "mart.hub_throughput unassigned_share rose to 0.3851 in the hour from 2026-11-24T11:00:00Z, when about 0.004083 was expected. It first left its normal range in the hour from 2026-11-24T10:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "mart.hub_throughput",
+    "metric": "unassigned_share"
+   }
+  },
+  {
+   "id": "E1",
+   "type": "record",
+   "kind": "doc",
+   "time": "2026-11-24T12:02:00Z",
+   "component": "mart.hub_throughput",
+   "source": "signal.json:1",
+   "text": "mart.hub_throughput unassigned_share is 0.3851, above the alert threshold of 0.04083",
+   "sha256_16": "244b96dae31cb0a9"
+  },
+  {
+   "id": "E15",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-22T01:35:00Z",
+   "component": "load-hub-manifest",
+   "source": "changes/commits.json:1",
+   "text": "sha=e5100ebc5a; deployed_at=2026-11-22T01:35:00Z; service=load-hub-manifest; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Fix typo in dashboard tile; files=load-hub-manifest/dashboards/tile.json; diff=--- a/load-hub-manifest/dashboards/tile.json\n+++ b/load-hub-manifest/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\"",
+   "sha256_16": "2cb78719d623d3c8"
+  },
+  {
+   "id": "E16",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-22T13:18:00Z",
+   "component": "scan-ingest-api",
+   "source": "changes/commits.json:2",
+   "text": "sha=665921d4b9; deployed_at=2026-11-22T13:18:00Z; service=scan-ingest-api; author.name=<PERSON#2>; author.email=<EMAIL#2>; message=Update runbook link in header comment; files=scan-ingest-api/README.md; diff=--- a/scan-ingest-api/README.md\n+++ b/scan-ingest-api/README.md\n@@\n-see wiki/old\n+see wiki/new",
+   "sha256_16": "1241473653d0f4c9"
+  },
+  {
+   "id": "E18",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-23T03:34:00Z",
+   "component": "build-eta-features",
+   "source": "changes/commits.json:4",
+   "text": "sha=74d540be6e; deployed_at=2026-11-23T03:34:00Z; service=build-eta-features; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Fix typo in dashboard tile; files=build-eta-features/dashboards/tile.json; diff=--- a/build-eta-features/dashboards/tile.json\n+++ b/build-eta-features/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\"",
+   "sha256_16": "0afb733ef8c3b73f"
+  },
+  {
+   "id": "E19",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-23T21:15:00Z",
+   "component": "scan-stream-loader",
+   "source": "changes/commits.json:5",
+   "text": "sha=8e8adf5a79; deployed_at=2026-11-23T21:15:00Z; service=scan-stream-loader; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Add owner to on-call rota file; files=scan-stream-loader/OWNERS; diff=--- a/scan-stream-loader/OWNERS\n+++ b/scan-stream-loader/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
+   "sha256_16": "5c422ca3ca62d7b9"
+  },
+  {
+   "id": "E17",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-22T17:18:00Z",
+   "component": "build-hub-throughput",
+   "source": "changes/commits.json:3",
+   "text": "sha=d46883a253; deployed_at=2026-11-22T17:18:00Z; service=build-hub-throughput; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Update runbook link in header comment; files=build-hub-throughput/README.md; diff=--- a/build-hub-throughput/README.md\n+++ b/build-hub-throughput/README.md\n@@\n-see wiki/old\n+see wiki/new",
+   "sha256_16": "93ebbc111ec9f837"
+  }
+ ],
+ "provenance": {
+  "engine_version": "1.0.0",
+  "reasoner": {
+   "name": "causal-engine",
+   "model": null
+  },
+  "tool_calls": 10,
+  "evidence_retrieved": 19,
+  "case_fingerprint_sha256": "9b43f6cfe46405b892fe79c4b5ff11a43054994f625d9525fee1f80ff3d66549"
+ },
+ "package_sha256": "ad144b7de1e441618f82a5d9819d4b8f1b4aa68270a3ae6ef7bd9e07907472b4"
+}

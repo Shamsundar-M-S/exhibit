@@ -1,0 +1,655 @@
+{
+ "schema": "exhibit.approval-package/1",
+ "case_id": "INC-2112",
+ "revision": 1,
+ "approval": {
+  "status": "awaiting_human_decision",
+  "options": [
+   "approve",
+   "reject",
+   "send_back"
+  ],
+  "scope": "Approval records that an engineer accepts this analysis. Exhibit has no code that can carry out a change."
+ },
+ "signal": {
+  "component": "core.shipment_facts",
+  "metric": "null_rate",
+  "time": "2026-11-10T14:02:00Z",
+  "message": "core.shipment_facts null_rate is 0.2249, above the alert threshold of 0.04603",
+  "source": "signal.json:1"
+ },
+ "assessment": {
+  "verdict": "real_incident",
+  "severity": "SEV3",
+  "severity_basis": "core.shipment_facts is the most critical affected component (high). 3 components show an effect and 7 more depend on them.",
+  "failure_class": "auth_connectivity",
+  "failure_class_title": "Authentication, permissions or connectivity",
+  "reasons": [
+   {
+    "statement": "core.shipment_facts null_rate rose to 0.225 in the hour from 2026-11-10T13:00:00Z, when about 0.005486 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "core.shipment_facts null_rate rose to 0.225 in the hour from 2026-11-10T13:00:00Z, when about 0.005486 was expected. It first left its normal range in the hour from 2026-11-10T12:0"
+     }
+    ]
+   },
+   {
+    "statement": "customs-status-sync api_error_rate rose to 0.9806 in the hour from 2026-11-10T13:00:00Z, when about 0.007202 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3",
+      "quote": "customs-status-sync api_error_rate rose to 0.9806 in the hour from 2026-11-10T13:00:00Z, when about 0.007202 was expected. It first left its normal range in the hour from 2026-11-1"
+     }
+    ]
+   },
+   {
+    "statement": "customs-status-sync rows_written fell to 0 in the hour from 2026-11-10T13:00:00Z, when about 2,371 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00Z (deviation score 25, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E4",
+      "quote": "customs-status-sync rows_written fell to 0 in the hour from 2026-11-10T13:00:00Z, when about 2,371 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00"
+     }
+    ]
+   },
+   {
+    "statement": "customs-status-sync began logging a new error at 2026-11-10T13:10:19Z: run failed: HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E15",
+      "quote": "run_id=run-201ab932; pipeline=customs-status-sync; start=2026-11-10T13:10:19Z; end=2026-11-10T13:12:03Z; state=failed; rows_written=0; attempt=3; error=HTTP 401 Unauthorized from c"
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosis": {
+  "status": "established",
+  "root_cause": {
+   "statement": "Authentication, permissions or connectivity at customs-status-sync: \"HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z\", which feeds core.shipment_facts.",
+   "kind": "inference",
+   "citations": [
+    {
+     "evidence": "E11",
+     "quote": "HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z"
+    },
+    {
+     "evidence": "E12",
+     "quote": "HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z"
+    },
+    {
+     "evidence": "E13",
+     "quote": "HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z"
+    },
+    {
+     "evidence": "E20",
+     "quote": "component=customs-status-sync; credential_name=customs-status-sync-credential; created_at=2026-05-22T00:00:00Z; expires_at=2026-11-10T12:40:00Z"
+    },
+    {
+     "evidence": "E3",
+     "quote": "customs-status-sync api_error_rate rose to 0.9806 in the hour from 2026-11-10T13:00:00Z, when about 0.007202 was expected. It first left its normal range in the hour from 2026-11-1"
+    }
+   ]
+  },
+  "component": "customs-status-sync",
+  "confidence": {
+   "score": 0.95,
+   "level": "high",
+   "basis": [
+    "H1 scores 11.0. The next best rival scores -9.0",
+    "An unknown cause starts at 4.0 and must be beaten",
+    "Limited to 0.95: the score is a ranking aid, not a measured probability"
+   ]
+  },
+  "causal_chain": [
+   {
+    "statement": "customs-status-sync starts to fail at 2026-11-10T13:15:51Z: HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E11",
+      "quote": "HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z"
+     }
+    ]
+   },
+   {
+    "statement": "customs-status-sync api_error_rate rose to 0.9806 in the hour from 2026-11-10T13:00:00Z, when about 0.007202 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3",
+      "quote": "customs-status-sync api_error_rate rose to 0.9806 in the hour from 2026-11-10T13:00:00Z, when about 0.007202 was expected. It first left its normal range in the hour from 2026-11-1"
+     }
+    ]
+   },
+   {
+    "statement": "raw.customs_status freshness_minutes rose to 73.09 in the hour from 2026-11-10T13:00:00Z, when about 11.49 was expected. It first left its normal range in the hour from 2026-11-10T13:00:00Z (deviation score 60, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E5",
+      "quote": "raw.customs_status freshness_minutes rose to 73.09 in the hour from 2026-11-10T13:00:00Z, when about 11.49 was expected. It first left its normal range in the hour from 2026-11-10T"
+     }
+    ]
+   },
+   {
+    "statement": "core.shipment_facts null_rate rose to 0.225 in the hour from 2026-11-10T13:00:00Z, when about 0.005486 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "core.shipment_facts null_rate rose to 0.225 in the hour from 2026-11-10T13:00:00Z, when about 0.005486 was expected. It first left its normal range in the hour from 2026-11-10T12:0"
+     }
+    ]
+   }
+  ],
+  "hypotheses": [
+   {
+    "id": "H1",
+    "statement": "Authentication, permissions or connectivity at customs-status-sync: \"HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z\".",
+    "failure_class": "auth_connectivity",
+    "score": 11.0,
+    "status": "leading",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "first logged at 2026-11-10T13:15:51Z",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "first_broken_link",
+      "note": "customs-status-sync is where trouble first appears",
+      "weight": 2.0
+     },
+     "mechanism": {
+      "result": "errors_match",
+      "note": "4 new errors of this kind",
+      "weight": 2.5
+     },
+     "specific_link": {
+      "result": "named",
+      "note": "the message states its own cause",
+      "weight": 3.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "never logged before",
+      "weight": 0.5
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "no_change_explains": {
+      "result": "yes",
+      "note": "no recent change accounts for it",
+      "weight": 1.0
+     }
+    },
+    "evidence": [
+     "E11",
+     "E12",
+     "E13",
+     "E20",
+     "E3",
+     "E4"
+    ]
+   },
+   {
+    "id": "H2",
+    "statement": "Commit 0f5bc93383 (\"Update runbook link in header comment\") on build-eta-features.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "25 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-eta-features",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E17"
+    ]
+   },
+   {
+    "id": "H3",
+    "statement": "Commit 42e7396dd3 (\"Add cost-centre label\") on eta-serving-api.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "57 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of eta-serving-api",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E16"
+    ]
+   },
+   {
+    "id": "H4",
+    "statement": "Commit 6d9d618577 (\"Raise log retention to 45 days\") on scan-ingest-api.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "19 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "unconnected",
+      "note": "refuted: scan-ingest-api has no path to the failure",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E18"
+    ]
+   },
+   {
+    "id": "H5",
+    "statement": "Commit d799c1a93c (\"Update runbook link in header comment\") on build-shipment-facts.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "15 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-shipment-facts",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E19"
+    ]
+   }
+  ]
+ },
+ "impact": {
+  "affected": [
+   "core.shipment_facts",
+   "customs-status-sync",
+   "raw.customs_status"
+  ],
+  "at_risk": [
+   "build-eta-features",
+   "build-hub-throughput",
+   "build-shipment-facts",
+   "eta-serving-api",
+   "hub-ops-dashboard",
+   "mart.eta_features",
+   "mart.hub_throughput"
+  ]
+ },
+ "timeline": [
+  {
+   "time": "2026-11-10T12:00:00Z",
+   "event": "core.shipment_facts: null_rate leaves its normal range at some point in the hour that starts here",
+   "evidence": "E2"
+  },
+  {
+   "time": "2026-11-10T12:00:00Z",
+   "event": "customs-status-sync: api_error_rate leaves its normal range at some point in the hour that starts here",
+   "evidence": "E3"
+  },
+  {
+   "time": "2026-11-10T13:00:00Z",
+   "event": "raw.customs_status: freshness_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E5"
+  },
+  {
+   "time": "2026-11-10T13:10:19Z",
+   "event": "customs-status-sync logs a new error: run failed: HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z (1 by the time of the signal)",
+   "evidence": "E15"
+  },
+  {
+   "time": "2026-11-10T13:15:51Z",
+   "event": "customs-status-sync logs a new error: HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z (4 by the time of the signal)",
+   "evidence": "E11"
+  },
+  {
+   "time": "2026-11-10T14:02:00Z",
+   "event": "Signal received",
+   "evidence": "E1"
+  }
+ ],
+ "recommendation": {
+  "actions": [
+   {
+    "title": "Renew the credential or path that customs-status-sync depends on",
+    "detail": "Issue a new credential through the secret manager and point customs-status-sync at the new version. No recent change explains the failure, so check its expiry and ownership.",
+    "risk": "Other jobs may share the credential. List its users before disabling the old version.",
+    "impact": "customs-status-sync can authenticate again. Missed windows still need a replay.",
+    "validation": "Make one read-only call with the new credential from a non-production runner.",
+    "rollback": "Point back to the previous secret version."
+   },
+   {
+    "title": "Replay the missed window",
+    "detail": "Once access works, re-run customs-status-sync for the hours it failed and let its readers catch up.",
+    "risk": "A large catch-up can hit quota. Replay in bounded batches.",
+    "impact": "Clears the staleness seen at core.shipment_facts.",
+    "validation": "Freshness returns to its normal range and hourly row counts match the source.",
+    "rollback": "Stop the replay. Loads are per partition, so completed hours are safe."
+   }
+  ],
+  "proposed_change": null,
+  "note": "Proposals for an engineer. Nothing here has been applied."
+ },
+ "missing_evidence": [
+  {
+   "missing": "An abnormal metric at build-shipment-facts",
+   "evidence": null,
+   "why_it_matters": "The metrics supplied for this step stay normal, so its part in the chain is inferred from the dependency map."
+  }
+ ],
+ "safety": {
+  "instruction_like_records": [],
+  "instruction_like_total": 0,
+  "masked_values": {
+   "API_KEY": 1,
+   "EMAIL": 6,
+   "PERSON": 4,
+   "PHONE": 1,
+   "SECRET": 1
+  },
+  "unreadable_files": []
+ },
+ "verification": {
+  "claims_checked": 9,
+  "claims_removed": []
+ },
+ "evidence": [
+  {
+   "id": "E11",
+   "type": "record",
+   "kind": "log",
+   "time": "2026-11-10T13:15:51Z",
+   "component": "customs-status-sync",
+   "source": "telemetry/logs.jsonl:560",
+   "text": "HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z",
+   "sha256_16": "b2326bedf8dbe7d2"
+  },
+  {
+   "id": "E12",
+   "type": "record",
+   "kind": "log",
+   "time": "2026-11-10T13:17:00Z",
+   "component": "customs-status-sync",
+   "source": "telemetry/logs.jsonl:561",
+   "text": "HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z",
+   "sha256_16": "b2326bedf8dbe7d2"
+  },
+  {
+   "id": "E13",
+   "type": "record",
+   "kind": "log",
+   "time": "2026-11-10T13:28:42Z",
+   "component": "customs-status-sync",
+   "source": "telemetry/logs.jsonl:565",
+   "text": "HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z",
+   "sha256_16": "b2326bedf8dbe7d2"
+  },
+  {
+   "id": "E20",
+   "type": "record",
+   "kind": "config",
+   "time": "2026-05-22T00:00:00Z",
+   "component": "customs-status-sync",
+   "source": "catalog/config_credentials.csv:2",
+   "text": "component=customs-status-sync; credential_name=customs-status-sync-credential; created_at=2026-05-22T00:00:00Z; expires_at=2026-11-10T12:40:00Z",
+   "sha256_16": "361109d79faaa479"
+  },
+  {
+   "id": "E3",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-10T12:00:00Z",
+   "component": "customs-status-sync",
+   "source": "telemetry/metrics.csv (182 points)",
+   "text": "customs-status-sync api_error_rate rose to 0.9806 in the hour from 2026-11-10T13:00:00Z, when about 0.007202 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "customs-status-sync",
+    "metric": "api_error_rate"
+   }
+  },
+  {
+   "id": "E2",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-10T12:00:00Z",
+   "component": "core.shipment_facts",
+   "source": "telemetry/metrics.csv (182 points)",
+   "text": "core.shipment_facts null_rate rose to 0.225 in the hour from 2026-11-10T13:00:00Z, when about 0.005486 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "core.shipment_facts",
+    "metric": "null_rate"
+   }
+  },
+  {
+   "id": "E4",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-10T12:00:00Z",
+   "component": "customs-status-sync",
+   "source": "telemetry/metrics.csv (182 points)",
+   "text": "customs-status-sync rows_written fell to 0 in the hour from 2026-11-10T13:00:00Z, when about 2,371 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00Z (deviation score 25, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "customs-status-sync",
+    "metric": "rows_written"
+   }
+  },
+  {
+   "id": "E15",
+   "type": "record",
+   "kind": "run",
+   "time": "2026-11-10T13:10:19Z",
+   "component": "customs-status-sync",
+   "source": "telemetry/runs.jsonl:306",
+   "text": "run_id=run-201ab932; pipeline=customs-status-sync; start=2026-11-10T13:10:19Z; end=2026-11-10T13:12:03Z; state=failed; rows_written=0; attempt=3; error=HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z",
+   "sha256_16": "f67a69b04d2a813e"
+  },
+  {
+   "id": "E5",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-10T13:00:00Z",
+   "component": "raw.customs_status",
+   "source": "telemetry/metrics.csv (182 points)",
+   "text": "raw.customs_status freshness_minutes rose to 73.09 in the hour from 2026-11-10T13:00:00Z, when about 11.49 was expected. It first left its normal range in the hour from 2026-11-10T13:00:00Z (deviation score 60, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "raw.customs_status",
+    "metric": "freshness_minutes"
+   }
+  },
+  {
+   "id": "E1",
+   "type": "record",
+   "kind": "doc",
+   "time": "2026-11-10T14:02:00Z",
+   "component": "core.shipment_facts",
+   "source": "signal.json:1",
+   "text": "core.shipment_facts null_rate is 0.2249, above the alert threshold of 0.04603",
+   "sha256_16": "4ad7caa8971a5de4"
+  },
+  {
+   "id": "E17",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-09T12:20:00Z",
+   "component": "build-eta-features",
+   "source": "changes/commits.json:2",
+   "text": "sha=0f5bc93383; deployed_at=2026-11-09T12:20:00Z; service=build-eta-features; author.name=<PERSON#2>; author.email=<EMAIL#2>; message=Update runbook link in header comment; files=build-eta-features/README.md; diff=--- a/build-eta-features/README.md\n+++ b/build-eta-features/README.md\n@@\n-see wiki/old\n+see wiki/new",
+   "sha256_16": "fdb5122e760f6914"
+  },
+  {
+   "id": "E16",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-08T04:15:00Z",
+   "component": "eta-serving-api",
+   "source": "changes/commits.json:1",
+   "text": "sha=42e7396dd3; deployed_at=2026-11-08T04:15:00Z; service=eta-serving-api; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Add cost-centre label; files=eta-serving-api/deploy/labels.yaml; diff=--- a/eta-serving-api/deploy/labels.yaml\n+++ b/eta-serving-api/deploy/labels.yaml\n@@\n-team: data\n+team: data\n+cost_centre: 4410",
+   "sha256_16": "d76b75af66575423"
+  },
+  {
+   "id": "E18",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-09T18:23:00Z",
+   "component": "scan-ingest-api",
+   "source": "changes/commits.json:3",
+   "text": "sha=6d9d618577; deployed_at=2026-11-09T18:23:00Z; service=scan-ingest-api; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Raise log retention to 45 days; files=scan-ingest-api/deploy/logging.yaml; diff=--- a/scan-ingest-api/deploy/logging.yaml\n+++ b/scan-ingest-api/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45",
+   "sha256_16": "5cec8f079da50bcc"
+  },
+  {
+   "id": "E19",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-09T22:20:00Z",
+   "component": "build-shipment-facts",
+   "source": "changes/commits.json:4",
+   "text": "sha=d799c1a93c; deployed_at=2026-11-09T22:20:00Z; service=build-shipment-facts; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Update runbook link in header comment; files=build-shipment-facts/README.md; diff=--- a/build-shipment-facts/README.md\n+++ b/build-shipment-facts/README.md\n@@\n-see wiki/old\n+see wiki/new",
+   "sha256_16": "6422c518f543d25b"
+  }
+ ],
+ "provenance": {
+  "engine_version": "1.0.0",
+  "reasoner": {
+   "name": "causal-engine",
+   "model": null
+  },
+  "tool_calls": 11,
+  "evidence_retrieved": 20,
+  "case_fingerprint_sha256": "c83bc3ba09a98551442cd9117885897b1c08b6ad90befa6a4c2a6c08d67284b2"
+ },
+ "package_sha256": "647c54d03df74cd8bd1d396adef25a51e2c4ddd25c9062a59459a0f4a76d9334"
+}

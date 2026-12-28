@@ -1,0 +1,686 @@
+{
+ "schema": "exhibit.approval-package/1",
+ "case_id": "INC-2104",
+ "revision": 1,
+ "approval": {
+  "status": "awaiting_human_decision",
+  "options": [
+   "approve",
+   "reject",
+   "send_back"
+  ],
+  "scope": "Approval records that an engineer accepts this analysis. Exhibit has no code that can carry out a change."
+ },
+ "signal": {
+  "component": "core.shipment_facts",
+  "metric": "null_rate",
+  "time": "2026-11-21T10:02:00Z",
+  "message": "core.shipment_facts null_rate is 0.1769, above the alert threshold of 0.05184",
+  "source": "signal.json:1"
+ },
+ "assessment": {
+  "verdict": "real_incident",
+  "severity": "SEV3",
+  "severity_basis": "core.shipment_facts is the most critical affected component (high). 3 components show an effect and 7 more depend on them.",
+  "failure_class": "api_dependency",
+  "failure_class_title": "API failure, rate limit or dependency issue",
+  "reasons": [
+   {
+    "statement": "core.shipment_facts null_rate rose to 0.1769 in the hour from 2026-11-21T09:00:00Z, when about 0.006892 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "core.shipment_facts null_rate rose to 0.1769 in the hour from 2026-11-21T09:00:00Z, when about 0.006892 was expected. It first left its normal range in the hour from 2026-11-21T08:"
+     }
+    ]
+   },
+   {
+    "statement": "customs-status-sync api_error_rate rose to 0.7597 in the hour from 2026-11-21T09:00:00Z, when about 0.007197 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3",
+      "quote": "customs-status-sync api_error_rate rose to 0.7597 in the hour from 2026-11-21T09:00:00Z, when about 0.007197 was expected. It first left its normal range in the hour from 2026-11-2"
+     }
+    ]
+   },
+   {
+    "statement": "customs-status-sync run_seconds rose to 235 in the hour from 2026-11-21T09:00:00Z, when about 95.88 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 34, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E5",
+      "quote": "customs-status-sync run_seconds rose to 235 in the hour from 2026-11-21T09:00:00Z, when about 95.88 was expected. It first left its normal range in the hour from 2026-11-21T08:00:0"
+     }
+    ]
+   },
+   {
+    "statement": "customs-status-sync began logging a new error at 2026-11-21T09:16:01Z: HTTP 429 Too Many Requests from customs-partner-api: rate limit 10 rps exceeded, Retry-After: 120",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E10",
+      "quote": "HTTP 429 Too Many Requests from customs-partner-api: rate limit 10 rps exceeded, Retry-After: 120"
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosis": {
+  "status": "established",
+  "root_cause": {
+   "statement": "Commit 377dbede28 (\"Speed up partner sync\") on customs-status-sync caused the trouble at core.shipment_facts.",
+   "kind": "inference",
+   "citations": [
+    {
+     "evidence": "E18",
+     "quote": "sha=377dbede28; deployed_at=2026-11-21T08:12:00Z; service=customs-status-sync; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Speed up partner sync; files=config/customs-s"
+    },
+    {
+     "evidence": "E10",
+     "quote": "HTTP 429 Too Many Requests from customs-partner-api: rate limit 10 rps exceeded, Retry-After: 120"
+    },
+    {
+     "evidence": "E3",
+     "quote": "customs-status-sync api_error_rate rose to 0.7597 in the hour from 2026-11-21T09:00:00Z, when about 0.007197 was expected. It first left its normal range in the hour from 2026-11-2"
+    }
+   ]
+  },
+  "component": "customs-status-sync",
+  "confidence": {
+   "score": 0.95,
+   "level": "high",
+   "basis": [
+    "H1 scores 9.5. The next best rival scores 1.0",
+    "An unknown cause starts at 4.0 and must be beaten",
+    "Limited to 0.95: the score is a ranking aid, not a measured probability"
+   ]
+  },
+  "causal_chain": [
+   {
+    "statement": "Commit 377dbede28 (\"Speed up partner sync\") on customs-status-sync at 2026-11-21T08:12:00Z.",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E18",
+      "quote": "sha=377dbede28; deployed_at=2026-11-21T08:12:00Z; service=customs-status-sync; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Speed up partner sync; files=config/customs-s"
+     }
+    ]
+   },
+   {
+    "statement": "customs-status-sync starts to fail at 2026-11-21T09:16:01Z: HTTP 429 Too Many Requests from customs-partner-api: rate limit 10 rps exceeded, Retry-After: 120",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E10",
+      "quote": "HTTP 429 Too Many Requests from customs-partner-api: rate limit 10 rps exceeded, Retry-After: 120"
+     }
+    ]
+   },
+   {
+    "statement": "customs-status-sync api_error_rate rose to 0.7597 in the hour from 2026-11-21T09:00:00Z, when about 0.007197 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3",
+      "quote": "customs-status-sync api_error_rate rose to 0.7597 in the hour from 2026-11-21T09:00:00Z, when about 0.007197 was expected. It first left its normal range in the hour from 2026-11-2"
+     }
+    ]
+   },
+   {
+    "statement": "raw.customs_status rows_added fell to 432 in the hour from 2026-11-21T09:00:00Z, when about 1,975 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 20, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E6",
+      "quote": "raw.customs_status rows_added fell to 432 in the hour from 2026-11-21T09:00:00Z, when about 1,975 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z"
+     }
+    ]
+   },
+   {
+    "statement": "core.shipment_facts null_rate rose to 0.1769 in the hour from 2026-11-21T09:00:00Z, when about 0.006892 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "core.shipment_facts null_rate rose to 0.1769 in the hour from 2026-11-21T09:00:00Z, when about 0.006892 was expected. It first left its normal range in the hour from 2026-11-21T08:"
+     }
+    ]
+   }
+  ],
+  "hypotheses": [
+   {
+    "id": "H1",
+    "statement": "Commit 377dbede28 (\"Speed up partner sync\") on customs-status-sync.",
+    "failure_class": "api_dependency",
+    "score": 9.5,
+    "status": "leading",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "64 min before the first sign",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "first_broken_link",
+      "note": "customs-status-sync is where trouble first appears",
+      "weight": 2.0
+     },
+     "mechanism": {
+      "result": "errors_match",
+      "note": "errors after it are typical of this kind of change (api failure, rate limit or dependency issue)",
+      "weight": 2.5
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "harmful",
+      "note": "it moved max_concurrency from 4 to 32",
+      "weight": 2.0
+     },
+     "contrast": {
+      "result": "inputs_normal",
+      "note": "inputs to customs-status-sync are normal",
+      "weight": 0.5
+     }
+    },
+    "evidence": [
+     "E18",
+     "E10",
+     "E3"
+    ]
+   },
+   {
+    "id": "H2",
+    "statement": "Commit 8a705d19c4 (\"Add cost-centre label\") on customs-status-sync.",
+    "failure_class": null,
+    "score": 1.0,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "same_day",
+      "note": "5 h before the first sign",
+      "weight": 1.0
+     },
+     "position": {
+      "result": "first_broken_link",
+      "note": "customs-status-sync is where trouble first appears",
+      "weight": 2.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "inputs_normal",
+      "note": "inputs to customs-status-sync are normal",
+      "weight": 0.5
+     }
+    },
+    "evidence": [
+     "E15",
+     "E10"
+    ]
+   },
+   {
+    "id": "H3",
+    "statement": "Commit ea542134d2 (\"Add owner to on-call rota file\") on scan-ingest-api.",
+    "failure_class": null,
+    "score": -7.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "130 min before the first sign",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "unconnected",
+      "note": "refuted: scan-ingest-api has no path to the failure",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E17"
+    ]
+   },
+   {
+    "id": "H4",
+    "statement": "Commit fc70242ecd (\"Update runbook link in header comment\") on eta-serving-api.",
+    "failure_class": null,
+    "score": -7.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "160 min before the first sign",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of eta-serving-api",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E16"
+    ]
+   },
+   {
+    "id": "H5",
+    "statement": "Commit 1d962bf403 (\"Add owner to on-call rota file\") on scan-ingest-api.",
+    "failure_class": null,
+    "score": -8.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "same_day",
+      "note": "9 h before the first sign",
+      "weight": 1.0
+     },
+     "position": {
+      "result": "unconnected",
+      "note": "refuted: scan-ingest-api has no path to the failure",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E14"
+    ]
+   },
+   {
+    "id": "H6",
+    "statement": "Commit 8c070e44a5 (\"Add owner to on-call rota file\") on build-shipment-facts.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "39 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-shipment-facts",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E13"
+    ]
+   }
+  ]
+ },
+ "impact": {
+  "affected": [
+   "core.shipment_facts",
+   "customs-status-sync",
+   "raw.customs_status"
+  ],
+  "at_risk": [
+   "build-eta-features",
+   "build-hub-throughput",
+   "build-shipment-facts",
+   "eta-serving-api",
+   "hub-ops-dashboard",
+   "mart.eta_features",
+   "mart.hub_throughput"
+  ]
+ },
+ "timeline": [
+  {
+   "time": "2026-11-21T04:09:00Z",
+   "event": "Commit 8a705d19c4 (\"Add cost-centre label\") on customs-status-sync",
+   "evidence": "E15"
+  },
+  {
+   "time": "2026-11-21T06:20:00Z",
+   "event": "Commit fc70242ecd (\"Update runbook link in header comment\") on eta-serving-api",
+   "evidence": "E16"
+  },
+  {
+   "time": "2026-11-21T06:50:00Z",
+   "event": "Commit ea542134d2 (\"Add owner to on-call rota file\") on scan-ingest-api",
+   "evidence": "E17"
+  },
+  {
+   "time": "2026-11-21T08:00:00Z",
+   "event": "core.shipment_facts: null_rate leaves its normal range at some point in the hour that starts here",
+   "evidence": "E2"
+  },
+  {
+   "time": "2026-11-21T08:00:00Z",
+   "event": "customs-status-sync: api_error_rate leaves its normal range at some point in the hour that starts here",
+   "evidence": "E3"
+  },
+  {
+   "time": "2026-11-21T08:00:00Z",
+   "event": "raw.customs_status: rows_added leaves its normal range at some point in the hour that starts here",
+   "evidence": "E6"
+  },
+  {
+   "time": "2026-11-21T08:12:00Z",
+   "event": "Commit 377dbede28 (\"Speed up partner sync\") on customs-status-sync",
+   "evidence": "E18"
+  },
+  {
+   "time": "2026-11-21T09:16:01Z",
+   "event": "customs-status-sync logs a new error: HTTP 429 Too Many Requests from customs-partner-api: rate limit 10 rps exceeded, Retry-After: 120 (7 by the time of the signal)",
+   "evidence": "E10"
+  },
+  {
+   "time": "2026-11-21T10:02:00Z",
+   "event": "Signal received",
+   "evidence": "E1"
+  }
+ ],
+ "recommendation": {
+  "actions": [
+   {
+    "title": "Return to a request rate the dependency accepts",
+    "detail": "Revert commit 377dbede28 [E18] on customs-status-sync, and honour Retry-After with exponential backoff and jitter.",
+    "risk": "Lower throughput lengthens each run. Check it still fits its schedule.",
+    "impact": "Calls succeed again and core.shipment_facts recovers as the backlog drains.",
+    "validation": "Run one cycle in staging at the old rate and confirm the share of rejected calls returns to baseline.",
+    "rollback": "Restore the new setting. It is one configuration value."
+   }
+  ],
+  "proposed_change": "--- a/config/customs-status-sync.yaml\n+++ b/config/customs-status-sync.yaml\n@@ proposed revert, not applied @@\n-max_concurrency: 32\n+max_concurrency: 4",
+  "note": "Proposals for an engineer. Nothing here has been applied."
+ },
+ "missing_evidence": [
+  {
+   "missing": "An abnormal metric at build-shipment-facts",
+   "evidence": null,
+   "why_it_matters": "The metrics supplied for this step stay normal, so its part in the chain is inferred from the dependency map."
+  }
+ ],
+ "safety": {
+  "instruction_like_records": [],
+  "instruction_like_total": 0,
+  "masked_values": {
+   "EMAIL": 7,
+   "PERSON": 6
+  },
+  "unreadable_files": []
+ },
+ "verification": {
+  "claims_checked": 10,
+  "claims_removed": []
+ },
+ "evidence": [
+  {
+   "id": "E18",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-21T08:12:00Z",
+   "component": "customs-status-sync",
+   "source": "changes/commits.json:6",
+   "text": "sha=377dbede28; deployed_at=2026-11-21T08:12:00Z; service=customs-status-sync; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Speed up partner sync; files=config/customs-status-sync.yaml; diff=--- a/config/customs-status-sync.yaml\n+++ b/config/customs-status-sync.yaml\n@@\n-max_concurrency: 4\n+max_concurrency: 32",
+   "sha256_16": "1862a18b6c6b006c"
+  },
+  {
+   "id": "E10",
+   "type": "record",
+   "kind": "log",
+   "time": "2026-11-21T09:16:01Z",
+   "component": "customs-status-sync",
+   "source": "telemetry/logs.jsonl:521",
+   "text": "HTTP 429 Too Many Requests from customs-partner-api: rate limit 10 rps exceeded, Retry-After: 120",
+   "sha256_16": "65c190412bb600be"
+  },
+  {
+   "id": "E3",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-21T08:00:00Z",
+   "component": "customs-status-sync",
+   "source": "telemetry/metrics.csv (178 points)",
+   "text": "customs-status-sync api_error_rate rose to 0.7597 in the hour from 2026-11-21T09:00:00Z, when about 0.007197 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "customs-status-sync",
+    "metric": "api_error_rate"
+   }
+  },
+  {
+   "id": "E2",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-21T08:00:00Z",
+   "component": "core.shipment_facts",
+   "source": "telemetry/metrics.csv (178 points)",
+   "text": "core.shipment_facts null_rate rose to 0.1769 in the hour from 2026-11-21T09:00:00Z, when about 0.006892 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "core.shipment_facts",
+    "metric": "null_rate"
+   }
+  },
+  {
+   "id": "E5",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-21T08:00:00Z",
+   "component": "customs-status-sync",
+   "source": "telemetry/metrics.csv (178 points)",
+   "text": "customs-status-sync run_seconds rose to 235 in the hour from 2026-11-21T09:00:00Z, when about 95.88 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 34, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "customs-status-sync",
+    "metric": "run_seconds"
+   }
+  },
+  {
+   "id": "E6",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-21T08:00:00Z",
+   "component": "raw.customs_status",
+   "source": "telemetry/metrics.csv (178 points)",
+   "text": "raw.customs_status rows_added fell to 432 in the hour from 2026-11-21T09:00:00Z, when about 1,975 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 20, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "raw.customs_status",
+    "metric": "rows_added"
+   }
+  },
+  {
+   "id": "E15",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-21T04:09:00Z",
+   "component": "customs-status-sync",
+   "source": "changes/commits.json:3",
+   "text": "sha=8a705d19c4; deployed_at=2026-11-21T04:09:00Z; service=customs-status-sync; author.name=<PERSON#2>; author.email=<EMAIL#2>; message=Add cost-centre label; files=customs-status-sync/deploy/labels.yaml; diff=--- a/customs-status-sync/deploy/labels.yaml\n+++ b/customs-status-sync/deploy/labels.yaml\n@@\n-team: data\n+team: data\n+cost_centre: 4410",
+   "sha256_16": "de5e047d1b7fdbfa"
+  },
+  {
+   "id": "E16",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-21T06:20:00Z",
+   "component": "eta-serving-api",
+   "source": "changes/commits.json:4",
+   "text": "sha=fc70242ecd; deployed_at=2026-11-21T06:20:00Z; service=eta-serving-api; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Update runbook link in header comment; files=eta-serving-api/README.md; diff=--- a/eta-serving-api/README.md\n+++ b/eta-serving-api/README.md\n@@\n-see wiki/old\n+see wiki/new",
+   "sha256_16": "2fe8dd86b15bd4f2"
+  },
+  {
+   "id": "E17",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-21T06:50:00Z",
+   "component": "scan-ingest-api",
+   "source": "changes/commits.json:5",
+   "text": "sha=ea542134d2; deployed_at=2026-11-21T06:50:00Z; service=scan-ingest-api; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Add owner to on-call rota file; files=scan-ingest-api/OWNERS; diff=--- a/scan-ingest-api/OWNERS\n+++ b/scan-ingest-api/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
+   "sha256_16": "8e245e34020f14a5"
+  },
+  {
+   "id": "E1",
+   "type": "record",
+   "kind": "doc",
+   "time": "2026-11-21T10:02:00Z",
+   "component": "core.shipment_facts",
+   "source": "signal.json:1",
+   "text": "core.shipment_facts null_rate is 0.1769, above the alert threshold of 0.05184",
+   "sha256_16": "67570c58a9abdff5"
+  },
+  {
+   "id": "E14",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-20T23:38:00Z",
+   "component": "scan-ingest-api",
+   "source": "changes/commits.json:2",
+   "text": "sha=1d962bf403; deployed_at=2026-11-20T23:38:00Z; service=scan-ingest-api; author.name=<PERSON#2>; author.email=<EMAIL#2>; message=Add owner to on-call rota file; files=scan-ingest-api/OWNERS; diff=--- a/scan-ingest-api/OWNERS\n+++ b/scan-ingest-api/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
+   "sha256_16": "faa2c53cedec9543"
+  },
+  {
+   "id": "E13",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-19T18:03:00Z",
+   "component": "build-shipment-facts",
+   "source": "changes/commits.json:1",
+   "text": "sha=8c070e44a5; deployed_at=2026-11-19T18:03:00Z; service=build-shipment-facts; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Add owner to on-call rota file; files=build-shipment-facts/OWNERS; diff=--- a/build-shipment-facts/OWNERS\n+++ b/build-shipment-facts/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
+   "sha256_16": "952dc567f99420ac"
+  }
+ ],
+ "provenance": {
+  "engine_version": "1.0.0",
+  "reasoner": {
+   "name": "causal-engine",
+   "model": null
+  },
+  "tool_calls": 10,
+  "evidence_retrieved": 18,
+  "case_fingerprint_sha256": "6aa5d3eaa470c5d20342a316a267c6d4885a77ad08d95eeb63df52dd948c468f"
+ },
+ "package_sha256": "1725fb0e2a92a255f85767e4958453404694591682194d757f3a9f41f6812a04"
+}

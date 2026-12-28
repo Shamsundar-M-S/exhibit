@@ -1,0 +1,12 @@
+{
+ "fault": "public_holiday",
+ "seed": 97,
+ "names": "parcel",
+ "verdict": "false_alarm",
+ "failure_class": null,
+ "component": null,
+ "cause_refs": [
+  "public_holiday"
+ ],
+ "explanation": "Volume fell everywhere at once because sites were closed, as the calendar predicted."
+}

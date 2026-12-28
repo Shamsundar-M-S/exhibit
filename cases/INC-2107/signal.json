@@ -1,0 +1,10 @@
+{
+ "alert_id": "ALR-93095",
+ "timestamp": "2026-11-19T14:02:00Z",
+ "source": "Cloud Monitoring",
+ "component": "mart.hub_throughput",
+ "metric": "volume_total",
+ "observed_value": 7150.2618,
+ "threshold": 8282.314,
+ "message": "mart.hub_throughput volume_total is 7150, below the alert threshold of 8282"
+}

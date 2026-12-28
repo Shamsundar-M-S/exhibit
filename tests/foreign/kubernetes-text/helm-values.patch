@@ -1,0 +1,10 @@
+From 77aa12bc Mon Sep 17 00:00:00 2001
+From: Dev <dev@acme.example>
+Date: Thu, 03 Dec 2026 06:00:00 +0000
+Subject: [PATCH] feature-build: trim memory to match dashboard average
+
+--- a/charts/feature-build/values.yaml
++++ b/charts/feature-build/values.yaml
+@@
+-memory_limit: 8Gi
++memory_limit: 2Gi

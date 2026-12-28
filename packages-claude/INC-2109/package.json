@@ -1,0 +1,551 @@
+{
+ "schema": "exhibit.approval-package/1",
+ "case_id": "INC-2109",
+ "revision": 1,
+ "approval": {
+  "status": "awaiting_human_decision",
+  "options": [
+   "approve",
+   "reject",
+   "send_back"
+  ],
+  "scope": "Approval records that an engineer accepts this analysis. Exhibit has no code that can carry out a change."
+ },
+ "signal": {
+  "component": "raw.scan_events",
+  "metric": "rows_added",
+  "time": "2026-11-15T11:02:00Z",
+  "message": "raw.scan_events rows_added is 3422, below the alert threshold of 5409",
+  "source": "signal.json:1"
+ },
+ "assessment": {
+  "verdict": "false_alarm",
+  "severity": "none",
+  "severity_basis": "No remediation of the platform is needed.",
+  "failure_class": null,
+  "failure_class_title": null,
+  "reasons": [
+   {
+    "statement": "A public holiday with hubs closed was announced for 2026-11-15, with volume expected to be 60 to 75 percent lower.",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "expected_effect=scan-ingest-api and all downstream volume 60 to 75 percent lower than a normal day"
+     }
+    ]
+   },
+   {
+    "statement": "raw.scan_events received 3,422 rows when about 10,834 was expected, which is inside the announced holiday range.",
+    "citations": [
+     {
+      "evidence": "E13",
+      "quote": "raw.scan_events rows_added fell to 3,422 in the hour from 2026-11-15T10:00:00Z, when about 10,834 was expected"
+     },
+     {
+      "evidence": "E2",
+      "quote": "60 to 75 percent lower than a normal day"
+     }
+    ]
+   },
+   {
+    "statement": "The manifest and customs feeds, which are not upstream of raw.scan_events, also fell from 2026-11-15T00:00:00Z. That fits a business-wide drop better than a scan pipeline fault.",
+    "citations": [
+     {
+      "evidence": "E12",
+      "quote": "It first left its normal range in the hour from 2026-11-15T00:00:00Z"
+     },
+     {
+      "evidence": "E11",
+      "quote": "It first left its normal range in the hour from 2026-11-15T00:00:00Z"
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosis": {
+  "status": "established",
+  "root_cause": {
+   "statement": "The low row count is the expected effect of the national holiday on 2026-11-15, when hubs are closed. It is not a platform fault.",
+   "citations": [
+    {
+     "evidence": "E2",
+     "quote": "name=National holiday, hubs closed; start=2026-11-15; end=2026-11-15"
+    }
+   ]
+  },
+  "component": null,
+  "confidence": {
+   "score": 0.93,
+   "level": "high",
+   "basis": [
+    "The calendar entry names scan-ingest-api and all downstream volume, and the measured drop falls inside its predicted range",
+    "The onset matches the first hour of the holiday",
+    "Request count, published messages and loaded rows are equal in the latest hour, so there is no sign of loss between the API and the table",
+    "Limit: the alert rule definition was not found, so its history and holiday handling are unchecked",
+    "Limit: no direct confirmation from the hubs that they are closed"
+   ]
+  },
+  "causal_chain": [
+   {
+    "statement": "Hubs are closed for a national holiday on 2026-11-15.",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "name=National holiday, hubs closed; start=2026-11-15; end=2026-11-15"
+     }
+    ]
+   },
+   {
+    "statement": "scan-ingest-api received fewer requests: 3,422 when about 10,834 was expected.",
+    "citations": [
+     {
+      "evidence": "E15",
+      "quote": "scan-ingest-api request_count fell to 3,422 in the hour from 2026-11-15T10:00:00Z, when about 10,834 was expected"
+     }
+    ]
+   },
+   {
+    "statement": "scan-events published the same reduced number of messages, 3,422.",
+    "citations": [
+     {
+      "evidence": "E14",
+      "quote": "scan-events published_messages fell to 3,422"
+     }
+    ]
+   },
+   {
+    "statement": "scan-stream-loader wrote the same number of rows, 3,422, so no loss is visible in the pipeline.",
+    "citations": [
+     {
+      "evidence": "E16",
+      "quote": "scan-stream-loader rows_written fell to 3,422"
+     }
+    ]
+   },
+   {
+    "statement": "The table's row count of 3422 fell below the alert threshold of 5409 and the alert fired.",
+    "citations": [
+     {
+      "evidence": "E1",
+      "quote": "raw.scan_events rows_added is 3422, below the alert threshold of 5409"
+     }
+    ]
+   }
+  ],
+  "hypotheses": [
+   {
+    "id": "H1",
+    "statement": "Expected low volume because hubs are closed for a national holiday",
+    "failure_class": null,
+    "status": "leading",
+    "why": "The announced date, affected components and size of drop all match the measurements.",
+    "evidence": [
+     "E2",
+     "E13",
+     "E15"
+    ]
+   },
+   {
+    "id": "H2",
+    "statement": "scan-stream-loader is dropping or delaying rows",
+    "failure_class": "pipeline",
+    "status": "refuted",
+    "why": "In the latest hour the loader wrote as many rows as the API received and the topic published. The shortfall already exists upstream of it.",
+    "evidence": [
+     "E14",
+     "E15",
+     "E16"
+    ]
+   },
+   {
+    "id": "H3",
+    "statement": "A recent deployment to the scan path caused the drop",
+    "failure_class": "app_defect",
+    "status": "refuted",
+    "why": "The scan-ingest-api commit only edits a README and was deployed after the drop began. The scan-stream-loader commit only changes log retention.",
+    "evidence": [
+     "E25",
+     "E27",
+     "E15"
+    ]
+   },
+   {
+    "id": "H4",
+    "statement": "A fault in front of scan-ingest-api is blocking scans and is hidden by the holiday",
+    "failure_class": "auth_connectivity",
+    "status": "unlikely",
+    "why": "The drop needs no extra cause because it is within the holiday range, and the separate manifest and customs feeds fell at the same hour. Client-side evidence was not available to exclude it fully.",
+    "evidence": [
+     "E2",
+     "E11",
+     "E12",
+     "E15"
+    ]
+   }
+  ]
+ },
+ "impact": {
+  "affected": [],
+  "at_risk": []
+ },
+ "timeline": [
+  {
+   "time": "2026-11-15T00:00:00Z",
+   "event": "Announced event",
+   "evidence": "E2"
+  },
+  {
+   "time": "2026-11-15T00:00:00Z",
+   "event": "build-eta-features: rows_written leaves its normal range during this hour",
+   "evidence": "E3"
+  },
+  {
+   "time": "2026-11-15T00:00:00Z",
+   "event": "build-shipment-facts: rows_written leaves its normal range during this hour",
+   "evidence": "E4"
+  },
+  {
+   "time": "2026-11-15T00:00:00Z",
+   "event": "core.shipment_facts: rows_added leaves its normal range during this hour",
+   "evidence": "E5"
+  },
+  {
+   "time": "2026-11-15T00:00:00Z",
+   "event": "mart.eta_features: rows_added leaves its normal range during this hour",
+   "evidence": "E8"
+  },
+  {
+   "time": "2026-11-15T00:00:00Z",
+   "event": "mart.hub_throughput: volume_total leaves its normal range during this hour",
+   "evidence": "E10"
+  },
+  {
+   "time": "2026-11-15T00:00:00Z",
+   "event": "raw.scan_events: rows_added leaves its normal range during this hour",
+   "evidence": "E13"
+  },
+  {
+   "time": "2026-11-15T00:00:00Z",
+   "event": "scan-events: published_messages leaves its normal range during this hour",
+   "evidence": "E14"
+  },
+  {
+   "time": "2026-11-15T00:00:00Z",
+   "event": "scan-ingest-api: request_count leaves its normal range during this hour",
+   "evidence": "E15"
+  },
+  {
+   "time": "2026-11-15T00:00:00Z",
+   "event": "scan-stream-loader: rows_written leaves its normal range during this hour",
+   "evidence": "E16"
+  },
+  {
+   "time": "2026-11-15T03:43:00Z",
+   "event": "Commit 75046b2704 (\"Update runbook link in header comment\") on build-hub-throughput",
+   "evidence": "E26"
+  },
+  {
+   "time": "2026-11-15T07:50:00Z",
+   "event": "Commit 8b02ef3a79 (\"Update runbook link in header comment\") on scan-ingest-api",
+   "evidence": "E27"
+  },
+  {
+   "time": "2026-11-15T08:20:00Z",
+   "event": "Commit f01ed31017 (\"Add cost-centre label\") on build-hub-throughput",
+   "evidence": "E28"
+  },
+  {
+   "time": "2026-11-15T11:02:00Z",
+   "event": "Signal received",
+   "evidence": "E1"
+  }
+ ],
+ "recommendation": {
+  "actions": [
+   {
+    "title": "Propose closing the alert as expected holiday volume",
+    "detail": "Link the calendar entry in the alert record. No pipeline fix, rerun or backfill is suggested.",
+    "risk": "Low. A small fault hidden by the holiday could be missed.",
+    "impact": "Avoids unnecessary work on a healthy pipeline.",
+    "validation": "Check that raw.scan_events rows_added returns to its usual same-hour range on 2026-11-16.",
+    "rollback": "Reopen the alert if volume stays low after the holiday."
+   },
+   {
+    "title": "Consider making the volume alert holiday-aware",
+    "detail": "On calendar holidays, compare volume with a baseline reduced by the announced effect. Keep a lower floor instead of muting the alert.",
+    "risk": "A floor set too low could hide a real outage on a holiday.",
+    "impact": "Fewer false alarms on announced holidays.",
+    "validation": "Replay the rule on 2026-11-15 data and confirm it stays quiet, then on a simulated near-zero feed and confirm it fires.",
+    "rollback": "Restore the previous alert rule."
+   }
+  ],
+  "proposed_change": null,
+  "note": "Proposals for an engineer. Nothing here has been applied."
+ },
+ "missing_evidence": [
+  {
+   "missing": "The alert rule definition and its change history; a config search for the threshold returned nothing",
+   "why_it_matters": "It would show whether the rule changed recently and whether it can take the holiday calendar into account.",
+   "evidence": null
+  },
+  {
+   "missing": "Volume after the holiday ends",
+   "why_it_matters": "A return to normal on 2026-11-16 would confirm the explanation. Continued low volume would point to a separate fault.",
+   "evidence": null
+  }
+ ],
+ "second_opinion": {
+  "by": "causal-engine",
+  "agrees": true,
+  "verdict": "false_alarm",
+  "failure_class": null,
+  "component": "raw.scan_events",
+  "statement": "Expected effect of an announced event.",
+  "tool_calls": 8
+ },
+ "safety": {
+  "instruction_like_records": [],
+  "instruction_like_total": 0,
+  "masked_values": {
+   "EMAIL": 7,
+   "PERSON": 6
+  },
+  "unreadable_files": []
+ },
+ "verification": {
+  "claims_checked": 9,
+  "claims_removed": []
+ },
+ "evidence": [
+  {
+   "id": "E2",
+   "type": "record",
+   "kind": "calendar",
+   "time": "2026-11-15T00:00:00Z",
+   "component": null,
+   "source": "context/calendar.json:2",
+   "text": "event_type=public_holiday; name=National holiday, hubs closed; start=2026-11-15; end=2026-11-15; expected_effect=scan-ingest-api and all downstream volume 60 to 75 percent lower than a normal day",
+   "sha256_16": "d7ecb69f65e638e0"
+  },
+  {
+   "id": "E13",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-15T00:00:00Z",
+   "component": "raw.scan_events",
+   "source": "telemetry/metrics.csv (179 points)",
+   "text": "raw.scan_events rows_added fell to 3,422 in the hour from 2026-11-15T10:00:00Z, when about 10,834 was expected. It first left its normal range in the hour from 2026-11-15T00:00:00Z (deviation score 17, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "raw.scan_events",
+    "metric": "rows_added"
+   }
+  },
+  {
+   "id": "E12",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-15T00:00:00Z",
+   "component": "raw.hub_manifest",
+   "source": "telemetry/metrics.csv (179 points)",
+   "text": "raw.hub_manifest rows_added fell to 162 in the hour from 2026-11-15T07:00:00Z, when about 509 was expected. It first left its normal range in the hour from 2026-11-15T00:00:00Z (deviation score 17, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "raw.hub_manifest",
+    "metric": "rows_added"
+   }
+  },
+  {
+   "id": "E11",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-15T00:00:00Z",
+   "component": "raw.customs_status",
+   "source": "telemetry/metrics.csv (179 points)",
+   "text": "raw.customs_status rows_added fell to 327 in the hour from 2026-11-15T05:00:00Z, when about 1,025 was expected. It first left its normal range in the hour from 2026-11-15T00:00:00Z (deviation score 17, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "raw.customs_status",
+    "metric": "rows_added"
+   }
+  },
+  {
+   "id": "E15",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-15T00:00:00Z",
+   "component": "scan-ingest-api",
+   "source": "telemetry/metrics.csv (179 points)",
+   "text": "scan-ingest-api request_count fell to 3,422 in the hour from 2026-11-15T10:00:00Z, when about 10,834 was expected. It first left its normal range in the hour from 2026-11-15T00:00:00Z (deviation score 17, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "scan-ingest-api",
+    "metric": "request_count"
+   }
+  },
+  {
+   "id": "E14",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-15T00:00:00Z",
+   "component": "scan-events",
+   "source": "telemetry/metrics.csv (179 points)",
+   "text": "scan-events published_messages fell to 3,422 in the hour from 2026-11-15T10:00:00Z, when about 10,834 was expected. It first left its normal range in the hour from 2026-11-15T00:00:00Z (deviation score 17, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "scan-events",
+    "metric": "published_messages"
+   }
+  },
+  {
+   "id": "E16",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-15T00:00:00Z",
+   "component": "scan-stream-loader",
+   "source": "telemetry/metrics.csv (179 points)",
+   "text": "scan-stream-loader rows_written fell to 3,422 in the hour from 2026-11-15T10:00:00Z, when about 10,834 was expected. It first left its normal range in the hour from 2026-11-15T00:00:00Z (deviation score 17, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "scan-stream-loader",
+    "metric": "rows_written"
+   }
+  },
+  {
+   "id": "E1",
+   "type": "record",
+   "kind": "doc",
+   "time": "2026-11-15T11:02:00Z",
+   "component": "raw.scan_events",
+   "source": "signal.json:1",
+   "text": "raw.scan_events rows_added is 3422, below the alert threshold of 5409",
+   "sha256_16": "8ba2186cba965c4e"
+  },
+  {
+   "id": "E3",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-15T00:00:00Z",
+   "component": "build-eta-features",
+   "source": "telemetry/metrics.csv (179 points)",
+   "text": "build-eta-features rows_written fell to 3,079 in the hour from 2026-11-15T10:00:00Z, when about 9,750 was expected. It first left its normal range in the hour from 2026-11-15T00:00:00Z (deviation score 17, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "build-eta-features",
+    "metric": "rows_written"
+   }
+  },
+  {
+   "id": "E4",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-15T00:00:00Z",
+   "component": "build-shipment-facts",
+   "source": "telemetry/metrics.csv (179 points)",
+   "text": "build-shipment-facts rows_written fell to 3,422 in the hour from 2026-11-15T10:00:00Z, when about 10,834 was expected. It first left its normal range in the hour from 2026-11-15T00:00:00Z (deviation score 17, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "build-shipment-facts",
+    "metric": "rows_written"
+   }
+  },
+  {
+   "id": "E5",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-15T00:00:00Z",
+   "component": "core.shipment_facts",
+   "source": "telemetry/metrics.csv (179 points)",
+   "text": "core.shipment_facts rows_added fell to 3,422 in the hour from 2026-11-15T10:00:00Z, when about 10,834 was expected. It first left its normal range in the hour from 2026-11-15T00:00:00Z (deviation score 17, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "core.shipment_facts",
+    "metric": "rows_added"
+   }
+  },
+  {
+   "id": "E8",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-15T00:00:00Z",
+   "component": "mart.eta_features",
+   "source": "telemetry/metrics.csv (179 points)",
+   "text": "mart.eta_features rows_added fell to 3,079 in the hour from 2026-11-15T10:00:00Z, when about 9,750 was expected. It first left its normal range in the hour from 2026-11-15T00:00:00Z (deviation score 17, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "mart.eta_features",
+    "metric": "rows_added"
+   }
+  },
+  {
+   "id": "E10",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-15T00:00:00Z",
+   "component": "mart.hub_throughput",
+   "source": "telemetry/metrics.csv (179 points)",
+   "text": "mart.hub_throughput volume_total fell to 3,422 in the hour from 2026-11-15T10:00:00Z, when about 10,834 was expected. It first left its normal range in the hour from 2026-11-15T00:00:00Z (deviation score 17, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "mart.hub_throughput",
+    "metric": "volume_total"
+   }
+  },
+  {
+   "id": "E26",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-15T03:43:00Z",
+   "component": "build-hub-throughput",
+   "source": "changes/commits.json:4",
+   "text": "sha=75046b2704; deployed_at=2026-11-15T03:43:00Z; service=build-hub-throughput; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Update runbook link in header comment; files=build-hub-throughput/README.md; diff=--- a/build-hub-throughput/README.md\n+++ b/build-hub-throughput/README.md\n@@\n-see wiki/old\n+see wiki/new",
+   "sha256_16": "bb4f8e6edf272b6a"
+  },
+  {
+   "id": "E27",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-15T07:50:00Z",
+   "component": "scan-ingest-api",
+   "source": "changes/commits.json:5",
+   "text": "sha=8b02ef3a79; deployed_at=2026-11-15T07:50:00Z; service=scan-ingest-api; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Update runbook link in header comment; files=scan-ingest-api/README.md; diff=--- a/scan-ingest-api/README.md\n+++ b/scan-ingest-api/README.md\n@@\n-see wiki/old\n+see wiki/new",
+   "sha256_16": "b240327f3ccb6024"
+  },
+  {
+   "id": "E28",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-15T08:20:00Z",
+   "component": "build-hub-throughput",
+   "source": "changes/commits.json:6",
+   "text": "sha=f01ed31017; deployed_at=2026-11-15T08:20:00Z; service=build-hub-throughput; author.name=<PERSON#5>; author.email=<EMAIL#5>; message=Add cost-centre label; files=build-hub-throughput/deploy/labels.yaml; diff=--- a/build-hub-throughput/deploy/labels.yaml\n+++ b/build-hub-throughput/deploy/labels.yaml\n@@\n-team: data\n+team: data\n+cost_centre: 4410",
+   "sha256_16": "687e62ec6c96ae6a"
+  },
+  {
+   "id": "E25",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-13T22:35:00Z",
+   "component": "scan-stream-loader",
+   "source": "changes/commits.json:3",
+   "text": "sha=36f20e0e91; deployed_at=2026-11-13T22:35:00Z; service=scan-stream-loader; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Raise log retention to 45 days; files=scan-stream-loader/deploy/logging.yaml; diff=--- a/scan-stream-loader/deploy/logging.yaml\n+++ b/scan-stream-loader/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45",
+   "sha256_16": "c548a1274174b7a6"
+  }
+ ],
+ "provenance": {
+  "engine_version": "1.0.0",
+  "reasoner": {
+   "name": "claude-code",
+   "model": "claude-opus-5-6",
+   "settings": {
+    "effort": "medium",
+    "built_in_tools": "none"
+   }
+  },
+  "tool_calls": 22,
+  "tool_calls_second_opinion": 8,
+  "evidence_retrieved": 29,
+  "case_fingerprint_sha256": "109f55c6ba1ebb989fb606b139d233622d315f7c8a1956bcbadb14243ac6a1bf"
+ },
+ "package_sha256": "89b1d06af5cb271efce4515d0a7965de4f2d806395e131f70e475688269b396c"
+}

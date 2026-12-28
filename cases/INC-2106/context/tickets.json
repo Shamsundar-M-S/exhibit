@@ -1,0 +1,9 @@
+[
+ {
+  "ticket_id": "OPS-881",
+  "created_at": "2026-11-09T00:00:00Z",
+  "reporter": "omar.haddad@parcelgrid.example",
+  "title": "Request for a new filter",
+  "body": "Please add a region filter to hub-ops-dashboard."
+ }
+]

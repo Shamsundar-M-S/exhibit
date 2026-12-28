@@ -1,0 +1,13 @@
+{"n": 1, "type": "tool", "tool": "search", "args": {"query": "raw\\.scan_events\\ rows_added\\ is\\ 3422,\\ below\\ the\\ alert\\ threshol", "kind": "doc", "limit": 1}, "returned": 1, "evidence": ["E1"], "new_evidence": 1, "ms": 0.3}
+{"n": 2, "type": "tool", "tool": "overview", "args": {}, "returned": 1, "evidence": [], "new_evidence": 0, "ms": 2.6}
+{"n": 3, "type": "reasoning", "step": "intake", "text": "Signal on raw.scan_events at 2026-11-15T11:02:00Z. 8228 records of 12 kinds are available.", "evidence": ["E1"]}
+{"n": 4, "type": "tool", "tool": "topology", "args": {"component": "raw.scan_events"}, "returned": 1, "evidence": [], "new_evidence": 0, "ms": 0.0}
+{"n": 5, "type": "tool", "tool": "metric_anomalies", "args": {"components": ["build-eta-features", "build-hub-throughput", "build-shipment-facts", "core.shipment_facts", "eta-serving-api", "hub-ops-dashboard", "mart.eta_features", "mart.hub_throughput", "raw.scan_events", "scan-events", "scan-ingest-api", "scan-stream-loader"]}, "returned": 10, "evidence": ["E2", "E5", "E3", "E4", "E7", "E8", "E9", "E10", "E11", "E6"], "new_evidence": 10, "ms": 18.3}
+{"n": 6, "type": "tool", "tool": "metric_series", "args": {"component": "raw.scan_events", "metric": "rows_added"}, "returned": 1, "evidence": ["E8"], "new_evidence": 0, "ms": 1.2}
+{"n": 7, "type": "tool", "tool": "error_signatures", "args": {"components": ["raw.scan_events", "scan-events", "scan-ingest-api", "scan-stream-loader"]}, "returned": 3, "evidence": ["E12", "E13", "E15", "E14"], "new_evidence": 4, "ms": 0.8}
+{"n": 8, "type": "reasoning", "step": "localise", "text": "Walking upstream from the symptom, trouble first appears at scan-ingest-api around 2026-11-15T00:00:00Z. Everything further upstream looks normal.", "evidence": ["E10"]}
+{"n": 9, "type": "tool", "tool": "expected_events", "args": {}, "returned": 1, "evidence": ["E16"], "new_evidence": 1, "ms": 0.2}
+{"n": 10, "type": "tool", "tool": "coverage", "args": {"components": ["raw.scan_events", "scan-ingest-api"]}, "returned": 0, "evidence": [], "new_evidence": 0, "ms": 0.9}
+{"n": 11, "type": "reasoning", "step": "triage", "text": "The deviation is real but was announced in advance, and nothing else is broken.", "evidence": ["E16", "E8", "E10"]}
+{"n": 12, "type": "reasoning", "step": "verify", "text": "5 claims checked, 0 removed.", "evidence": []}
+{"n": 13, "type": "reasoning", "step": "stop", "text": "Package ready. The agent stops here and waits for an engineer.", "evidence": []}

@@ -1,0 +1,10 @@
+{
+ "alert_id": "ALR-39765",
+ "timestamp": "2026-11-19T12:02:00Z",
+ "source": "Cloud Monitoring",
+ "component": "hub-ops-dashboard",
+ "metric": "data_age_minutes",
+ "observed_value": 202.0318,
+ "threshold": 91.6409,
+ "message": "hub-ops-dashboard data_age_minutes is 202, above the alert threshold of 91.64"
+}

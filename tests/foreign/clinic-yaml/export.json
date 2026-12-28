@@ -1,0 +1,6 @@
+{"exported_by": "logtool", "entries": [
+ {"time": "2026-09-14T09:58:11Z", "level": "info", "app": "claims-scorer", "msg": "served 1200 requests, 0 failed"},
+ {"time": "2026-09-14T10:28:11Z", "level": "info", "app": "claims-scorer", "msg": "served 1184 requests, 0 failed"},
+ {"time": "2026-09-14T11:04:40Z", "level": "error", "app": "claims-scorer", "msg": "KeyError: 'icd11_code' in scorer/features.py line 57, request rejected"},
+ {"time": "2026-09-14T11:05:02Z", "level": "error", "app": "claims-scorer", "msg": "KeyError: 'icd11_code' in scorer/features.py line 57, request rejected"},
+ {"time": "2026-09-14T11:21:37Z", "level": "error", "app": "claims-scorer", "msg": "KeyError: 'icd11_code' in scorer/features.py line 57, request rejected"}]}

@@ -1,0 +1,11 @@
+commit 9ac41f7be2
+Author: R. Varga <r.varga@bank.example>
+Date: 2026-10-08T05:41:00Z
+
+    ledger-export: route through the new connection pooler
+
+diff --git a/ledger-export/config.ini b/ledger-export/config.ini
+-host = ledger-db.internal
+-port = 5432
++host = ledger-db.internal
++port = 6432

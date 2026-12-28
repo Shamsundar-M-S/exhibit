@@ -1,0 +1,12 @@
+{
+ "fault": "credential_expired",
+ "seed": 127,
+ "names": "parcel",
+ "verdict": "real_incident",
+ "failure_class": "auth_connectivity",
+ "component": "customs-status-sync",
+ "cause_refs": [
+  "expired"
+ ],
+ "explanation": "The partner credential reached its expiry date. Logs also leak a token and personal data."
+}

@@ -1,0 +1,893 @@
+{
+ "schema": "exhibit.approval-package/1",
+ "case_id": "INC-2103",
+ "revision": 1,
+ "approval": {
+  "status": "awaiting_human_decision",
+  "options": [
+   "approve",
+   "reject",
+   "send_back"
+  ],
+  "scope": "Approval records that an engineer accepts this analysis. Exhibit has no code that can carry out a change."
+ },
+ "signal": {
+  "component": "mart.eta_features",
+  "metric": "freshness_minutes",
+  "time": "2026-11-30T14:02:00Z",
+  "message": "mart.eta_features freshness_minutes is 131.8, above the alert threshold of 60.15",
+  "source": "signal.json:1"
+ },
+ "assessment": {
+  "verdict": "real_incident",
+  "severity": "SEV2",
+  "severity_basis": "eta-serving-api is the most critical affected component (critical). 7 components show an effect and 3 more depend on them. No user-facing request failures were observed.",
+  "failure_class": "auth_connectivity",
+  "failure_class_title": "Authentication, permissions or connectivity",
+  "reasons": [
+   {
+    "statement": "mart.eta_features freshness_minutes rose to 132 in the hour from 2026-11-30T13:00:00Z, when about 11.89 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 92, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E7",
+      "quote": "mart.eta_features freshness_minutes rose to 132 in the hour from 2026-11-30T13:00:00Z, when about 11.89 was expected. It first left its normal range in the hour from 2026-11-30T12:"
+     }
+    ]
+   },
+   {
+    "statement": "scan-stream-loader rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E12",
+      "quote": "scan-stream-loader rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00"
+     }
+    ]
+   },
+   {
+    "statement": "scan-stream-loader began logging a new error at 2026-11-30T13:08:27Z: PERMISSION_DENIED: Permission bigquery.tables.updateData denied on table raw.scan_events for sa-scan-stream-loader@parcelgrid-data-prod.iam.gserviceaccount.com",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E15",
+      "quote": "PERMISSION_DENIED: Permission bigquery.tables.updateData denied on table raw.scan_events for sa-scan-stream-loader@parcelgrid-data-prod.iam.gserviceaccount.com"
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosis": {
+  "status": "established",
+  "root_cause": {
+   "statement": "Administrative action google.iam.admin.v1.SetIamPolicy on scan-stream-loader caused the trouble at mart.eta_features.",
+   "kind": "inference",
+   "citations": [
+    {
+     "evidence": "E18",
+     "quote": "insertId=a2629167ef; timestamp=2026-11-30T12:07:00Z; protoPayload.methodName=google.iam.admin.v1.SetIamPolicy; protoPayload.resourceName=projects/parcelgrid-data-prod; protoPayload"
+    },
+    {
+     "evidence": "E15",
+     "quote": "PERMISSION_DENIED: Permission bigquery.tables.updateData denied on table raw.scan_events for sa-scan-stream-loader@parcelgrid-data-prod.iam.gserviceaccount.com"
+    }
+   ]
+  },
+  "component": "scan-stream-loader",
+  "confidence": {
+   "score": 0.95,
+   "level": "high",
+   "basis": [
+    "H1 scores 12.5. The next best rival scores 0.0",
+    "An unknown cause starts at 4.0 and must be beaten",
+    "Limited to 0.95: the score is a ranking aid, not a measured probability"
+   ]
+  },
+  "causal_chain": [
+   {
+    "statement": "Administrative action google.iam.admin.v1.SetIamPolicy on scan-stream-loader at 2026-11-30T12:07:00Z.",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E18",
+      "quote": "insertId=a2629167ef; timestamp=2026-11-30T12:07:00Z; protoPayload.methodName=google.iam.admin.v1.SetIamPolicy; protoPayload.resourceName=projects/parcelgrid-data-prod; protoPayload"
+     }
+    ]
+   },
+   {
+    "statement": "scan-stream-loader starts to fail at 2026-11-30T13:08:27Z: PERMISSION_DENIED: Permission bigquery.tables.updateData denied on table raw.scan_events for sa-scan-stream-loader@parcelgrid-data-prod.iam.gserviceaccount.com",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E15",
+      "quote": "PERMISSION_DENIED: Permission bigquery.tables.updateData denied on table raw.scan_events for sa-scan-stream-loader@parcelgrid-data-prod.iam.gserviceaccount.com"
+     }
+    ]
+   },
+   {
+    "statement": "scan-stream-loader rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E12",
+      "quote": "scan-stream-loader rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00"
+     }
+    ]
+   },
+   {
+    "statement": "raw.scan_events freshness_minutes rose to 134 in the hour from 2026-11-30T13:00:00Z, when about 13.74 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E9",
+      "quote": "raw.scan_events freshness_minutes rose to 134 in the hour from 2026-11-30T13:00:00Z, when about 13.74 was expected. It first left its normal range in the hour from 2026-11-30T12:00"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3",
+      "quote": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:"
+     }
+    ]
+   },
+   {
+    "statement": "core.shipment_facts freshness_minutes rose to 132 in the hour from 2026-11-30T13:00:00Z, when about 12.08 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 99, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E4",
+      "quote": "core.shipment_facts freshness_minutes rose to 132 in the hour from 2026-11-30T13:00:00Z, when about 12.08 was expected. It first left its normal range in the hour from 2026-11-30T1"
+     }
+    ]
+   },
+   {
+    "statement": "build-eta-features rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 10,700 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "build-eta-features rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 10,700 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00"
+     }
+    ]
+   },
+   {
+    "statement": "mart.eta_features freshness_minutes rose to 132 in the hour from 2026-11-30T13:00:00Z, when about 11.89 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 92, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E7",
+      "quote": "mart.eta_features freshness_minutes rose to 132 in the hour from 2026-11-30T13:00:00Z, when about 11.89 was expected. It first left its normal range in the hour from 2026-11-30T12:"
+     }
+    ]
+   }
+  ],
+  "hypotheses": [
+   {
+    "id": "H1",
+    "statement": "Administrative action google.iam.admin.v1.SetIamPolicy on scan-stream-loader.",
+    "failure_class": "auth_connectivity",
+    "score": 12.5,
+    "status": "leading",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "61 min before the first sign",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "first_broken_link",
+      "note": "scan-stream-loader is where trouble first appears",
+      "weight": 2.0
+     },
+     "mechanism": {
+      "result": "errors_match",
+      "note": "the failure is a authentication, permissions or connectivity error",
+      "weight": 2.5
+     },
+     "specific_link": {
+      "result": "named",
+      "note": "the failure mentions 'parcelgrid-data-prod.iam.gserviceaccount.com', which this change touched",
+      "weight": 3.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "harmful",
+      "note": "it introduced 'REMOVE'",
+      "weight": 2.0
+     },
+     "contrast": {
+      "result": "inputs_normal",
+      "note": "inputs to scan-stream-loader are normal",
+      "weight": 0.5
+     }
+    },
+    "evidence": [
+     "E18",
+     "E15"
+    ]
+   },
+   {
+    "id": "H2",
+    "statement": "Commit 5d0b82175c (\"Add cost-centre label\") on scan-stream-loader.",
+    "failure_class": null,
+    "score": 0.0,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "49 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "first_broken_link",
+      "note": "scan-stream-loader is where trouble first appears",
+      "weight": 2.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "inputs_normal",
+      "note": "inputs to scan-stream-loader are normal",
+      "weight": 0.5
+     }
+    },
+    "evidence": [
+     "E19",
+     "E15"
+    ]
+   },
+   {
+    "id": "H3",
+    "statement": "Commit 81690808e7 (\"Reformat core query, no logic change\") on build-shipment-facts.",
+    "failure_class": "sql_transform",
+    "score": -4.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "76 min before the first sign",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-shipment-facts",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "no_trace",
+      "note": "nothing logged ties it to the failure",
+      "weight": 0.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E25"
+    ]
+   },
+   {
+    "id": "H4",
+    "statement": "Commit 342579f059 (\"Raise log retention to 45 days\") on build-eta-features.",
+    "failure_class": null,
+    "score": -8.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "same_day",
+      "note": "3 h before the first sign",
+      "weight": 1.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-eta-features",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E24"
+    ]
+   },
+   {
+    "id": "H5",
+    "statement": "Commit 3e9cde412d (\"Raise log retention to 45 days\") on build-hub-throughput.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "37 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-hub-throughput",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E20"
+    ]
+   },
+   {
+    "id": "H6",
+    "statement": "Commit 5006979198 (\"Update runbook link in header comment\") on build-eta-features.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "25 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-eta-features",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E22"
+    ]
+   },
+   {
+    "id": "H7",
+    "statement": "Commit 81ee30872e (\"Fix typo in dashboard tile\") on customs-status-sync.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "16 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "unconnected",
+      "note": "refuted: customs-status-sync has no path to the failure",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E23"
+    ]
+   },
+   {
+    "id": "H8",
+    "statement": "Commit db16d200b2 (\"Add owner to on-call rota file\") on build-shipment-facts.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "26 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-shipment-facts",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E21"
+    ]
+   }
+  ]
+ },
+ "impact": {
+  "affected": [
+   "build-eta-features",
+   "build-shipment-facts",
+   "core.shipment_facts",
+   "eta-serving-api",
+   "mart.eta_features",
+   "raw.scan_events",
+   "scan-stream-loader"
+  ],
+  "at_risk": [
+   "build-hub-throughput",
+   "hub-ops-dashboard",
+   "mart.hub_throughput"
+  ]
+ },
+ "timeline": [
+  {
+   "time": "2026-11-30T09:39:00Z",
+   "event": "Commit 342579f059 (\"Raise log retention to 45 days\") on build-eta-features",
+   "evidence": "E24"
+  },
+  {
+   "time": "2026-11-30T11:44:00Z",
+   "event": "Commit 81690808e7 (\"Reformat core query, no logic change\") on build-shipment-facts",
+   "evidence": "E25"
+  },
+  {
+   "time": "2026-11-30T12:00:00Z",
+   "event": "build-eta-features: rows_written leaves its normal range at some point in the hour that starts here",
+   "evidence": "E2"
+  },
+  {
+   "time": "2026-11-30T12:00:00Z",
+   "event": "build-shipment-facts: rows_written leaves its normal range at some point in the hour that starts here",
+   "evidence": "E3"
+  },
+  {
+   "time": "2026-11-30T12:00:00Z",
+   "event": "core.shipment_facts: freshness_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E4"
+  },
+  {
+   "time": "2026-11-30T12:00:00Z",
+   "event": "eta-serving-api: feature_age_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E6"
+  },
+  {
+   "time": "2026-11-30T12:00:00Z",
+   "event": "mart.eta_features: freshness_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E7"
+  },
+  {
+   "time": "2026-11-30T12:00:00Z",
+   "event": "raw.scan_events: freshness_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E9"
+  },
+  {
+   "time": "2026-11-30T12:00:00Z",
+   "event": "scan-events: oldest_unacked_seconds leaves its normal range at some point in the hour that starts here",
+   "evidence": "E11"
+  },
+  {
+   "time": "2026-11-30T12:00:00Z",
+   "event": "scan-stream-loader: rows_written leaves its normal range at some point in the hour that starts here",
+   "evidence": "E12"
+  },
+  {
+   "time": "2026-11-30T12:07:00Z",
+   "event": "Administrative action google.iam.admin.v1.SetIamPolicy on scan-stream-loader",
+   "evidence": "E18"
+  },
+  {
+   "time": "2026-11-30T13:08:27Z",
+   "event": "scan-stream-loader logs a new error: PERMISSION_DENIED: Permission bigquery.tables.updateData denied on table raw.scan_events for sa-scan-stream-loader@parcelgrid-data-prod.iam.gserviceac (6 by the time of the signal)",
+   "evidence": "E15"
+  },
+  {
+   "time": "2026-11-30T14:02:00Z",
+   "event": "Signal received",
+   "evidence": "E1"
+  }
+ ],
+ "recommendation": {
+  "actions": [
+   {
+    "title": "Restore the access that scan-stream-loader needs",
+    "detail": "Undo administrative action google.iam.admin.v1.SetIamPolicy [E18]. Grant only the specific role or network path that the failing call names, through the normal access-change process.",
+    "risk": "Restoring a broad role can undo a deliberate security tightening. Ask the owner of the change why it was made first.",
+    "impact": "scan-stream-loader resumes on its next attempt. Queued input is processed then.",
+    "validation": "Use the policy troubleshooter or a connectivity test for the exact principal, permission and resource before touching production.",
+    "rollback": "Remove the binding or rule again. Both are recorded in the audit log."
+   },
+   {
+    "title": "Replay the missed window",
+    "detail": "Once access works, re-run scan-stream-loader for the hours it failed and let its readers catch up.",
+    "risk": "A large catch-up can hit quota. Replay in bounded batches.",
+    "impact": "Clears the staleness seen at mart.eta_features.",
+    "validation": "Freshness returns to its normal range and hourly row counts match the source.",
+    "rollback": "Stop the replay. Loads are per partition, so completed hours are safe."
+   }
+  ],
+  "proposed_change": null,
+  "note": "Proposals for an engineer. Nothing here has been applied."
+ },
+ "missing_evidence": [],
+ "safety": {
+  "instruction_like_records": [],
+  "instruction_like_total": 0,
+  "masked_values": {
+   "EMAIL": 9,
+   "PERSON": 7
+  },
+  "unreadable_files": []
+ },
+ "verification": {
+  "claims_checked": 12,
+  "claims_removed": []
+ },
+ "evidence": [
+  {
+   "id": "E18",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-30T12:07:00Z",
+   "component": "scan-stream-loader",
+   "source": "changes/audit_log.jsonl:1",
+   "text": "insertId=a2629167ef; timestamp=2026-11-30T12:07:00Z; protoPayload.methodName=google.iam.admin.v1.SetIamPolicy; protoPayload.resourceName=projects/parcelgrid-data-prod; protoPayload.authenticationInfo.principalEmail=<EMAIL#1>; protoPayload.request.policyDelta.bindingDeltas.0.action=REMOVE; protoPayload.request.policyDelta.bindingDeltas.0.role=roles/bigquery.dataEditor; protoPayload.request.policyDelta.bindingDeltas.0.member=serviceAccount:sa-scan-stream-loader@parcelgrid-data-prod.iam.gserviceaccount.com",
+   "sha256_16": "4b73e0fd1079f75d"
+  },
+  {
+   "id": "E15",
+   "type": "record",
+   "kind": "log",
+   "time": "2026-11-30T13:08:27Z",
+   "component": "scan-stream-loader",
+   "source": "telemetry/logs.jsonl:555",
+   "text": "PERMISSION_DENIED: Permission bigquery.tables.updateData denied on table raw.scan_events for sa-scan-stream-loader@parcelgrid-data-prod.iam.gserviceaccount.com",
+   "sha256_16": "b7ef9bcd63d380d6"
+  },
+  {
+   "id": "E7",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-30T12:00:00Z",
+   "component": "mart.eta_features",
+   "source": "telemetry/metrics.csv (182 points)",
+   "text": "mart.eta_features freshness_minutes rose to 132 in the hour from 2026-11-30T13:00:00Z, when about 11.89 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 92, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "mart.eta_features",
+    "metric": "freshness_minutes"
+   }
+  },
+  {
+   "id": "E12",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-30T12:00:00Z",
+   "component": "scan-stream-loader",
+   "source": "telemetry/metrics.csv (182 points)",
+   "text": "scan-stream-loader rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "scan-stream-loader",
+    "metric": "rows_written"
+   }
+  },
+  {
+   "id": "E9",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-30T12:00:00Z",
+   "component": "raw.scan_events",
+   "source": "telemetry/metrics.csv (182 points)",
+   "text": "raw.scan_events freshness_minutes rose to 134 in the hour from 2026-11-30T13:00:00Z, when about 13.74 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "raw.scan_events",
+    "metric": "freshness_minutes"
+   }
+  },
+  {
+   "id": "E3",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-30T12:00:00Z",
+   "component": "build-shipment-facts",
+   "source": "telemetry/metrics.csv (182 points)",
+   "text": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "build-shipment-facts",
+    "metric": "rows_written"
+   }
+  },
+  {
+   "id": "E4",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-30T12:00:00Z",
+   "component": "core.shipment_facts",
+   "source": "telemetry/metrics.csv (182 points)",
+   "text": "core.shipment_facts freshness_minutes rose to 132 in the hour from 2026-11-30T13:00:00Z, when about 12.08 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 99, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "core.shipment_facts",
+    "metric": "freshness_minutes"
+   }
+  },
+  {
+   "id": "E2",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-30T12:00:00Z",
+   "component": "build-eta-features",
+   "source": "telemetry/metrics.csv (182 points)",
+   "text": "build-eta-features rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 10,700 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "build-eta-features",
+    "metric": "rows_written"
+   }
+  },
+  {
+   "id": "E24",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-30T09:39:00Z",
+   "component": "build-eta-features",
+   "source": "changes/commits.json:6",
+   "text": "sha=342579f059; deployed_at=2026-11-30T09:39:00Z; service=build-eta-features; author.name=<PERSON#4>; author.email=<EMAIL#5>; message=Raise log retention to 45 days; files=build-eta-features/deploy/logging.yaml; diff=--- a/build-eta-features/deploy/logging.yaml\n+++ b/build-eta-features/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45",
+   "sha256_16": "f7ce2150c2e8f887"
+  },
+  {
+   "id": "E25",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-30T11:44:00Z",
+   "component": "build-shipment-facts",
+   "source": "changes/commits.json:7",
+   "text": "sha=81690808e7; deployed_at=2026-11-30T11:44:00Z; service=build-shipment-facts; author.name=<PERSON#5>; author.email=<EMAIL#1>; message=Reformat core query, no logic change; files=sql/core/build.sql; diff=--- a/sql/core/build.sql\n+++ b/sql/core/build.sql\n@@\n-select a.*, b.status\n+SELECT a.*, b.status",
+   "sha256_16": "a4a452ce2fe37ecf"
+  },
+  {
+   "id": "E6",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-30T12:00:00Z",
+   "component": "eta-serving-api",
+   "source": "telemetry/metrics.csv (182 points)",
+   "text": "eta-serving-api feature_age_minutes rose to 137 in the hour from 2026-11-30T13:00:00Z, when about 15.37 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 86, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "eta-serving-api",
+    "metric": "feature_age_minutes"
+   }
+  },
+  {
+   "id": "E11",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-30T12:00:00Z",
+   "component": "scan-events",
+   "source": "telemetry/metrics.csv (182 points)",
+   "text": "scan-events oldest_unacked_seconds rose to 7,135 in the hour from 2026-11-30T13:00:00Z, when about 14.93 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "scan-events",
+    "metric": "oldest_unacked_seconds"
+   }
+  },
+  {
+   "id": "E1",
+   "type": "record",
+   "kind": "doc",
+   "time": "2026-11-30T14:02:00Z",
+   "component": "mart.eta_features",
+   "source": "signal.json:1",
+   "text": "mart.eta_features freshness_minutes is 131.8, above the alert threshold of 60.15",
+   "sha256_16": "a5f1d809ff163024"
+  },
+  {
+   "id": "E19",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-28T12:15:00Z",
+   "component": "scan-stream-loader",
+   "source": "changes/commits.json:1",
+   "text": "sha=5d0b82175c; deployed_at=2026-11-28T12:15:00Z; service=scan-stream-loader; author.name=<PERSON#1>; author.email=<EMAIL#2>; message=Add cost-centre label; files=scan-stream-loader/deploy/labels.yaml; diff=--- a/scan-stream-loader/deploy/labels.yaml\n+++ b/scan-stream-loader/deploy/labels.yaml\n@@\n-team: data\n+team: data\n+cost_centre: 4410",
+   "sha256_16": "cd848fdbc42b0492"
+  },
+  {
+   "id": "E20",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-28T23:37:00Z",
+   "component": "build-hub-throughput",
+   "source": "changes/commits.json:2",
+   "text": "sha=3e9cde412d; deployed_at=2026-11-28T23:37:00Z; service=build-hub-throughput; author.name=<PERSON#2>; author.email=<EMAIL#3>; message=Raise log retention to 45 days; files=build-hub-throughput/deploy/logging.yaml; diff=--- a/build-hub-throughput/deploy/logging.yaml\n+++ b/build-hub-throughput/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45",
+   "sha256_16": "7a1ce55d45e608a1"
+  },
+  {
+   "id": "E22",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-29T11:38:00Z",
+   "component": "build-eta-features",
+   "source": "changes/commits.json:4",
+   "text": "sha=5006979198; deployed_at=2026-11-29T11:38:00Z; service=build-eta-features; author.name=<PERSON#3>; author.email=<EMAIL#4>; message=Update runbook link in header comment; files=build-eta-features/README.md; diff=--- a/build-eta-features/README.md\n+++ b/build-eta-features/README.md\n@@\n-see wiki/old\n+see wiki/new",
+   "sha256_16": "4e967f1eadd73fb3"
+  },
+  {
+   "id": "E23",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-29T21:07:00Z",
+   "component": "customs-status-sync",
+   "source": "changes/commits.json:5",
+   "text": "sha=81ee30872e; deployed_at=2026-11-29T21:07:00Z; service=customs-status-sync; author.name=<PERSON#4>; author.email=<EMAIL#5>; message=Fix typo in dashboard tile; files=customs-status-sync/dashboards/tile.json; diff=--- a/customs-status-sync/dashboards/tile.json\n+++ b/customs-status-sync/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\"",
+   "sha256_16": "29e1ac6d2903bade"
+  },
+  {
+   "id": "E21",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-29T11:00:00Z",
+   "component": "build-shipment-facts",
+   "source": "changes/commits.json:3",
+   "text": "sha=db16d200b2; deployed_at=2026-11-29T11:00:00Z; service=build-shipment-facts; author.name=<PERSON#3>; author.email=<EMAIL#4>; message=Add owner to on-call rota file; files=build-shipment-facts/OWNERS; diff=--- a/build-shipment-facts/OWNERS\n+++ b/build-shipment-facts/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
+   "sha256_16": "60412f23d799971b"
+  }
+ ],
+ "provenance": {
+  "engine_version": "1.0.0",
+  "reasoner": {
+   "name": "causal-engine",
+   "model": null
+  },
+  "tool_calls": 10,
+  "evidence_retrieved": 25,
+  "case_fingerprint_sha256": "e966fcd4fe5f04d9520ee4ed9b37b80511382b7d97dee7c0b4d2b5f138cb5f2f"
+ },
+ "package_sha256": "e58d5984ce9a837937513755dca9036e42c65ad448991d22dff87c3a8e74e82e"
+}

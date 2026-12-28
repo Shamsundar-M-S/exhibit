@@ -1,0 +1,72 @@
+[
+ {
+  "sha": "d20f8d2425",
+  "deployed_at": "2026-11-17T12:14:00Z",
+  "service": "load-hub-manifest",
+  "author": {
+   "name": "Daniel Okoro",
+   "email": "daniel.okoro@parcelgrid.example"
+  },
+  "message": "Fix typo in dashboard tile",
+  "files": [
+   "load-hub-manifest/dashboards/tile.json"
+  ],
+  "diff": "--- a/load-hub-manifest/dashboards/tile.json\n+++ b/load-hub-manifest/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\""
+ },
+ {
+  "sha": "3b357ef671",
+  "deployed_at": "2026-11-18T05:27:00Z",
+  "service": "scan-ingest-api",
+  "author": {
+   "name": "Mei Tanaka",
+   "email": "mei.tanaka@parcelgrid.example"
+  },
+  "message": "Raise log retention to 45 days",
+  "files": [
+   "scan-ingest-api/deploy/logging.yaml"
+  ],
+  "diff": "--- a/scan-ingest-api/deploy/logging.yaml\n+++ b/scan-ingest-api/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45"
+ },
+ {
+  "sha": "2e6d2f24dc",
+  "deployed_at": "2026-11-18T09:09:00Z",
+  "service": "customs-status-sync",
+  "author": {
+   "name": "Lakshmi Iyer",
+   "email": "lakshmi.iyer@parcelgrid.example"
+  },
+  "message": "Fix typo in dashboard tile",
+  "files": [
+   "customs-status-sync/dashboards/tile.json"
+  ],
+  "diff": "--- a/customs-status-sync/dashboards/tile.json\n+++ b/customs-status-sync/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\""
+ },
+ {
+  "sha": "b48219136b",
+  "deployed_at": "2026-11-18T12:57:00Z",
+  "service": "customs-status-sync",
+  "author": {
+   "name": "Omar Haddad",
+   "email": "omar.haddad@parcelgrid.example"
+  },
+  "message": "Fix typo in dashboard tile",
+  "files": [
+   "customs-status-sync/dashboards/tile.json"
+  ],
+  "diff": "--- a/customs-status-sync/dashboards/tile.json\n+++ b/customs-status-sync/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\""
+ },
+ {
+  "sha": "c65fa05e90",
+  "deployed_at": "2026-11-18T23:46:00Z",
+  "service": "build-eta-features",
+  "author": {
+   "name": "Priya Raman",
+   "email": "priya.raman@parcelgrid.example"
+  },
+  "message": "Add owner to on-call rota file",
+  "files": [
+   "build-eta-features/OWNERS"
+  ],
+  "diff": "--- a/build-eta-features/OWNERS\n+++ b/build-eta-features/OWNERS\n@@\n-owner: tbd\n+owner: data-platform"
+ }
+]

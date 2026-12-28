@@ -1,0 +1,9 @@
+[
+ {
+  "event_type": "review",
+  "name": "Quarterly access review",
+  "start": "2026-11-04T00:00:00Z",
+  "end": "2026-11-04T02:00:00Z",
+  "expected_effect": "none"
+ }
+]

@@ -1,0 +1,100 @@
+[
+ {
+  "sha": "211670eae6",
+  "deployed_at": "2026-11-21T02:17:00Z",
+  "service": "scan-ingest-api",
+  "author": {
+   "name": "Arjun Nair",
+   "email": "arjun.nair@parcelgrid.example"
+  },
+  "message": "Add owner to on-call rota file",
+  "files": [
+   "scan-ingest-api/OWNERS"
+  ],
+  "diff": "--- a/scan-ingest-api/OWNERS\n+++ b/scan-ingest-api/OWNERS\n@@\n-owner: tbd\n+owner: data-platform"
+ },
+ {
+  "sha": "39c200661f",
+  "deployed_at": "2026-11-22T07:43:00Z",
+  "service": "scan-stream-loader",
+  "author": {
+   "name": "Lakshmi Iyer",
+   "email": "lakshmi.iyer@parcelgrid.example"
+  },
+  "message": "Add owner to on-call rota file",
+  "files": [
+   "scan-stream-loader/OWNERS"
+  ],
+  "diff": "--- a/scan-stream-loader/OWNERS\n+++ b/scan-stream-loader/OWNERS\n@@\n-owner: tbd\n+owner: data-platform"
+ },
+ {
+  "sha": "f53e9421ce",
+  "deployed_at": "2026-11-22T22:27:00Z",
+  "service": "load-hub-manifest",
+  "author": {
+   "name": "Mei Tanaka",
+   "email": "mei.tanaka@parcelgrid.example"
+  },
+  "message": "Add owner to on-call rota file",
+  "files": [
+   "load-hub-manifest/OWNERS"
+  ],
+  "diff": "--- a/load-hub-manifest/OWNERS\n+++ b/load-hub-manifest/OWNERS\n@@\n-owner: tbd\n+owner: data-platform"
+ },
+ {
+  "sha": "68a29a0d34",
+  "deployed_at": "2026-11-23T06:04:00Z",
+  "service": "eta-serving-api",
+  "author": {
+   "name": "Arjun Nair",
+   "email": "arjun.nair@parcelgrid.example"
+  },
+  "message": "Fix typo in dashboard tile",
+  "files": [
+   "eta-serving-api/dashboards/tile.json"
+  ],
+  "diff": "--- a/eta-serving-api/dashboards/tile.json\n+++ b/eta-serving-api/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\""
+ },
+ {
+  "sha": "ef56e64dc3",
+  "deployed_at": "2026-11-23T06:58:00Z",
+  "service": "scan-ingest-api",
+  "author": {
+   "name": "Lakshmi Iyer",
+   "email": "lakshmi.iyer@parcelgrid.example"
+  },
+  "message": "Update runbook link in header comment",
+  "files": [
+   "scan-ingest-api/README.md"
+  ],
+  "diff": "--- a/scan-ingest-api/README.md\n+++ b/scan-ingest-api/README.md\n@@\n-see wiki/old\n+see wiki/new"
+ },
+ {
+  "sha": "2e8d28a790",
+  "deployed_at": "2026-11-23T10:45:00Z",
+  "service": "build-hub-throughput",
+  "author": {
+   "name": "Daniel Okoro",
+   "email": "daniel.okoro@parcelgrid.example"
+  },
+  "message": "Raise log retention to 45 days",
+  "files": [
+   "build-hub-throughput/deploy/logging.yaml"
+  ],
+  "diff": "--- a/build-hub-throughput/deploy/logging.yaml\n+++ b/build-hub-throughput/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45"
+ },
+ {
+  "sha": "d6089065c3",
+  "deployed_at": "2026-11-23T11:30:00Z",
+  "service": "scan-ingest-api",
+  "author": {
+   "name": "Priya Raman",
+   "email": "priya.raman@parcelgrid.example"
+  },
+  "message": "Align event naming: rename field scan_ts to scanned_at",
+  "files": [
+   "schemas/event_v3.json"
+  ],
+  "diff": "--- a/schemas/event_v3.json\n+++ b/schemas/event_v3.json\n@@\n-    \"scan_ts\": {\"type\": \"timestamp\"},\n+    \"scanned_at\": {\"type\": \"timestamp\"},"
+ }
+]

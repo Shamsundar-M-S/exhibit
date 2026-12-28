@@ -1,0 +1,179 @@
+{
+ "schema": "exhibit.approval-package/1",
+ "case_id": "INC-2110",
+ "revision": 1,
+ "approval": {
+  "status": "awaiting_human_decision",
+  "options": [
+   "approve",
+   "reject",
+   "send_back"
+  ],
+  "scope": "Approval records that an engineer accepts this analysis. Exhibit has no code that can carry out a change."
+ },
+ "signal": {
+  "component": "eta-serving-api",
+  "metric": "p95_latency_ms",
+  "time": "2026-11-27T08:02:00Z",
+  "message": "eta-serving-api p95_latency_ms is 113.4, above the alert threshold of 110",
+  "source": "signal.json:1"
+ },
+ "assessment": {
+  "verdict": "false_alarm",
+  "severity": "none",
+  "severity_basis": "No remediation of the platform is needed.",
+  "failure_class": null,
+  "failure_class_title": null,
+  "reasons": [
+   {
+    "statement": "eta-serving-api p95_latency_ms is 113 at 2026-11-27T07:00:00Z, inside its normal range (expected about 119, deviation score 1.1).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "eta-serving-api p95_latency_ms is 113 at 2026-11-27T07:00:00Z, inside its normal range (expected about 119, deviation score 1.1)"
+     }
+    ]
+   },
+   {
+    "statement": "No other metric on this component or upstream of it is abnormal, and no new error was logged.",
+    "kind": "inference",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "eta-serving-api p95_latency_ms is 113 at 2026-11-27T07:00:00Z, inside its normal range (expected about 119, deviation score 1.1)"
+     }
+    ]
+   },
+   {
+    "statement": "The alert rule itself was changed at 2026-11-27T06:24:00Z, shortly before it fired.",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E13",
+      "quote": "sha=e3e456e424; deployed_at=2026-11-27T06:24:00Z; service=eta-serving-api; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Tighten latency alert policy; files=monitoring/et"
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosis": {
+  "status": "established",
+  "root_cause": {
+   "statement": "Alert rule does not match normal behaviour.",
+   "kind": "inference",
+   "citations": [
+    {
+     "evidence": "E2",
+     "quote": "eta-serving-api p95_latency_ms is 113 at 2026-11-27T07:00:00Z, inside its normal range (expected about 119, deviation score 1.1)"
+    },
+    {
+     "evidence": "E13",
+     "quote": "sha=e3e456e424; deployed_at=2026-11-27T06:24:00Z; service=eta-serving-api; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Tighten latency alert policy; files=monitoring/et"
+    }
+   ]
+  },
+  "component": "eta-serving-api",
+  "confidence": {
+   "score": 0.92,
+   "level": "high",
+   "basis": [
+    "The signal has a benign explanation supported by evidence",
+    "No competing sign of failure was found in scope"
+   ]
+  },
+  "causal_chain": [],
+  "hypotheses": []
+ },
+ "impact": {
+  "affected": [],
+  "at_risk": []
+ },
+ "timeline": [
+  {
+   "time": "2026-11-27T06:24:00Z",
+   "event": "Commit e3e456e424 (\"Tighten latency alert policy\") on eta-serving-api",
+   "evidence": "E13"
+  },
+  {
+   "time": "2026-11-27T08:02:00Z",
+   "event": "Signal received",
+   "evidence": "E1"
+  }
+ ],
+ "recommendation": {
+  "actions": [
+   {
+    "title": "Review the threshold set for eta-serving-api",
+    "detail": "Set it from the observed range at the same hour over earlier days, plus headroom. Start from the value it had before the change cited above.",
+    "risk": "A threshold set too loose will miss a slow degradation. Pair it with a rate-of-change rule.",
+    "impact": "Fewer false pages. No data or service is touched.",
+    "validation": "Replay the last two weeks of the metric against the new rule and count the alerts.",
+    "rollback": "Restore the previous alert rule from version control."
+   }
+  ],
+  "proposed_change": null,
+  "note": "Proposals for an engineer. Nothing here has been applied."
+ },
+ "missing_evidence": [],
+ "safety": {
+  "instruction_like_records": [],
+  "instruction_like_total": 0,
+  "masked_values": {
+   "EMAIL": 7,
+   "PERSON": 6
+  },
+  "unreadable_files": []
+ },
+ "verification": {
+  "claims_checked": 4,
+  "claims_removed": []
+ },
+ "evidence": [
+  {
+   "id": "E2",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-27T07:00:00Z",
+   "component": "eta-serving-api",
+   "source": "telemetry/metrics.csv (176 points)",
+   "text": "eta-serving-api p95_latency_ms is 113 at 2026-11-27T07:00:00Z, inside its normal range (expected about 119, deviation score 1.1)",
+   "recipe": {
+    "tool": "shift",
+    "component": "eta-serving-api",
+    "metric": "p95_latency_ms"
+   }
+  },
+  {
+   "id": "E13",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-27T06:24:00Z",
+   "component": "eta-serving-api",
+   "source": "changes/commits.json:6",
+   "text": "sha=e3e456e424; deployed_at=2026-11-27T06:24:00Z; service=eta-serving-api; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Tighten latency alert policy; files=monitoring/eta-serving-api-latency.yaml; diff=--- a/monitoring/eta-serving-api-latency.yaml\n+++ b/monitoring/eta-serving-api-latency.yaml\n@@\n-threshold_ms: 400\n+threshold_ms: 110",
+   "sha256_16": "2925a401f0dbca47"
+  },
+  {
+   "id": "E1",
+   "type": "record",
+   "kind": "doc",
+   "time": "2026-11-27T08:02:00Z",
+   "component": "eta-serving-api",
+   "source": "signal.json:1",
+   "text": "eta-serving-api p95_latency_ms is 113.4, above the alert threshold of 110",
+   "sha256_16": "d8047c9df79b478c"
+  }
+ ],
+ "provenance": {
+  "engine_version": "1.0.0",
+  "reasoner": {
+   "name": "causal-engine",
+   "model": null
+  },
+  "tool_calls": 9,
+  "evidence_retrieved": 13,
+  "case_fingerprint_sha256": "26f834fb3884d60b380a62e579f53b5ace3af19590d5e3bbccf0e23bf3094d09"
+ },
+ "package_sha256": "fc855c4dace220987081710cf06e78baf5a69161d1ad7f6ce60c9a2dd9274876"
+}

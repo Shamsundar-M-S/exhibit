@@ -1,0 +1,11 @@
+[
+ {
+  "provider": "Google Cloud",
+  "product": "Cloud Functions",
+  "region": "us-east4",
+  "status": "RESOLVED",
+  "start": "2026-11-18T00:00:00Z",
+  "end": "2026-11-18T02:00:00Z",
+  "description": "Elevated cold start times in us-east4. Resolved."
+ }
+]

@@ -1,0 +1,10 @@
+{
+ "fault": "thin_evidence",
+ "seed": 113,
+ "names": "parcel",
+ "verdict": "inconclusive",
+ "failure_class": null,
+ "component": null,
+ "cause_refs": [],
+ "explanation": "Two changes landed minutes apart and the service's logs stop hours earlier. Neither can be singled out."
+}

@@ -1,0 +1,1 @@
+{"firedAt": "2026-09-14T11:30:00Z", "startsAt": "x", "labels": {"service": "claims-scorer", "severity": "page"}, "title": "claims-scorer rejects more than half of requests", "time": "2026-09-14T11:30:00Z"}

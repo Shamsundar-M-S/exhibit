@@ -1,0 +1,1046 @@
+[
+ {
+  "insertId": "a0",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-11-30T21:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a1",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-11-30T22:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a2",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-11-30T23:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a3",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T00:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a4",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T01:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a5",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T02:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a6",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T03:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a7",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T04:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a8",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T05:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a9",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T06:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a10",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T07:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a11",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T08:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a12",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T09:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a13",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T10:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a14",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T11:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a15",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T12:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a16",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T13:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a17",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T14:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a18",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T15:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a19",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T16:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a20",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T17:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a21",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T18:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a22",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T19:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a23",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T20:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a24",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T21:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a25",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T22:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a26",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-01T23:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a27",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T00:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a28",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T01:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a29",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T02:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a30",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T03:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a31",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T04:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a32",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T05:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a33",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T06:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a34",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T07:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a35",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T08:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a36",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T09:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a37",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T10:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a38",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T11:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a39",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T12:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a40",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T13:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a41",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T14:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a42",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T15:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a43",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T16:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a44",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T17:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a45",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T18:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a46",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T19:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a47",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T20:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a48",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T21:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a49",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T22:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a50",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-02T23:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a51",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-03T00:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a52",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-03T01:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a53",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-03T02:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a54",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-03T03:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a55",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-03T04:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a56",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-03T05:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a57",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-03T06:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a58",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-03T07:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "a59",
+  "logName": "projects/acme-prod/logs/airflow-worker",
+  "severity": "INFO",
+  "timestamp": "2026-12-03T08:00:00.000Z",
+  "resource": {
+   "type": "cloud_composer_environment",
+   "labels": {
+    "environment_name": "prod-composer"
+   }
+  },
+  "labels": {
+   "workflow": "orders_daily"
+  },
+  "textPayload": "Marking task as SUCCESS. dag_id=orders_daily, task_id=merge_orders"
+ },
+ {
+  "insertId": "b0",
+  "logName": "projects/acme-prod/logs/cloudaudit.googleapis.com%2Fdata_access",
+  "severity": "ERROR",
+  "timestamp": "2026-12-03T07:20:00.000Z",
+  "resource": {
+   "type": "bigquery_resource",
+   "labels": {
+    "project_id": "acme-prod"
+   }
+  },
+  "protoPayload": {
+   "status": {
+    "code": 3,
+    "message": "Query error: Value of type STRING cannot be assigned to order_total, which has type NUMERIC at [14:7]"
+   },
+   "serviceName": "bigquery.googleapis.com",
+   "methodName": "jobservice.jobcompleted",
+   "resourceName": "projects/acme-prod/jobs/merge_orders_1"
+  }
+ },
+ {
+  "insertId": "b1",
+  "logName": "projects/acme-prod/logs/cloudaudit.googleapis.com%2Fdata_access",
+  "severity": "ERROR",
+  "timestamp": "2026-12-03T07:45:00.000Z",
+  "resource": {
+   "type": "bigquery_resource",
+   "labels": {
+    "project_id": "acme-prod"
+   }
+  },
+  "protoPayload": {
+   "status": {
+    "code": 3,
+    "message": "Query error: Value of type STRING cannot be assigned to order_total, which has type NUMERIC at [14:7]"
+   },
+   "serviceName": "bigquery.googleapis.com",
+   "methodName": "jobservice.jobcompleted",
+   "resourceName": "projects/acme-prod/jobs/merge_orders_1"
+  }
+ },
+ {
+  "insertId": "b2",
+  "logName": "projects/acme-prod/logs/cloudaudit.googleapis.com%2Fdata_access",
+  "severity": "ERROR",
+  "timestamp": "2026-12-03T08:10:00.000Z",
+  "resource": {
+   "type": "bigquery_resource",
+   "labels": {
+    "project_id": "acme-prod"
+   }
+  },
+  "protoPayload": {
+   "status": {
+    "code": 3,
+    "message": "Query error: Value of type STRING cannot be assigned to order_total, which has type NUMERIC at [14:7]"
+   },
+   "serviceName": "bigquery.googleapis.com",
+   "methodName": "jobservice.jobcompleted",
+   "resourceName": "projects/acme-prod/jobs/merge_orders_1"
+  }
+ },
+ {
+  "insertId": "b3",
+  "logName": "projects/acme-prod/logs/cloudaudit.googleapis.com%2Fdata_access",
+  "severity": "ERROR",
+  "timestamp": "2026-12-03T08:35:00.000Z",
+  "resource": {
+   "type": "bigquery_resource",
+   "labels": {
+    "project_id": "acme-prod"
+   }
+  },
+  "protoPayload": {
+   "status": {
+    "code": 3,
+    "message": "Query error: Value of type STRING cannot be assigned to order_total, which has type NUMERIC at [14:7]"
+   },
+   "serviceName": "bigquery.googleapis.com",
+   "methodName": "jobservice.jobcompleted",
+   "resourceName": "projects/acme-prod/jobs/merge_orders_1"
+  }
+ }
+]

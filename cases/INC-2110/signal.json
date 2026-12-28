@@ -1,0 +1,10 @@
+{
+ "alert_id": "ALR-18948",
+ "timestamp": "2026-11-27T08:02:00Z",
+ "source": "Cloud Monitoring",
+ "component": "eta-serving-api",
+ "metric": "p95_latency_ms",
+ "observed_value": 113.4234,
+ "threshold": 110,
+ "message": "eta-serving-api p95_latency_ms is 113.4, above the alert threshold of 110"
+}

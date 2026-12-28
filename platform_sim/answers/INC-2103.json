@@ -1,0 +1,12 @@
+{
+ "fault": "iam_revoked",
+ "seed": 37,
+ "names": "parcel",
+ "verdict": "real_incident",
+ "failure_class": "auth_connectivity",
+ "component": "scan-stream-loader",
+ "cause_refs": [
+  "a2629167ef"
+ ],
+ "explanation": "An access clean-up removed the writer role from the streaming job."
+}

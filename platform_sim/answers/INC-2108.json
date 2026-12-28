@@ -1,0 +1,12 @@
+{
+ "fault": "bad_source_file",
+ "seed": 83,
+ "names": "parcel",
+ "verdict": "real_incident",
+ "failure_class": "data_quality",
+ "component": "hub-manifest-drop",
+ "cause_refs": [
+  "hub_code"
+ ],
+ "explanation": "The supplier's files arrived with an empty key column. No change on our side."
+}

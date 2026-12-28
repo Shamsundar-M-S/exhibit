@@ -1,0 +1,1 @@
+2026-10-08 06:40:00 ALERT ledger-export has produced no output since 06:00. Finance close is waiting for it.

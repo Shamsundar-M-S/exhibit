@@ -1,0 +1,100 @@
+[
+ {
+  "sha": "f5fe555a63",
+  "deployed_at": "2026-11-30T23:04:00Z",
+  "service": "scan-stream-loader",
+  "author": {
+   "name": "Daniel Okoro",
+   "email": "daniel.okoro@parcelgrid.example"
+  },
+  "message": "Raise log retention to 45 days",
+  "files": [
+   "scan-stream-loader/deploy/logging.yaml"
+  ],
+  "diff": "--- a/scan-stream-loader/deploy/logging.yaml\n+++ b/scan-stream-loader/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45"
+ },
+ {
+  "sha": "f7a43c5e11",
+  "deployed_at": "2026-12-01T06:23:00Z",
+  "service": "scan-stream-loader",
+  "author": {
+   "name": "Lakshmi Iyer",
+   "email": "lakshmi.iyer@parcelgrid.example"
+  },
+  "message": "Update runbook link in header comment",
+  "files": [
+   "scan-stream-loader/README.md"
+  ],
+  "diff": "--- a/scan-stream-loader/README.md\n+++ b/scan-stream-loader/README.md\n@@\n-see wiki/old\n+see wiki/new"
+ },
+ {
+  "sha": "b468e07e03",
+  "deployed_at": "2026-12-02T04:46:00Z",
+  "service": "eta-serving-api",
+  "author": {
+   "name": "Daniel Okoro",
+   "email": "daniel.okoro@parcelgrid.example"
+  },
+  "message": "Raise log retention to 45 days",
+  "files": [
+   "eta-serving-api/deploy/logging.yaml"
+  ],
+  "diff": "--- a/eta-serving-api/deploy/logging.yaml\n+++ b/eta-serving-api/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45"
+ },
+ {
+  "sha": "7071e2b0cf",
+  "deployed_at": "2026-12-02T19:34:00Z",
+  "service": "scan-ingest-api",
+  "author": {
+   "name": "Arjun Nair",
+   "email": "arjun.nair@parcelgrid.example"
+  },
+  "message": "Fix typo in dashboard tile",
+  "files": [
+   "scan-ingest-api/dashboards/tile.json"
+  ],
+  "diff": "--- a/scan-ingest-api/dashboards/tile.json\n+++ b/scan-ingest-api/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\""
+ },
+ {
+  "sha": "88a3b99e68",
+  "deployed_at": "2026-12-03T04:00:00Z",
+  "service": "eta-serving-api",
+  "author": {
+   "name": "Mei Tanaka",
+   "email": "mei.tanaka@parcelgrid.example"
+  },
+  "message": "Update runbook link in header comment",
+  "files": [
+   "eta-serving-api/README.md"
+  ],
+  "diff": "--- a/eta-serving-api/README.md\n+++ b/eta-serving-api/README.md\n@@\n-see wiki/old\n+see wiki/new"
+ },
+ {
+  "sha": "db161b56bb",
+  "deployed_at": "2026-12-03T05:19:00Z",
+  "service": "eta-serving-api",
+  "author": {
+   "name": "Sofia Almeida",
+   "email": "sofia.almeida@parcelgrid.example"
+  },
+  "message": "Fix typo in dashboard tile",
+  "files": [
+   "eta-serving-api/dashboards/tile.json"
+  ],
+  "diff": "--- a/eta-serving-api/dashboards/tile.json\n+++ b/eta-serving-api/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\""
+ },
+ {
+  "sha": "128e6e9623",
+  "deployed_at": "2026-12-03T07:00:00Z",
+  "service": "build-shipment-facts",
+  "author": {
+   "name": "Mei Tanaka",
+   "email": "mei.tanaka@parcelgrid.example"
+  },
+  "message": "Simplify core query, remove redundant window step",
+  "files": [
+   "sql/core/build.sql"
+  ],
+  "diff": "--- a/sql/core/build.sql\n+++ b/sql/core/build.sql\n@@\n-JOIN raw.customs_status b USING (tracking_id)\n-QUALIFY ROW_NUMBER() OVER (PARTITION BY tracking_id ORDER BY scan_ts DESC) = 1\n+LEFT JOIN raw.customs_status b USING (tracking_id)"
+ }
+]

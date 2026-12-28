@@ -1,0 +1,86 @@
+[
+ {
+  "sha": "8c070e44a5",
+  "deployed_at": "2026-11-19T18:03:00Z",
+  "service": "build-shipment-facts",
+  "author": {
+   "name": "Sofia Almeida",
+   "email": "sofia.almeida@parcelgrid.example"
+  },
+  "message": "Add owner to on-call rota file",
+  "files": [
+   "build-shipment-facts/OWNERS"
+  ],
+  "diff": "--- a/build-shipment-facts/OWNERS\n+++ b/build-shipment-facts/OWNERS\n@@\n-owner: tbd\n+owner: data-platform"
+ },
+ {
+  "sha": "1d962bf403",
+  "deployed_at": "2026-11-20T23:38:00Z",
+  "service": "scan-ingest-api",
+  "author": {
+   "name": "Daniel Okoro",
+   "email": "daniel.okoro@parcelgrid.example"
+  },
+  "message": "Add owner to on-call rota file",
+  "files": [
+   "scan-ingest-api/OWNERS"
+  ],
+  "diff": "--- a/scan-ingest-api/OWNERS\n+++ b/scan-ingest-api/OWNERS\n@@\n-owner: tbd\n+owner: data-platform"
+ },
+ {
+  "sha": "8a705d19c4",
+  "deployed_at": "2026-11-21T04:09:00Z",
+  "service": "customs-status-sync",
+  "author": {
+   "name": "Daniel Okoro",
+   "email": "daniel.okoro@parcelgrid.example"
+  },
+  "message": "Add cost-centre label",
+  "files": [
+   "customs-status-sync/deploy/labels.yaml"
+  ],
+  "diff": "--- a/customs-status-sync/deploy/labels.yaml\n+++ b/customs-status-sync/deploy/labels.yaml\n@@\n-team: data\n+team: data\n+cost_centre: 4410"
+ },
+ {
+  "sha": "fc70242ecd",
+  "deployed_at": "2026-11-21T06:20:00Z",
+  "service": "eta-serving-api",
+  "author": {
+   "name": "Sofia Almeida",
+   "email": "sofia.almeida@parcelgrid.example"
+  },
+  "message": "Update runbook link in header comment",
+  "files": [
+   "eta-serving-api/README.md"
+  ],
+  "diff": "--- a/eta-serving-api/README.md\n+++ b/eta-serving-api/README.md\n@@\n-see wiki/old\n+see wiki/new"
+ },
+ {
+  "sha": "ea542134d2",
+  "deployed_at": "2026-11-21T06:50:00Z",
+  "service": "scan-ingest-api",
+  "author": {
+   "name": "Lakshmi Iyer",
+   "email": "lakshmi.iyer@parcelgrid.example"
+  },
+  "message": "Add owner to on-call rota file",
+  "files": [
+   "scan-ingest-api/OWNERS"
+  ],
+  "diff": "--- a/scan-ingest-api/OWNERS\n+++ b/scan-ingest-api/OWNERS\n@@\n-owner: tbd\n+owner: data-platform"
+ },
+ {
+  "sha": "377dbede28",
+  "deployed_at": "2026-11-21T08:12:00Z",
+  "service": "customs-status-sync",
+  "author": {
+   "name": "Arjun Nair",
+   "email": "arjun.nair@parcelgrid.example"
+  },
+  "message": "Speed up partner sync",
+  "files": [
+   "config/customs-status-sync.yaml"
+  ],
+  "diff": "--- a/config/customs-status-sync.yaml\n+++ b/config/customs-status-sync.yaml\n@@\n-max_concurrency: 4\n+max_concurrency: 32"
+ }
+]

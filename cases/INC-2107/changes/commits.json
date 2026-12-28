@@ -1,0 +1,86 @@
+[
+ {
+  "sha": "80167fa978",
+  "deployed_at": "2026-11-17T13:19:00Z",
+  "service": "scan-stream-loader",
+  "author": {
+   "name": "Mei Tanaka",
+   "email": "mei.tanaka@parcelgrid.example"
+  },
+  "message": "Raise log retention to 45 days",
+  "files": [
+   "scan-stream-loader/deploy/logging.yaml"
+  ],
+  "diff": "--- a/scan-stream-loader/deploy/logging.yaml\n+++ b/scan-stream-loader/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45"
+ },
+ {
+  "sha": "fb936965ef",
+  "deployed_at": "2026-11-18T02:37:00Z",
+  "service": "eta-serving-api",
+  "author": {
+   "name": "Tom Becker",
+   "email": "tom.becker@parcelgrid.example"
+  },
+  "message": "Add cost-centre label",
+  "files": [
+   "eta-serving-api/deploy/labels.yaml"
+  ],
+  "diff": "--- a/eta-serving-api/deploy/labels.yaml\n+++ b/eta-serving-api/deploy/labels.yaml\n@@\n-team: data\n+team: data\n+cost_centre: 4410"
+ },
+ {
+  "sha": "64ade30744",
+  "deployed_at": "2026-11-18T08:42:00Z",
+  "service": "scan-ingest-api",
+  "author": {
+   "name": "Arjun Nair",
+   "email": "arjun.nair@parcelgrid.example"
+  },
+  "message": "Raise log retention to 45 days",
+  "files": [
+   "scan-ingest-api/deploy/logging.yaml"
+  ],
+  "diff": "--- a/scan-ingest-api/deploy/logging.yaml\n+++ b/scan-ingest-api/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45"
+ },
+ {
+  "sha": "08b6c02373",
+  "deployed_at": "2026-11-18T14:53:00Z",
+  "service": "build-eta-features",
+  "author": {
+   "name": "Sofia Almeida",
+   "email": "sofia.almeida@parcelgrid.example"
+  },
+  "message": "Add owner to on-call rota file",
+  "files": [
+   "build-eta-features/OWNERS"
+  ],
+  "diff": "--- a/build-eta-features/OWNERS\n+++ b/build-eta-features/OWNERS\n@@\n-owner: tbd\n+owner: data-platform"
+ },
+ {
+  "sha": "26160be4b5",
+  "deployed_at": "2026-11-18T17:15:00Z",
+  "service": "load-hub-manifest",
+  "author": {
+   "name": "Priya Raman",
+   "email": "priya.raman@parcelgrid.example"
+  },
+  "message": "Add cost-centre label",
+  "files": [
+   "load-hub-manifest/deploy/labels.yaml"
+  ],
+  "diff": "--- a/load-hub-manifest/deploy/labels.yaml\n+++ b/load-hub-manifest/deploy/labels.yaml\n@@\n-team: data\n+team: data\n+cost_centre: 4410"
+ },
+ {
+  "sha": "1fe7426e8e",
+  "deployed_at": "2026-11-19T11:36:00Z",
+  "service": "scan-stream-loader",
+  "author": {
+   "name": "Lakshmi Iyer",
+   "email": "lakshmi.iyer@parcelgrid.example"
+  },
+  "message": "Refactor timestamp parsing",
+  "files": [
+   "src/parser.py"
+  ],
+  "diff": "--- a/src/parser.py\n+++ b/src/parser.py\n@@\n-    return isoparse(raw)\n+    return datetime.strptime(raw, \"%Y-%m-%dT%H:%M:%SZ\")"
+ }
+]

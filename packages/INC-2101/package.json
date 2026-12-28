@@ -1,0 +1,817 @@
+{
+ "schema": "exhibit.approval-package/1",
+ "case_id": "INC-2101",
+ "revision": 1,
+ "approval": {
+  "status": "awaiting_human_decision",
+  "options": [
+   "approve",
+   "reject",
+   "send_back"
+  ],
+  "scope": "Approval records that an engineer accepts this analysis. Exhibit has no code that can carry out a change."
+ },
+ "signal": {
+  "component": "eta-serving-api",
+  "metric": "feature_age_minutes",
+  "time": "2026-11-23T15:02:00Z",
+  "message": "eta-serving-api feature_age_minutes is 195.4, above the alert threshold of 76.59",
+  "source": "signal.json:1"
+ },
+ "assessment": {
+  "verdict": "real_incident",
+  "severity": "SEV2",
+  "severity_basis": "eta-serving-api is the most critical affected component (critical). 5 components show an effect and 3 more depend on them. No user-facing request failures were observed.",
+  "failure_class": "schema_contract",
+  "failure_class_title": "Schema or data-contract change",
+  "reasons": [
+   {
+    "statement": "eta-serving-api feature_age_minutes rose to 195 in the hour from 2026-11-23T14:00:00Z, when about 14.76 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E6",
+      "quote": "eta-serving-api feature_age_minutes rose to 195 in the hour from 2026-11-23T14:00:00Z, when about 14.76 was expected. It first left its normal range in the hour from 2026-11-23T12:"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 11,937 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 25, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3",
+      "quote": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 11,937 was expected. It first left its normal range in the hour from 2026-11-23T12:00:"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts began logging a new error at 2026-11-23T12:20:27Z: run failed: Query error: Unrecognized name: scan_ts; Did you mean scanned_at? at [14:9]",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E19",
+      "quote": "run_id=run-0cd9e2f6; pipeline=build-shipment-facts; start=2026-11-23T12:20:27Z; end=2026-11-23T12:22:41Z; state=failed; rows_written=0; attempt=3; error=Query error: Unrecognized n"
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosis": {
+  "status": "established",
+  "root_cause": {
+   "statement": "Commit d6089065c3 (\"Align event naming: rename field scan_ts to scanned_at\") on scan-ingest-api caused the trouble at eta-serving-api.",
+   "kind": "inference",
+   "citations": [
+    {
+     "evidence": "E28",
+     "quote": "sha=d6089065c3; deployed_at=2026-11-23T11:30:00Z; service=scan-ingest-api; author.name=<PERSON#5>; author.email=<EMAIL#5>; message=Align event naming: rename field scan_ts to scann"
+    },
+    {
+     "evidence": "E19",
+     "quote": "run_id=run-0cd9e2f6; pipeline=build-shipment-facts; start=2026-11-23T12:20:27Z; end=2026-11-23T12:22:41Z; state=failed; rows_written=0; attempt=3; error=Query error: Unrecognized n"
+    },
+    {
+     "evidence": "E16",
+     "quote": "Query error: Unrecognized name: scan_ts; Did you mean scanned_at? at [14:9]"
+    },
+    {
+     "evidence": "E29",
+     "quote": "table=raw.scan_events; timestamp=2026-11-23T11:33:00Z; version=4; columns=tracking_id STRING, scanned_at TIMESTAMP, hub_code STRING, payload JSON"
+    }
+   ]
+  },
+  "component": "scan-ingest-api",
+  "confidence": {
+   "score": 0.95,
+   "level": "high",
+   "basis": [
+    "H1 scores 8.5. The next best rival scores -1.0",
+    "An unknown cause starts at 4.0 and must be beaten",
+    "Limited to 0.95: the score is a ranking aid, not a measured probability"
+   ]
+  },
+  "causal_chain": [
+   {
+    "statement": "Commit d6089065c3 (\"Align event naming: rename field scan_ts to scanned_at\") on scan-ingest-api at 2026-11-23T11:30:00Z.",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E28",
+      "quote": "sha=d6089065c3; deployed_at=2026-11-23T11:30:00Z; service=scan-ingest-api; author.name=<PERSON#5>; author.email=<EMAIL#5>; message=Align event naming: rename field scan_ts to scann"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts starts to fail at 2026-11-23T12:21:50Z: Query error: Unrecognized name: scan_ts; Did you mean scanned_at? at [14:9]",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E16",
+      "quote": "Query error: Unrecognized name: scan_ts; Did you mean scanned_at? at [14:9]"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 11,937 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 25, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3",
+      "quote": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 11,937 was expected. It first left its normal range in the hour from 2026-11-23T12:00:"
+     }
+    ]
+   },
+   {
+    "statement": "core.shipment_facts freshness_minutes rose to 193 in the hour from 2026-11-23T14:00:00Z, when about 11.21 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E4",
+      "quote": "core.shipment_facts freshness_minutes rose to 193 in the hour from 2026-11-23T14:00:00Z, when about 11.21 was expected. It first left its normal range in the hour from 2026-11-23T1"
+     }
+    ]
+   },
+   {
+    "statement": "build-eta-features rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 10,744 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 25, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "build-eta-features rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 10,744 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00"
+     }
+    ]
+   },
+   {
+    "statement": "mart.eta_features freshness_minutes rose to 192 in the hour from 2026-11-23T14:00:00Z, when about 10.46 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E7",
+      "quote": "mart.eta_features freshness_minutes rose to 192 in the hour from 2026-11-23T14:00:00Z, when about 10.46 was expected. It first left its normal range in the hour from 2026-11-23T12:"
+     }
+    ]
+   },
+   {
+    "statement": "eta-serving-api feature_age_minutes rose to 195 in the hour from 2026-11-23T14:00:00Z, when about 14.76 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E6",
+      "quote": "eta-serving-api feature_age_minutes rose to 195 in the hour from 2026-11-23T14:00:00Z, when about 14.76 was expected. It first left its normal range in the hour from 2026-11-23T12:"
+     }
+    ]
+   }
+  ],
+  "hypotheses": [
+   {
+    "id": "H1",
+    "statement": "Commit d6089065c3 (\"Align event naming: rename field scan_ts to scanned_at\") on scan-ingest-api.",
+    "failure_class": "schema_contract",
+    "score": 8.5,
+    "status": "leading",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "50 min before the first sign",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "upstream",
+      "note": "scan-ingest-api feeds the first broken link",
+      "weight": 0.5
+     },
+     "mechanism": {
+      "result": "errors_match",
+      "note": "the failure is a schema or data-contract change error",
+      "weight": 2.5
+     },
+     "specific_link": {
+      "result": "named",
+      "note": "the failure mentions 'scanned_at', which this change touched",
+      "weight": 3.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E28",
+     "E19",
+     "E16",
+     "E29"
+    ]
+   },
+   {
+    "id": "H2",
+    "statement": "Commit ef56e64dc3 (\"Update runbook link in header comment\") on scan-ingest-api.",
+    "failure_class": null,
+    "score": -1.0,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "same_day",
+      "note": "5 h before the first sign",
+      "weight": 1.0
+     },
+     "position": {
+      "result": "upstream",
+      "note": "scan-ingest-api feeds the first broken link",
+      "weight": 0.5
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E26",
+     "E19",
+     "E16"
+    ]
+   },
+   {
+    "id": "H3",
+    "statement": "Commit 211670eae6 (\"Add owner to on-call rota file\") on scan-ingest-api.",
+    "failure_class": null,
+    "score": -2.0,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "58 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "upstream",
+      "note": "scan-ingest-api feeds the first broken link",
+      "weight": 0.5
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E22",
+     "E19",
+     "E16"
+    ]
+   },
+   {
+    "id": "H4",
+    "statement": "Commit 39c200661f (\"Add owner to on-call rota file\") on scan-stream-loader.",
+    "failure_class": null,
+    "score": -2.0,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "29 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "upstream",
+      "note": "scan-stream-loader feeds the first broken link",
+      "weight": 0.5
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E23",
+     "E19",
+     "E16"
+    ]
+   },
+   {
+    "id": "H5",
+    "statement": "Commit 2e8d28a790 (\"Raise log retention to 45 days\") on build-hub-throughput.",
+    "failure_class": null,
+    "score": -7.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "135 min before the first sign",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-hub-throughput",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E27"
+    ]
+   },
+   {
+    "id": "H6",
+    "statement": "Commit 68a29a0d34 (\"Fix typo in dashboard tile\") on eta-serving-api.",
+    "failure_class": null,
+    "score": -8.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "same_day",
+      "note": "7 h before the first sign",
+      "weight": 1.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of eta-serving-api",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E25"
+    ]
+   },
+   {
+    "id": "H7",
+    "statement": "Commit f53e9421ce (\"Add owner to on-call rota file\") on load-hub-manifest.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "15 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "unconnected",
+      "note": "refuted: load-hub-manifest has no path to the failure",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E24"
+    ]
+   }
+  ]
+ },
+ "impact": {
+  "affected": [
+   "build-eta-features",
+   "build-shipment-facts",
+   "core.shipment_facts",
+   "eta-serving-api",
+   "mart.eta_features"
+  ],
+  "at_risk": [
+   "build-hub-throughput",
+   "hub-ops-dashboard",
+   "mart.hub_throughput"
+  ]
+ },
+ "timeline": [
+  {
+   "time": "2026-11-23T06:04:00Z",
+   "event": "Commit 68a29a0d34 (\"Fix typo in dashboard tile\") on eta-serving-api",
+   "evidence": "E25"
+  },
+  {
+   "time": "2026-11-23T06:58:00Z",
+   "event": "Commit ef56e64dc3 (\"Update runbook link in header comment\") on scan-ingest-api",
+   "evidence": "E26"
+  },
+  {
+   "time": "2026-11-23T10:45:00Z",
+   "event": "Commit 2e8d28a790 (\"Raise log retention to 45 days\") on build-hub-throughput",
+   "evidence": "E27"
+  },
+  {
+   "time": "2026-11-23T11:30:00Z",
+   "event": "Commit d6089065c3 (\"Align event naming: rename field scan_ts to scanned_at\") on scan-ingest-api",
+   "evidence": "E28"
+  },
+  {
+   "time": "2026-11-23T11:33:00Z",
+   "event": "Schema revision on raw.scan_events",
+   "evidence": "E29"
+  },
+  {
+   "time": "2026-11-23T12:00:00Z",
+   "event": "build-eta-features: rows_written leaves its normal range at some point in the hour that starts here",
+   "evidence": "E2"
+  },
+  {
+   "time": "2026-11-23T12:00:00Z",
+   "event": "build-shipment-facts: rows_written leaves its normal range at some point in the hour that starts here",
+   "evidence": "E3"
+  },
+  {
+   "time": "2026-11-23T12:00:00Z",
+   "event": "core.shipment_facts: freshness_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E4"
+  },
+  {
+   "time": "2026-11-23T12:00:00Z",
+   "event": "eta-serving-api: feature_age_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E6"
+  },
+  {
+   "time": "2026-11-23T12:00:00Z",
+   "event": "mart.eta_features: freshness_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E7"
+  },
+  {
+   "time": "2026-11-23T12:20:27Z",
+   "event": "build-shipment-facts logs a new error: run failed: Query error: Unrecognized name: scan_ts; Did you mean scanned_at? at [14:9] (3 by the time of the signal)",
+   "evidence": "E19"
+  },
+  {
+   "time": "2026-11-23T12:21:50Z",
+   "event": "build-shipment-facts logs a new error: Query error: Unrecognized name: scan_ts; Did you mean scanned_at? at [14:9] (9 by the time of the signal)",
+   "evidence": "E16"
+  },
+  {
+   "time": "2026-11-23T15:02:00Z",
+   "event": "Signal received",
+   "evidence": "E1"
+  }
+ ],
+ "recommendation": {
+  "actions": [
+   {
+    "title": "Restore the agreed contract at the producer",
+    "detail": "Revert commit d6089065c3 [E28] on scan-ingest-api, or publish the old and new field side by side until every reader has moved.",
+    "risk": "Records written since the change carry the new shape. A plain revert leaves a mixed period in the raw table.",
+    "impact": "Readers of scan-ingest-api recover on their next run. No reader has to change.",
+    "validation": "In a non-production project, replay one hour of input and run the failing reader against it. Confirm the column resolves and its null rate is back to baseline.",
+    "rollback": "Re-apply the change. It is a single versioned commit or schema revision."
+   },
+   {
+    "title": "Backfill the affected window",
+    "detail": "After the contract is restored, reprocess scan-ingest-api and its readers from the first abnormal hour.",
+    "risk": "A backfill competes with live runs for capacity and can create duplicates if a load is not idempotent.",
+    "impact": "Closes the gap that eta-serving-api is showing.",
+    "validation": "Row counts per hour match the source for the whole window, with no duplicate keys.",
+    "rollback": "Restore the affected partitions from a snapshot or time travel."
+   }
+  ],
+  "proposed_change": "--- a/schemas/event_v3.json\n+++ b/schemas/event_v3.json\n@@ proposed revert, not applied @@\n-    \"scanned_at\": {\"type\": \"timestamp\"},\n+    \"scan_ts\": {\"type\": \"timestamp\"},",
+  "note": "Proposals for an engineer. Nothing here has been applied."
+ },
+ "missing_evidence": [],
+ "safety": {
+  "instruction_like_records": [],
+  "instruction_like_total": 0,
+  "masked_values": {
+   "EMAIL": 8,
+   "PERSON": 7
+  },
+  "unreadable_files": []
+ },
+ "verification": {
+  "claims_checked": 11,
+  "claims_removed": []
+ },
+ "evidence": [
+  {
+   "id": "E28",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-23T11:30:00Z",
+   "component": "scan-ingest-api",
+   "source": "changes/commits.json:7",
+   "text": "sha=d6089065c3; deployed_at=2026-11-23T11:30:00Z; service=scan-ingest-api; author.name=<PERSON#5>; author.email=<EMAIL#5>; message=Align event naming: rename field scan_ts to scanned_at; files=schemas/event_v3.json; diff=--- a/schemas/event_v3.json\n+++ b/schemas/event_v3.json\n@@\n-    \"scan_ts\": {\"type\": \"timestamp\"},\n+    \"scanned_at\": {\"type\": \"timestamp\"},",
+   "sha256_16": "6d639778c4e460b3"
+  },
+  {
+   "id": "E19",
+   "type": "record",
+   "kind": "run",
+   "time": "2026-11-23T12:20:27Z",
+   "component": "build-shipment-facts",
+   "source": "telemetry/runs.jsonl:303",
+   "text": "run_id=run-0cd9e2f6; pipeline=build-shipment-facts; start=2026-11-23T12:20:27Z; end=2026-11-23T12:22:41Z; state=failed; rows_written=0; attempt=3; error=Query error: Unrecognized name: scan_ts; Did you mean scanned_at? at [14:9]",
+   "sha256_16": "72bfb76e9cf16a5e"
+  },
+  {
+   "id": "E16",
+   "type": "record",
+   "kind": "log",
+   "time": "2026-11-23T12:21:50Z",
+   "component": "build-shipment-facts",
+   "source": "telemetry/logs.jsonl:553",
+   "text": "Query error: Unrecognized name: scan_ts; Did you mean scanned_at? at [14:9]",
+   "sha256_16": "7de421d3a83c3b7d"
+  },
+  {
+   "id": "E29",
+   "type": "record",
+   "kind": "schema",
+   "time": "2026-11-23T11:33:00Z",
+   "component": "raw.scan_events",
+   "source": "changes/schema_history.json:3",
+   "text": "table=raw.scan_events; timestamp=2026-11-23T11:33:00Z; version=4; columns=tracking_id STRING, scanned_at TIMESTAMP, hub_code STRING, payload JSON",
+   "sha256_16": "6063805edfd8393e"
+  },
+  {
+   "id": "E6",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-23T12:00:00Z",
+   "component": "eta-serving-api",
+   "source": "telemetry/metrics.csv (183 points)",
+   "text": "eta-serving-api feature_age_minutes rose to 195 in the hour from 2026-11-23T14:00:00Z, when about 14.76 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "eta-serving-api",
+    "metric": "feature_age_minutes"
+   }
+  },
+  {
+   "id": "E3",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-23T12:00:00Z",
+   "component": "build-shipment-facts",
+   "source": "telemetry/metrics.csv (183 points)",
+   "text": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 11,937 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 25, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "build-shipment-facts",
+    "metric": "rows_written"
+   }
+  },
+  {
+   "id": "E4",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-23T12:00:00Z",
+   "component": "core.shipment_facts",
+   "source": "telemetry/metrics.csv (183 points)",
+   "text": "core.shipment_facts freshness_minutes rose to 193 in the hour from 2026-11-23T14:00:00Z, when about 11.21 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "core.shipment_facts",
+    "metric": "freshness_minutes"
+   }
+  },
+  {
+   "id": "E2",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-23T12:00:00Z",
+   "component": "build-eta-features",
+   "source": "telemetry/metrics.csv (183 points)",
+   "text": "build-eta-features rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 10,744 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 25, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "build-eta-features",
+    "metric": "rows_written"
+   }
+  },
+  {
+   "id": "E7",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-23T12:00:00Z",
+   "component": "mart.eta_features",
+   "source": "telemetry/metrics.csv (183 points)",
+   "text": "mart.eta_features freshness_minutes rose to 192 in the hour from 2026-11-23T14:00:00Z, when about 10.46 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "mart.eta_features",
+    "metric": "freshness_minutes"
+   }
+  },
+  {
+   "id": "E25",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-23T06:04:00Z",
+   "component": "eta-serving-api",
+   "source": "changes/commits.json:4",
+   "text": "sha=68a29a0d34; deployed_at=2026-11-23T06:04:00Z; service=eta-serving-api; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Fix typo in dashboard tile; files=eta-serving-api/dashboards/tile.json; diff=--- a/eta-serving-api/dashboards/tile.json\n+++ b/eta-serving-api/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\"",
+   "sha256_16": "de058e4e49e7f252"
+  },
+  {
+   "id": "E26",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-23T06:58:00Z",
+   "component": "scan-ingest-api",
+   "source": "changes/commits.json:5",
+   "text": "sha=ef56e64dc3; deployed_at=2026-11-23T06:58:00Z; service=scan-ingest-api; author.name=<PERSON#2>; author.email=<EMAIL#2>; message=Update runbook link in header comment; files=scan-ingest-api/README.md; diff=--- a/scan-ingest-api/README.md\n+++ b/scan-ingest-api/README.md\n@@\n-see wiki/old\n+see wiki/new",
+   "sha256_16": "4f6c948782b846a5"
+  },
+  {
+   "id": "E27",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-23T10:45:00Z",
+   "component": "build-hub-throughput",
+   "source": "changes/commits.json:6",
+   "text": "sha=2e8d28a790; deployed_at=2026-11-23T10:45:00Z; service=build-hub-throughput; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Raise log retention to 45 days; files=build-hub-throughput/deploy/logging.yaml; diff=--- a/build-hub-throughput/deploy/logging.yaml\n+++ b/build-hub-throughput/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45",
+   "sha256_16": "a4276ab299a1c5c9"
+  },
+  {
+   "id": "E1",
+   "type": "record",
+   "kind": "doc",
+   "time": "2026-11-23T15:02:00Z",
+   "component": "eta-serving-api",
+   "source": "signal.json:1",
+   "text": "eta-serving-api feature_age_minutes is 195.4, above the alert threshold of 76.59",
+   "sha256_16": "1582220bfe109342"
+  },
+  {
+   "id": "E22",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-21T02:17:00Z",
+   "component": "scan-ingest-api",
+   "source": "changes/commits.json:1",
+   "text": "sha=211670eae6; deployed_at=2026-11-21T02:17:00Z; service=scan-ingest-api; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Add owner to on-call rota file; files=scan-ingest-api/OWNERS; diff=--- a/scan-ingest-api/OWNERS\n+++ b/scan-ingest-api/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
+   "sha256_16": "9b73d180db8167c2"
+  },
+  {
+   "id": "E23",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-22T07:43:00Z",
+   "component": "scan-stream-loader",
+   "source": "changes/commits.json:2",
+   "text": "sha=39c200661f; deployed_at=2026-11-22T07:43:00Z; service=scan-stream-loader; author.name=<PERSON#2>; author.email=<EMAIL#2>; message=Add owner to on-call rota file; files=scan-stream-loader/OWNERS; diff=--- a/scan-stream-loader/OWNERS\n+++ b/scan-stream-loader/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
+   "sha256_16": "2158bb5630f30f76"
+  },
+  {
+   "id": "E24",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-22T22:27:00Z",
+   "component": "load-hub-manifest",
+   "source": "changes/commits.json:3",
+   "text": "sha=f53e9421ce; deployed_at=2026-11-22T22:27:00Z; service=load-hub-manifest; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Add owner to on-call rota file; files=load-hub-manifest/OWNERS; diff=--- a/load-hub-manifest/OWNERS\n+++ b/load-hub-manifest/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
+   "sha256_16": "b4ca9a11ed60b5dc"
+  }
+ ],
+ "provenance": {
+  "engine_version": "1.0.0",
+  "reasoner": {
+   "name": "causal-engine",
+   "model": null
+  },
+  "tool_calls": 10,
+  "evidence_retrieved": 29,
+  "case_fingerprint_sha256": "f4546ac8b4837cda476215340785fd7426652ba27e77dbe2123f244e8c37f2f2"
+ },
+ "package_sha256": "c3dc6ba99e3382c086f5678829854f632d372438c9b9d4e1ce18e9d89eca23a9"
+}

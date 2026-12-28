@@ -1,0 +1,763 @@
+{
+ "schema": "exhibit.approval-package/1",
+ "case_id": "INC-2105",
+ "revision": 1,
+ "approval": {
+  "status": "awaiting_human_decision",
+  "options": [
+   "approve",
+   "reject",
+   "send_back"
+  ],
+  "scope": "Approval records that an engineer accepts this analysis. Exhibit has no code that can carry out a change."
+ },
+ "signal": {
+  "component": "mart.eta_features",
+  "metric": "freshness_minutes",
+  "time": "2026-11-28T09:02:00Z",
+  "message": "mart.eta_features freshness_minutes is 67.74, above the alert threshold of 39.99",
+  "source": "signal.json:1"
+ },
+ "assessment": {
+  "verdict": "real_incident",
+  "severity": "SEV2",
+  "severity_basis": "eta-serving-api is the most critical affected component (critical). 5 components show an effect and 3 more depend on them. No user-facing request failures were observed.",
+  "failure_class": "gcp_service",
+  "failure_class_title": "Cloud service degradation or misconfiguration",
+  "reasons": [
+   {
+    "statement": "mart.eta_features freshness_minutes rose to 67.74 in the hour from 2026-11-28T08:00:00Z, when about 11.39 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 74, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E6",
+      "quote": "mart.eta_features freshness_minutes rose to 67.74 in the hour from 2026-11-28T08:00:00Z, when about 11.39 was expected. It first left its normal range in the hour from 2026-11-28T0"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts run_seconds rose to 968 in the hour from 2026-11-28T08:00:00Z, when about 138 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3",
+      "quote": "build-shipment-facts run_seconds rose to 968 in the hour from 2026-11-28T08:00:00Z, when about 138 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts began logging a new error at 2026-11-28T07:34:50Z: backendError: Error encountered during execution. 503 Service Unavailable. Retrying may solve the problem.",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E12",
+      "quote": "backendError: Error encountered during execution. 503 Service Unavailable. Retrying may solve the problem."
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosis": {
+  "status": "established",
+  "root_cause": {
+   "statement": "Provider degradation of BigQuery caused the trouble at mart.eta_features.",
+   "kind": "inference",
+   "citations": [
+    {
+     "evidence": "E22",
+     "quote": "provider=Google Cloud; product=BigQuery; region=asia-south1; status=SERVICE_DISRUPTION; start=2026-11-28T06:33:00Z; description=Elevated latency and backend errors for BigQuery job"
+    },
+    {
+     "evidence": "E9",
+     "quote": "backendError: Error encountered during execution. 503 Service Unavailable. Retrying may solve the problem."
+    },
+    {
+     "evidence": "E12",
+     "quote": "backendError: Error encountered during execution. 503 Service Unavailable. Retrying may solve the problem."
+    }
+   ]
+  },
+  "component": "build-shipment-facts",
+  "confidence": {
+   "score": 0.95,
+   "level": "high",
+   "basis": [
+    "H1 scores 9.0. The next best rival scores -2.0",
+    "An unknown cause starts at 4.0 and must be beaten",
+    "Limited to 0.95: the score is a ranking aid, not a measured probability"
+   ]
+  },
+  "causal_chain": [
+   {
+    "statement": "Provider degradation of BigQuery at 2026-11-28T06:33:00Z.",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E22",
+      "quote": "provider=Google Cloud; product=BigQuery; region=asia-south1; status=SERVICE_DISRUPTION; start=2026-11-28T06:33:00Z; description=Elevated latency and backend errors for BigQuery job"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts starts to fail at 2026-11-28T07:34:50Z: backendError: Error encountered during execution. 503 Service Unavailable. Retrying may solve the problem.",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E12",
+      "quote": "backendError: Error encountered during execution. 503 Service Unavailable. Retrying may solve the problem."
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts run_seconds rose to 968 in the hour from 2026-11-28T08:00:00Z, when about 138 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3",
+      "quote": "build-shipment-facts run_seconds rose to 968 in the hour from 2026-11-28T08:00:00Z, when about 138 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00"
+     }
+    ]
+   },
+   {
+    "statement": "core.shipment_facts freshness_minutes rose to 66.59 in the hour from 2026-11-28T07:00:00Z, when about 12.66 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 43, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E4",
+      "quote": "core.shipment_facts freshness_minutes rose to 66.59 in the hour from 2026-11-28T07:00:00Z, when about 12.66 was expected. It first left its normal range in the hour from 2026-11-28"
+     }
+    ]
+   },
+   {
+    "statement": "build-eta-features run_seconds rose to 401 in the hour from 2026-11-28T08:00:00Z, when about 60.06 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "build-eta-features run_seconds rose to 401 in the hour from 2026-11-28T08:00:00Z, when about 60.06 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00"
+     }
+    ]
+   },
+   {
+    "statement": "mart.eta_features freshness_minutes rose to 67.74 in the hour from 2026-11-28T08:00:00Z, when about 11.39 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 74, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E6",
+      "quote": "mart.eta_features freshness_minutes rose to 67.74 in the hour from 2026-11-28T08:00:00Z, when about 11.39 was expected. It first left its normal range in the hour from 2026-11-28T0"
+     }
+    ]
+   }
+  ],
+  "hypotheses": [
+   {
+    "id": "H1",
+    "statement": "Provider degradation of BigQuery.",
+    "failure_class": "gcp_service",
+    "score": 9.0,
+    "status": "leading",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "60 min before the first sign",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "first_broken_link",
+      "note": "build-shipment-facts runs on the affected service",
+      "weight": 2.0
+     },
+     "mechanism": {
+      "result": "errors_match",
+      "note": "the errors are the provider's own",
+      "weight": 2.5
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "these errors were never logged before it",
+      "weight": 0.5
+     },
+     "contrast": {
+      "result": "shared_failure",
+      "note": "4 components on the same service degraded together",
+      "weight": 2.0
+     }
+    },
+    "evidence": [
+     "E22",
+     "E9",
+     "E12"
+    ]
+   },
+   {
+    "id": "H2",
+    "statement": "Commit 1fca871cd4 (\"Update runbook link in header comment\") on scan-stream-loader.",
+    "failure_class": null,
+    "score": -2.0,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "58 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "upstream",
+      "note": "scan-stream-loader feeds the first broken link",
+      "weight": 0.5
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E16",
+     "E12"
+    ]
+   },
+   {
+    "id": "H3",
+    "statement": "Commit c294c7e797 (\"Fix typo in dashboard tile\") on scan-stream-loader.",
+    "failure_class": null,
+    "score": -2.0,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "28 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "upstream",
+      "note": "scan-stream-loader feeds the first broken link",
+      "weight": 0.5
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E19",
+     "E12"
+    ]
+   },
+   {
+    "id": "H4",
+    "statement": "Commit 744bac1a84 (\"Add cost-centre label\") on build-hub-throughput.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "14 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-hub-throughput",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E21"
+    ]
+   },
+   {
+    "id": "H5",
+    "statement": "Commit b6f7fb5f69 (\"Add cost-centre label\") on build-eta-features.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "45 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-eta-features",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E18"
+    ]
+   },
+   {
+    "id": "H6",
+    "statement": "Commit e015b48151 (\"Add owner to on-call rota file\") on build-eta-features.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "51 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-eta-features",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E17"
+    ]
+   },
+   {
+    "id": "H7",
+    "statement": "Commit e741ef7b74 (\"Add owner to on-call rota file\") on eta-serving-api.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "27 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of eta-serving-api",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E20"
+    ]
+   }
+  ]
+ },
+ "impact": {
+  "affected": [
+   "build-eta-features",
+   "build-shipment-facts",
+   "core.shipment_facts",
+   "eta-serving-api",
+   "mart.eta_features"
+  ],
+  "at_risk": [
+   "build-hub-throughput",
+   "hub-ops-dashboard",
+   "mart.hub_throughput"
+  ]
+ },
+ "timeline": [
+  {
+   "time": "2026-11-28T06:00:00Z",
+   "event": "build-eta-features: run_seconds leaves its normal range at some point in the hour that starts here",
+   "evidence": "E2"
+  },
+  {
+   "time": "2026-11-28T06:00:00Z",
+   "event": "build-shipment-facts: run_seconds leaves its normal range at some point in the hour that starts here",
+   "evidence": "E3"
+  },
+  {
+   "time": "2026-11-28T06:00:00Z",
+   "event": "core.shipment_facts: freshness_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E4"
+  },
+  {
+   "time": "2026-11-28T06:00:00Z",
+   "event": "eta-serving-api: feature_age_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E5"
+  },
+  {
+   "time": "2026-11-28T06:00:00Z",
+   "event": "mart.eta_features: freshness_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E6"
+  },
+  {
+   "time": "2026-11-28T06:33:00Z",
+   "event": "Provider notice",
+   "evidence": "E22"
+  },
+  {
+   "time": "2026-11-28T07:32:30Z",
+   "event": "build-eta-features logs a new error: backendError: Error encountered during execution. 503 Service Unavailable. Retrying may solve the problem. (4 by the time of the signal)",
+   "evidence": "E9"
+  },
+  {
+   "time": "2026-11-28T07:34:50Z",
+   "event": "build-shipment-facts logs a new error: backendError: Error encountered during execution. 503 Service Unavailable. Retrying may solve the problem. (4 by the time of the signal)",
+   "evidence": "E12"
+  },
+  {
+   "time": "2026-11-28T09:02:00Z",
+   "event": "Signal received",
+   "evidence": "E1"
+  }
+ ],
+ "recommendation": {
+  "actions": [
+   {
+    "title": "Wait for the provider, protect the consumers",
+    "detail": "Do not change build-shipment-facts. Follow the provider incident (the condition in [E22]), lengthen retry backoff, and mark mart.eta_features as stale for its users.",
+    "risk": "The provider sets the recovery time. Moving region mid-incident is riskier than waiting unless the delay breaks a hard deadline.",
+    "impact": "Data arrives late but correct. No repair is needed if loads are idempotent.",
+    "validation": "Provider reports recovery and three runs in a row finish within their normal duration.",
+    "rollback": "Restore the usual retry settings."
+   },
+   {
+    "title": "Catch up after recovery",
+    "detail": "Re-run missed windows of the affected jobs in dependency order.",
+    "risk": "Everyone catches up at once after an outage. Stagger the runs.",
+    "impact": "Closes the remaining gap at mart.eta_features.",
+    "validation": "No missing hours, and freshness back in its normal range.",
+    "rollback": "Stop the catch-up. Finished partitions stay valid."
+   }
+  ],
+  "proposed_change": null,
+  "note": "Proposals for an engineer. Nothing here has been applied."
+ },
+ "missing_evidence": [],
+ "safety": {
+  "instruction_like_records": [],
+  "instruction_like_total": 0,
+  "masked_values": {
+   "EMAIL": 7,
+   "PERSON": 6
+  },
+  "unreadable_files": []
+ },
+ "verification": {
+  "claims_checked": 10,
+  "claims_removed": []
+ },
+ "evidence": [
+  {
+   "id": "E22",
+   "type": "record",
+   "kind": "status",
+   "time": "2026-11-28T06:33:00Z",
+   "component": null,
+   "source": "context/status_page.json:2",
+   "text": "provider=Google Cloud; product=BigQuery; region=asia-south1; status=SERVICE_DISRUPTION; start=2026-11-28T06:33:00Z; description=Elevated latency and backend errors for BigQuery jobs in asia-south1. Engineering is investigating.",
+   "sha256_16": "3890d92613956f86"
+  },
+  {
+   "id": "E9",
+   "type": "record",
+   "kind": "log",
+   "time": "2026-11-28T07:32:30Z",
+   "component": "build-eta-features",
+   "source": "telemetry/logs.jsonl:505",
+   "text": "backendError: Error encountered during execution. 503 Service Unavailable. Retrying may solve the problem.",
+   "sha256_16": "ea16941a0cd2954a"
+  },
+  {
+   "id": "E12",
+   "type": "record",
+   "kind": "log",
+   "time": "2026-11-28T07:34:50Z",
+   "component": "build-shipment-facts",
+   "source": "telemetry/logs.jsonl:507",
+   "text": "backendError: Error encountered during execution. 503 Service Unavailable. Retrying may solve the problem.",
+   "sha256_16": "ea16941a0cd2954a"
+  },
+  {
+   "id": "E6",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-28T06:00:00Z",
+   "component": "mart.eta_features",
+   "source": "telemetry/metrics.csv (177 points)",
+   "text": "mart.eta_features freshness_minutes rose to 67.74 in the hour from 2026-11-28T08:00:00Z, when about 11.39 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 74, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "mart.eta_features",
+    "metric": "freshness_minutes"
+   }
+  },
+  {
+   "id": "E3",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-28T06:00:00Z",
+   "component": "build-shipment-facts",
+   "source": "telemetry/metrics.csv (177 points)",
+   "text": "build-shipment-facts run_seconds rose to 968 in the hour from 2026-11-28T08:00:00Z, when about 138 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "build-shipment-facts",
+    "metric": "run_seconds"
+   }
+  },
+  {
+   "id": "E4",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-28T06:00:00Z",
+   "component": "core.shipment_facts",
+   "source": "telemetry/metrics.csv (177 points)",
+   "text": "core.shipment_facts freshness_minutes rose to 66.59 in the hour from 2026-11-28T07:00:00Z, when about 12.66 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 43, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "core.shipment_facts",
+    "metric": "freshness_minutes"
+   }
+  },
+  {
+   "id": "E2",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-28T06:00:00Z",
+   "component": "build-eta-features",
+   "source": "telemetry/metrics.csv (177 points)",
+   "text": "build-eta-features run_seconds rose to 401 in the hour from 2026-11-28T08:00:00Z, when about 60.06 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "build-eta-features",
+    "metric": "run_seconds"
+   }
+  },
+  {
+   "id": "E5",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-28T06:00:00Z",
+   "component": "eta-serving-api",
+   "source": "telemetry/metrics.csv (177 points)",
+   "text": "eta-serving-api feature_age_minutes rose to 72.28 in the hour from 2026-11-28T08:00:00Z, when about 14.91 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 43, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "eta-serving-api",
+    "metric": "feature_age_minutes"
+   }
+  },
+  {
+   "id": "E1",
+   "type": "record",
+   "kind": "doc",
+   "time": "2026-11-28T09:02:00Z",
+   "component": "mart.eta_features",
+   "source": "signal.json:1",
+   "text": "mart.eta_features freshness_minutes is 67.74, above the alert threshold of 39.99",
+   "sha256_16": "7b13315d091e6278"
+  },
+  {
+   "id": "E16",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-25T22:02:00Z",
+   "component": "scan-stream-loader",
+   "source": "changes/commits.json:1",
+   "text": "sha=1fca871cd4; deployed_at=2026-11-25T22:02:00Z; service=scan-stream-loader; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Update runbook link in header comment; files=scan-stream-loader/README.md; diff=--- a/scan-stream-loader/README.md\n+++ b/scan-stream-loader/README.md\n@@\n-see wiki/old\n+see wiki/new",
+   "sha256_16": "1cf9d9b5c5034a86"
+  },
+  {
+   "id": "E19",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-27T03:27:00Z",
+   "component": "scan-stream-loader",
+   "source": "changes/commits.json:4",
+   "text": "sha=c294c7e797; deployed_at=2026-11-27T03:27:00Z; service=scan-stream-loader; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Fix typo in dashboard tile; files=scan-stream-loader/dashboards/tile.json; diff=--- a/scan-stream-loader/dashboards/tile.json\n+++ b/scan-stream-loader/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\"",
+   "sha256_16": "9229e12602c5a0d4"
+  },
+  {
+   "id": "E21",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-27T16:32:00Z",
+   "component": "build-hub-throughput",
+   "source": "changes/commits.json:6",
+   "text": "sha=744bac1a84; deployed_at=2026-11-27T16:32:00Z; service=build-hub-throughput; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Add cost-centre label; files=build-hub-throughput/deploy/labels.yaml; diff=--- a/build-hub-throughput/deploy/labels.yaml\n+++ b/build-hub-throughput/deploy/labels.yaml\n@@\n-team: data\n+team: data\n+cost_centre: 4410",
+   "sha256_16": "82d9c0faafe9348f"
+  },
+  {
+   "id": "E18",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-26T10:19:00Z",
+   "component": "build-eta-features",
+   "source": "changes/commits.json:3",
+   "text": "sha=b6f7fb5f69; deployed_at=2026-11-26T10:19:00Z; service=build-eta-features; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Add cost-centre label; files=build-eta-features/deploy/labels.yaml; diff=--- a/build-eta-features/deploy/labels.yaml\n+++ b/build-eta-features/deploy/labels.yaml\n@@\n-team: data\n+team: data\n+cost_centre: 4410",
+   "sha256_16": "5408fac38e13f84c"
+  },
+  {
+   "id": "E17",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-26T03:58:00Z",
+   "component": "build-eta-features",
+   "source": "changes/commits.json:2",
+   "text": "sha=e015b48151; deployed_at=2026-11-26T03:58:00Z; service=build-eta-features; author.name=<PERSON#2>; author.email=<EMAIL#2>; message=Add owner to on-call rota file; files=build-eta-features/OWNERS; diff=--- a/build-eta-features/OWNERS\n+++ b/build-eta-features/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
+   "sha256_16": "7feb2f916bac261d"
+  },
+  {
+   "id": "E20",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-27T03:38:00Z",
+   "component": "eta-serving-api",
+   "source": "changes/commits.json:5",
+   "text": "sha=e741ef7b74; deployed_at=2026-11-27T03:38:00Z; service=eta-serving-api; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Add owner to on-call rota file; files=eta-serving-api/OWNERS; diff=--- a/eta-serving-api/OWNERS\n+++ b/eta-serving-api/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
+   "sha256_16": "d161c8eb395523d4"
+  }
+ ],
+ "provenance": {
+  "engine_version": "1.0.0",
+  "reasoner": {
+   "name": "causal-engine",
+   "model": null
+  },
+  "tool_calls": 10,
+  "evidence_retrieved": 22,
+  "case_fingerprint_sha256": "b4cf951b84cb71878e4687d387405cc38063ae5c5dc27303c7a61f436d84c387"
+ },
+ "package_sha256": "8c6b76f1cb2c4d69b643d072419c458f166f52cf146ec0d8975f48de226423ea"
+}

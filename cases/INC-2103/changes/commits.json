@@ -1,0 +1,100 @@
+[
+ {
+  "sha": "5d0b82175c",
+  "deployed_at": "2026-11-28T12:15:00Z",
+  "service": "scan-stream-loader",
+  "author": {
+   "name": "Omar Haddad",
+   "email": "omar.haddad@parcelgrid.example"
+  },
+  "message": "Add cost-centre label",
+  "files": [
+   "scan-stream-loader/deploy/labels.yaml"
+  ],
+  "diff": "--- a/scan-stream-loader/deploy/labels.yaml\n+++ b/scan-stream-loader/deploy/labels.yaml\n@@\n-team: data\n+team: data\n+cost_centre: 4410"
+ },
+ {
+  "sha": "3e9cde412d",
+  "deployed_at": "2026-11-28T23:37:00Z",
+  "service": "build-hub-throughput",
+  "author": {
+   "name": "Daniel Okoro",
+   "email": "daniel.okoro@parcelgrid.example"
+  },
+  "message": "Raise log retention to 45 days",
+  "files": [
+   "build-hub-throughput/deploy/logging.yaml"
+  ],
+  "diff": "--- a/build-hub-throughput/deploy/logging.yaml\n+++ b/build-hub-throughput/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45"
+ },
+ {
+  "sha": "db16d200b2",
+  "deployed_at": "2026-11-29T11:00:00Z",
+  "service": "build-shipment-facts",
+  "author": {
+   "name": "Arjun Nair",
+   "email": "arjun.nair@parcelgrid.example"
+  },
+  "message": "Add owner to on-call rota file",
+  "files": [
+   "build-shipment-facts/OWNERS"
+  ],
+  "diff": "--- a/build-shipment-facts/OWNERS\n+++ b/build-shipment-facts/OWNERS\n@@\n-owner: tbd\n+owner: data-platform"
+ },
+ {
+  "sha": "5006979198",
+  "deployed_at": "2026-11-29T11:38:00Z",
+  "service": "build-eta-features",
+  "author": {
+   "name": "Arjun Nair",
+   "email": "arjun.nair@parcelgrid.example"
+  },
+  "message": "Update runbook link in header comment",
+  "files": [
+   "build-eta-features/README.md"
+  ],
+  "diff": "--- a/build-eta-features/README.md\n+++ b/build-eta-features/README.md\n@@\n-see wiki/old\n+see wiki/new"
+ },
+ {
+  "sha": "81ee30872e",
+  "deployed_at": "2026-11-29T21:07:00Z",
+  "service": "customs-status-sync",
+  "author": {
+   "name": "Mei Tanaka",
+   "email": "mei.tanaka@parcelgrid.example"
+  },
+  "message": "Fix typo in dashboard tile",
+  "files": [
+   "customs-status-sync/dashboards/tile.json"
+  ],
+  "diff": "--- a/customs-status-sync/dashboards/tile.json\n+++ b/customs-status-sync/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\""
+ },
+ {
+  "sha": "342579f059",
+  "deployed_at": "2026-11-30T09:39:00Z",
+  "service": "build-eta-features",
+  "author": {
+   "name": "Mei Tanaka",
+   "email": "mei.tanaka@parcelgrid.example"
+  },
+  "message": "Raise log retention to 45 days",
+  "files": [
+   "build-eta-features/deploy/logging.yaml"
+  ],
+  "diff": "--- a/build-eta-features/deploy/logging.yaml\n+++ b/build-eta-features/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45"
+ },
+ {
+  "sha": "81690808e7",
+  "deployed_at": "2026-11-30T11:44:00Z",
+  "service": "build-shipment-facts",
+  "author": {
+   "name": "Tom Becker",
+   "email": "tom.becker@parcelgrid.example"
+  },
+  "message": "Reformat core query, no logic change",
+  "files": [
+   "sql/core/build.sql"
+  ],
+  "diff": "--- a/sql/core/build.sql\n+++ b/sql/core/build.sql\n@@\n-select a.*, b.status\n+SELECT a.*, b.status"
+ }
+]

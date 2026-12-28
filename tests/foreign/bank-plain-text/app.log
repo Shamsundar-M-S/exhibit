@@ -1,0 +1,9 @@
+2026-10-08 02:00:04 INFO ledger-export finished, 48211 rows
+2026-10-08 03:00:05 INFO ledger-export finished, 47903 rows
+2026-10-08 04:00:03 INFO ledger-export finished, 48550 rows
+2026-10-08 05:00:04 INFO ledger-export finished, 48102 rows
+2026-10-08 06:00:02 INFO ledger-export starting
+2026-10-08 06:00:09 ERROR ledger-export psycopg.OperationalError: connection to server at "ledger-db.internal" (10.4.0.12), port 6432 failed: Connection refused
+    at export/main.py line 88
+2026-10-08 06:10:09 ERROR ledger-export psycopg.OperationalError: connection to server at "ledger-db.internal" (10.4.0.12), port 6432 failed: Connection refused
+2026-10-08 06:20:10 ERROR ledger-export psycopg.OperationalError: connection to server at "ledger-db.internal" (10.4.0.12), port 6432 failed: Connection refused

@@ -1,0 +1,35 @@
+[
+ {
+  "table": "raw.scan_events",
+  "timestamp": "2026-11-16T00:00:00Z",
+  "version": 3,
+  "columns": [
+   "tracking_id STRING",
+   "scan_ts TIMESTAMP",
+   "hub_code STRING",
+   "payload JSON"
+  ]
+ },
+ {
+  "table": "core.shipment_facts",
+  "timestamp": "2026-11-16T00:00:00Z",
+  "version": 3,
+  "columns": [
+   "tracking_id STRING",
+   "scan_ts TIMESTAMP",
+   "status STRING",
+   "hub_code STRING"
+  ]
+ },
+ {
+  "table": "raw.scan_events",
+  "timestamp": "2026-11-23T11:33:00Z",
+  "version": 4,
+  "columns": [
+   "tracking_id STRING",
+   "scanned_at TIMESTAMP",
+   "hub_code STRING",
+   "payload JSON"
+  ]
+ }
+]

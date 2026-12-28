@@ -1,0 +1,10 @@
+{
+ "alert_id": "ALR-55590",
+ "timestamp": "2026-11-30T14:02:00Z",
+ "source": "Cloud Monitoring",
+ "component": "mart.eta_features",
+ "metric": "freshness_minutes",
+ "observed_value": 131.8174,
+ "threshold": 60.154,
+ "message": "mart.eta_features freshness_minutes is 131.8, above the alert threshold of 60.15"
+}

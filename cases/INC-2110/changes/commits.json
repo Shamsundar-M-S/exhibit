@@ -1,0 +1,86 @@
+[
+ {
+  "sha": "bf5f950221",
+  "deployed_at": "2026-11-25T07:23:00Z",
+  "service": "eta-serving-api",
+  "author": {
+   "name": "Tom Becker",
+   "email": "tom.becker@parcelgrid.example"
+  },
+  "message": "Add cost-centre label",
+  "files": [
+   "eta-serving-api/deploy/labels.yaml"
+  ],
+  "diff": "--- a/eta-serving-api/deploy/labels.yaml\n+++ b/eta-serving-api/deploy/labels.yaml\n@@\n-team: data\n+team: data\n+cost_centre: 4410"
+ },
+ {
+  "sha": "8cc7d2cd0e",
+  "deployed_at": "2026-11-25T08:46:00Z",
+  "service": "build-eta-features",
+  "author": {
+   "name": "Arjun Nair",
+   "email": "arjun.nair@parcelgrid.example"
+  },
+  "message": "Update runbook link in header comment",
+  "files": [
+   "build-eta-features/README.md"
+  ],
+  "diff": "--- a/build-eta-features/README.md\n+++ b/build-eta-features/README.md\n@@\n-see wiki/old\n+see wiki/new"
+ },
+ {
+  "sha": "79f6ae2865",
+  "deployed_at": "2026-11-25T13:03:00Z",
+  "service": "load-hub-manifest",
+  "author": {
+   "name": "Daniel Okoro",
+   "email": "daniel.okoro@parcelgrid.example"
+  },
+  "message": "Update runbook link in header comment",
+  "files": [
+   "load-hub-manifest/README.md"
+  ],
+  "diff": "--- a/load-hub-manifest/README.md\n+++ b/load-hub-manifest/README.md\n@@\n-see wiki/old\n+see wiki/new"
+ },
+ {
+  "sha": "0bb0841d58",
+  "deployed_at": "2026-11-26T06:33:00Z",
+  "service": "scan-stream-loader",
+  "author": {
+   "name": "Daniel Okoro",
+   "email": "daniel.okoro@parcelgrid.example"
+  },
+  "message": "Add owner to on-call rota file",
+  "files": [
+   "scan-stream-loader/OWNERS"
+  ],
+  "diff": "--- a/scan-stream-loader/OWNERS\n+++ b/scan-stream-loader/OWNERS\n@@\n-owner: tbd\n+owner: data-platform"
+ },
+ {
+  "sha": "fa7cd62de9",
+  "deployed_at": "2026-11-26T17:04:00Z",
+  "service": "build-eta-features",
+  "author": {
+   "name": "Arjun Nair",
+   "email": "arjun.nair@parcelgrid.example"
+  },
+  "message": "Fix typo in dashboard tile",
+  "files": [
+   "build-eta-features/dashboards/tile.json"
+  ],
+  "diff": "--- a/build-eta-features/dashboards/tile.json\n+++ b/build-eta-features/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\""
+ },
+ {
+  "sha": "e3e456e424",
+  "deployed_at": "2026-11-27T06:24:00Z",
+  "service": "eta-serving-api",
+  "author": {
+   "name": "Sofia Almeida",
+   "email": "sofia.almeida@parcelgrid.example"
+  },
+  "message": "Tighten latency alert policy",
+  "files": [
+   "monitoring/eta-serving-api-latency.yaml"
+  ],
+  "diff": "--- a/monitoring/eta-serving-api-latency.yaml\n+++ b/monitoring/eta-serving-api-latency.yaml\n@@\n-threshold_ms: 400\n+threshold_ms: 110"
+ }
+]

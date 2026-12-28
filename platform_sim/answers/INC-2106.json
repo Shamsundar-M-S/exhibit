@@ -1,0 +1,12 @@
+{
+ "fault": "worker_downsized",
+ "seed": 67,
+ "names": "parcel",
+ "verdict": "real_incident",
+ "failure_class": "infra_config",
+ "component": "scan-stream-loader",
+ "cause_refs": [
+  "13827e3499"
+ ],
+ "explanation": "Workers were cut to a size that cannot hold the stream in memory."
+}

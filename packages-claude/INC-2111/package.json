@@ -1,0 +1,447 @@
+{
+ "schema": "exhibit.approval-package/1",
+ "case_id": "INC-2111",
+ "revision": 1,
+ "approval": {
+  "status": "awaiting_human_decision",
+  "options": [
+   "approve",
+   "reject",
+   "send_back"
+  ],
+  "scope": "Approval records that an engineer accepts this analysis. Exhibit has no code that can carry out a change."
+ },
+ "signal": {
+  "component": "eta-serving-api",
+  "metric": "p95_latency_ms",
+  "time": "2026-11-09T15:02:00Z",
+  "message": "eta-serving-api p95_latency_ms is 392.4, above the alert threshold of 294.5",
+  "source": "signal.json:1"
+ },
+ "assessment": {
+  "verdict": "real_incident",
+  "severity": "SEV2",
+  "severity_basis": "eta-serving-api is the most critical affected component (critical). 1 component shows an effect and 0 more depend on it. No user-facing request failures were observed.",
+  "failure_class": null,
+  "failure_class_title": null,
+  "reasons": [
+   {
+    "statement": "The latency rise is real: p95 reached 392 ms when about 120 was expected.",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "p95_latency_ms rose to 392 in the hour from 2026-11-09T14:00:00Z, when about 120 was expected"
+     }
+    ]
+   },
+   {
+    "statement": "Request volume is normal, so a traffic surge does not explain it.",
+    "citations": [
+     {
+      "evidence": "E35",
+      "quote": "inside its normal range (expected about 5,131, deviation score 0.0)"
+     }
+    ]
+   },
+   {
+    "statement": "The error rate is normal, so requests are slower but are not failing more often.",
+    "citations": [
+     {
+      "evidence": "E36",
+      "quote": "inside its normal range (expected about 0.001622, deviation score 1.2)"
+     }
+    ]
+   },
+   {
+    "statement": "The upstream feature build was still succeeding after the latency rose.",
+    "citations": [
+     {
+      "evidence": "E44",
+      "quote": "state=success; rows_written=10402; attempt=1"
+     },
+     {
+      "evidence": "E43",
+      "quote": "state=success; rows_written=10347; attempt=1"
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosis": {
+  "status": "not_established",
+  "root_cause": {
+   "statement": "Not established. The two leading suspects are the serving runtime image update and the keepalive reduction, both on eta-serving-api. The evidence does not show which one, or whether both together, caused the slowdown.",
+   "citations": [
+    {
+     "evidence": "E14",
+     "quote": "+image: serving:4.12.0"
+    },
+    {
+     "evidence": "E15",
+     "quote": "+keepalive_seconds: 20"
+    }
+   ]
+  },
+  "component": "eta-serving-api",
+  "confidence": {
+   "score": 0.45,
+   "level": "low",
+   "basis": [
+    "Raises: the latency jump is far outside its baseline and begins in the first full hour after two changes to the same service",
+    "Raises: traffic, error rate, and upstream feature builds show no matching problem",
+    "Limits: the image update and the keepalive change landed too close together for hourly metrics to separate them",
+    "Limits: eta-serving-api logs are silent from before both changes, so no error or log line ties either one to the latency"
+   ]
+  },
+  "causal_chain": [
+   {
+    "statement": "Suspect 1: the serving image moved from 4.11.2 to 4.12.0, deployed at 2026-11-09T12:43:00Z.",
+    "citations": [
+     {
+      "evidence": "E14",
+      "quote": "deployed_at=2026-11-09T12:43:00Z"
+     },
+     {
+      "evidence": "E14",
+      "quote": "-image: serving:4.11.2\n+image: serving:4.12.0"
+     }
+    ]
+   },
+   {
+    "statement": "Suspect 2: keepalive was cut from 75 to 20 seconds, deployed at 2026-11-09T12:50:00Z.",
+    "citations": [
+     {
+      "evidence": "E15",
+      "quote": "deployed_at=2026-11-09T12:50:00Z"
+     },
+     {
+      "evidence": "E15",
+      "quote": "-keepalive_seconds: 75\n+keepalive_seconds: 20"
+     }
+    ]
+   },
+   {
+    "statement": "p95 latency first left its normal range in the hour from 2026-11-09T13:00:00Z, after both changes.",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "It first left its normal range in the hour from 2026-11-09T13:00:00Z"
+     }
+    ]
+   },
+   {
+    "statement": "The alert reported p95 latency of 392.4 against a threshold of 294.5.",
+    "citations": [
+     {
+      "evidence": "E1",
+      "quote": "p95_latency_ms is 392.4, above the alert threshold of 294.5"
+     }
+    ]
+   }
+  ],
+  "hypotheses": [
+   {
+    "id": "H1",
+    "statement": "The serving runtime image update made request handling slower.",
+    "failure_class": "app_defect",
+    "status": "possible",
+    "why": "Right service and right timing, but no log, profile or release note links the new image to latency. It would be refuted if latency stays high on the old image with the new keepalive.",
+    "evidence": [
+     "E14",
+     "E2"
+    ]
+   },
+   {
+    "id": "H2",
+    "statement": "The shorter keepalive causes more connections to be reopened, adding setup time to requests.",
+    "failure_class": "infra_config",
+    "status": "possible",
+    "why": "Right service and right timing, with a plausible mechanism, but no connection or handshake data was found. It would be refuted if latency stays high with the old keepalive on the new image.",
+    "evidence": [
+     "E15",
+     "E2"
+    ]
+   },
+   {
+    "id": "H3",
+    "statement": "The two changes cause the slowdown only in combination.",
+    "failure_class": null,
+    "status": "possible",
+    "why": "Both were deployed before the first abnormal hour, and no data shows either running alone for long enough to judge.",
+    "evidence": [
+     "E14",
+     "E15",
+     "E2"
+    ]
+   },
+   {
+    "id": "H4",
+    "statement": "A traffic surge overloaded the service.",
+    "failure_class": null,
+    "status": "refuted",
+    "why": "Request count matches the expected value for the hour.",
+    "evidence": [
+     "E35"
+    ]
+   },
+   {
+    "id": "H5",
+    "statement": "Late or failed upstream feature data slowed the service.",
+    "failure_class": "pipeline",
+    "status": "unlikely",
+    "why": "Feature builds succeeded with row counts similar to earlier runs, and no upstream metric was flagged as abnormal.",
+    "evidence": [
+     "E43",
+     "E44",
+     "E45",
+     "E38"
+    ]
+   }
+  ]
+ },
+ "impact": {
+  "affected": [
+   "eta-serving-api"
+  ],
+  "at_risk": []
+ },
+ "timeline": [
+  {
+   "time": "2026-11-09T12:43:00Z",
+   "event": "Commit f5699b700d (\"Update serving runtime image\") on eta-serving-api",
+   "evidence": "E14"
+  },
+  {
+   "time": "2026-11-09T12:50:00Z",
+   "event": "Commit dd5b6b1cee (\"Tune request handling\") on eta-serving-api",
+   "evidence": "E15"
+  },
+  {
+   "time": "2026-11-09T13:00:00Z",
+   "event": "eta-serving-api: p95_latency_ms leaves its normal range during this hour",
+   "evidence": "E2"
+  },
+  {
+   "time": "2026-11-09T15:02:00Z",
+   "event": "Signal received",
+   "evidence": "E1"
+  }
+ ],
+ "recommendation": {
+  "actions": [
+   {
+    "title": "Compare the two changes using existing telemetry",
+    "detail": "Propose pulling per-minute latency by revision, connection metrics and traces for the period around both deployments, before changing anything if impact allows.",
+    "risk": "None to the service; read-only.",
+    "impact": "May identify the cause without a production test.",
+    "validation": "Latency steps up on one specific revision, or connection setup time rises after the keepalive change.",
+    "rollback": "Not needed."
+   },
+   {
+    "title": "Test each change separately with a small traffic split",
+    "detail": "Propose two Cloud Run test revisions: one with the new image and keepalive 75, the other with image 4.11.2 and keepalive 20. Send each a small, equal share of traffic and compare p95.",
+    "risk": "A small share of live requests reaches test revisions. Confirm first that 4.11.2 is still compatible with the current configuration.",
+    "impact": "Separates the two suspects and also shows if only the combination is slow.",
+    "validation": "The revision that returns to about 120 ms identifies which reverted setting matters. If both recover, suspect the combination. If neither does, each change may be harmful alone or the cause may be elsewhere.",
+    "rollback": "Send all traffic back to the current revision."
+   },
+   {
+    "title": "If users are being hurt now, revert both changes together",
+    "detail": "Propose restoring image 4.11.2 and keepalive 75, then reintroducing the changes one at a time.",
+    "risk": "Loses any fixes in 4.12.0 and does not by itself show which change was responsible.",
+    "impact": "Likely the quickest mitigation if either change is the cause.",
+    "validation": "p95 falls below the 294.5 threshold and returns to about 120 ms, with a normal error rate. If it does not, look beyond these two changes.",
+    "rollback": "Redeploy the current image and keepalive setting."
+   },
+   {
+    "title": "Find out why eta-serving-api logs stopped",
+    "detail": "Propose checking the log sink, exclusion filters, log level and service output from 08:15 UTC onward.",
+    "risk": "None for the check itself.",
+    "impact": "Restores evidence needed for this case and later ones.",
+    "validation": "Hourly summary lines appear again.",
+    "rollback": "Not needed for a read-only check."
+   }
+  ],
+  "proposed_change": null,
+  "note": "Proposals for an engineer. Nothing here has been applied."
+ },
+ "missing_evidence": [
+  {
+   "missing": "Per-minute p95 latency from 12:40 to 13:10 UTC, split by Cloud Run revision",
+   "why_it_matters": "It could show whether latency rose after the image update or only after the keepalive change. Hourly points cannot.",
+   "evidence": null
+  },
+  {
+   "missing": "eta-serving-api logs after 2026-11-09T08:15:34Z",
+   "why_it_matters": "The service went silent before either change, so startup warnings or slow-request messages may be missing. The silence also needs its own explanation.",
+   "evidence": null
+  },
+  {
+   "missing": "New-connection rate, connection reuse and TLS handshake time",
+   "why_it_matters": "A rise after the keepalive change would support that suspect. No rise would weaken it.",
+   "evidence": null
+  },
+  {
+   "missing": "Request traces, CPU, memory, instance count and cold starts by revision",
+   "why_it_matters": "These would show whether time is spent in the runtime, in connection setup or waiting on a dependency.",
+   "evidence": null
+  },
+  {
+   "missing": "Release notes for serving 4.12.0",
+   "why_it_matters": "A changed default or known regression could tie the image to the latency.",
+   "evidence": null
+  }
+ ],
+ "second_opinion": {
+  "by": "causal-engine",
+  "agrees": true,
+  "verdict": "real_incident",
+  "failure_class": null,
+  "component": "eta-serving-api",
+  "statement": "Root cause not established. The leading candidate is: Commit f5699b700d (\"Update serving runtime image\") on eta-serving-api.",
+  "tool_calls": 10
+ },
+ "safety": {
+  "instruction_like_records": [],
+  "instruction_like_total": 0,
+  "masked_values": {
+   "EMAIL": 8,
+   "PERSON": 7
+  },
+  "unreadable_files": []
+ },
+ "verification": {
+  "claims_checked": 9,
+  "claims_removed": []
+ },
+ "evidence": [
+  {
+   "id": "E14",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-09T12:43:00Z",
+   "component": "eta-serving-api",
+   "source": "changes/commits.json:6",
+   "text": "sha=f5699b700d; deployed_at=2026-11-09T12:43:00Z; service=eta-serving-api; author.name=<PERSON#1>; author.email=<EMAIL#1>; message=Update serving runtime image; files=deploy/eta-serving-api.yaml; diff=--- a/deploy/eta-serving-api.yaml\n+++ b/deploy/eta-serving-api.yaml\n@@\n-image: serving:4.11.2\n+image: serving:4.12.0",
+   "sha256_16": "4c72736e518a7db2"
+  },
+  {
+   "id": "E15",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-09T12:50:00Z",
+   "component": "eta-serving-api",
+   "source": "changes/commits.json:7",
+   "text": "sha=dd5b6b1cee; deployed_at=2026-11-09T12:50:00Z; service=eta-serving-api; author.name=<PERSON#4>; author.email=<EMAIL#4>; message=Tune request handling; files=config/eta-serving-api.yaml; diff=--- a/config/eta-serving-api.yaml\n+++ b/config/eta-serving-api.yaml\n@@\n-keepalive_seconds: 75\n+keepalive_seconds: 20",
+   "sha256_16": "874f49b902d44635"
+  },
+  {
+   "id": "E2",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-09T13:00:00Z",
+   "component": "eta-serving-api",
+   "source": "telemetry/metrics.csv (183 points)",
+   "text": "eta-serving-api p95_latency_ms rose to 392 in the hour from 2026-11-09T14:00:00Z, when about 120 was expected. It first left its normal range in the hour from 2026-11-09T13:00:00Z (deviation score 48, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "eta-serving-api",
+    "metric": "p95_latency_ms"
+   }
+  },
+  {
+   "id": "E35",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-09T14:00:00Z",
+   "component": "eta-serving-api",
+   "source": "telemetry/metrics.csv (183 points)",
+   "text": "eta-serving-api request_count is 5,134 at 2026-11-09T14:00:00Z, inside its normal range (expected about 5,131, deviation score 0.0)",
+   "recipe": {
+    "tool": "shift",
+    "component": "eta-serving-api",
+    "metric": "request_count"
+   }
+  },
+  {
+   "id": "E36",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-09T14:00:00Z",
+   "component": "eta-serving-api",
+   "source": "telemetry/metrics.csv (183 points)",
+   "text": "eta-serving-api error_rate is 0.001206 at 2026-11-09T14:00:00Z, inside its normal range (expected about 0.001622, deviation score 1.2)",
+   "recipe": {
+    "tool": "shift",
+    "component": "eta-serving-api",
+    "metric": "error_rate"
+   }
+  },
+  {
+   "id": "E44",
+   "type": "record",
+   "kind": "run",
+   "time": "2026-11-09T13:24:16Z",
+   "component": "build-eta-features",
+   "source": "telemetry/runs.jsonl:309",
+   "text": "run_id=run-90ec26f3; pipeline=build-eta-features; start=2026-11-09T13:24:16Z; end=2026-11-09T13:26:16Z; state=success; rows_written=10402; attempt=1",
+   "sha256_16": "be97f16125c82614"
+  },
+  {
+   "id": "E43",
+   "type": "record",
+   "kind": "run",
+   "time": "2026-11-09T14:26:13Z",
+   "component": "build-eta-features",
+   "source": "telemetry/runs.jsonl:314",
+   "text": "run_id=run-e29b90ee; pipeline=build-eta-features; start=2026-11-09T14:26:13Z; end=2026-11-09T14:27:37Z; state=success; rows_written=10347; attempt=1",
+   "sha256_16": "72d30c429b513958"
+  },
+  {
+   "id": "E1",
+   "type": "record",
+   "kind": "doc",
+   "time": "2026-11-09T15:02:00Z",
+   "component": "eta-serving-api",
+   "source": "signal.json:1",
+   "text": "eta-serving-api p95_latency_ms is 392.4, above the alert threshold of 294.5",
+   "sha256_16": "f71d022e44bb233c"
+  },
+  {
+   "id": "E45",
+   "type": "record",
+   "kind": "run",
+   "time": "2026-11-09T12:25:14Z",
+   "component": "build-eta-features",
+   "source": "telemetry/runs.jsonl:304",
+   "text": "run_id=run-e61dd960; pipeline=build-eta-features; start=2026-11-09T12:25:14Z; end=2026-11-09T12:27:12Z; state=success; rows_written=10725; attempt=1",
+   "sha256_16": "2b557f198963a4b6"
+  },
+  {
+   "id": "E38",
+   "type": "record",
+   "kind": "metric",
+   "time": "2026-11-09T14:00:00Z",
+   "component": "mart.eta_features",
+   "source": "telemetry/metrics.csv:7498",
+   "text": "timestamp=2026-11-09T14:00:00Z; component=mart.eta_features; metric=freshness_minutes; value=13.867",
+   "sha256_16": "25dbbd51f6655e08"
+  }
+ ],
+ "provenance": {
+  "engine_version": "1.0.0",
+  "reasoner": {
+   "name": "claude-code",
+   "model": "claude-opus-5-6",
+   "settings": {
+    "effort": "medium",
+    "built_in_tools": "none"
+   }
+  },
+  "tool_calls": 36,
+  "tool_calls_second_opinion": 10,
+  "evidence_retrieved": 57,
+  "case_fingerprint_sha256": "4284f7910a969eecce539009ba62ab21b6d5ebb2585b648b0ad5be440389d8c7"
+ },
+ "package_sha256": "fb77a8a1a76c0e5fdd25ad40afbfc7f03d8b60140f2e0563e8622bb913f0daa6"
+}

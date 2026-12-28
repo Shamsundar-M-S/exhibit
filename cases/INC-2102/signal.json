@@ -1,0 +1,10 @@
+{
+ "alert_id": "ALR-19803",
+ "timestamp": "2026-12-03T09:02:00Z",
+ "source": "Cloud Monitoring",
+ "component": "mart.hub_throughput",
+ "metric": "volume_total",
+ "observed_value": 15953.7298,
+ "threshold": 12954.1728,
+ "message": "mart.hub_throughput volume_total is 1.595e+04, above the alert threshold of 1.295e+04"
+}

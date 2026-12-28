@@ -1,0 +1,1 @@
+{"alert": "orders_daily merge_orders failed 4 times", "timestamp": "2026-12-03T09:00:00.000Z", "policy": "Airflow task failure"}

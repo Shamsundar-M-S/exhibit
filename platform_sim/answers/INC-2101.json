@@ -1,0 +1,12 @@
+{
+ "fault": "schema_rename",
+ "seed": 11,
+ "names": "parcel",
+ "verdict": "real_incident",
+ "failure_class": "schema_contract",
+ "component": "scan-ingest-api",
+ "cause_refs": [
+  "d6089065c3"
+ ],
+ "explanation": "Producer renamed a field that the core SQL still reads."
+}

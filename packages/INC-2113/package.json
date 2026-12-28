@@ -1,0 +1,702 @@
+{
+ "schema": "exhibit.approval-package/1",
+ "case_id": "INC-2113",
+ "revision": 1,
+ "approval": {
+  "status": "awaiting_human_decision",
+  "options": [
+   "approve",
+   "reject",
+   "send_back"
+  ],
+  "scope": "Approval records that an engineer accepts this analysis. Exhibit has no code that can carry out a change."
+ },
+ "signal": {
+  "component": "hub-ops-dashboard",
+  "metric": "data_age_minutes",
+  "time": "2026-11-19T12:02:00Z",
+  "message": "hub-ops-dashboard data_age_minutes is 202, above the alert threshold of 91.64",
+  "source": "signal.json:1"
+ },
+ "assessment": {
+  "verdict": "real_incident",
+  "severity": "SEV3",
+  "severity_basis": "build-shipment-facts is the most critical affected component (high). 4 components show an effect and 4 more depend on them.",
+  "failure_class": "pipeline",
+  "failure_class_title": "Data pipeline failure",
+  "reasons": [
+   {
+    "statement": "hub-ops-dashboard data_age_minutes rose to 202 in the hour from 2026-11-19T11:00:00Z, when about 17.79 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E5",
+      "quote": "hub-ops-dashboard data_age_minutes rose to 202 in the hour from 2026-11-19T11:00:00Z, when about 17.79 was expected. It first left its normal range in the hour from 2026-11-19T09:0"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-19T10:00:00Z, when about 10,858 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 25, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-19T10:00:00Z, when about 10,858 was expected. It first left its normal range in the hour from 2026-11-19T09:00:"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts began logging a new error at 2026-11-19T09:19:41Z: run failed: no open slots in pool warehouse_pool; task timed out",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E18",
+      "quote": "run_id=run-28d71adc; pipeline=build-shipment-facts; start=2026-11-19T09:19:41Z; end=2026-11-19T09:20:55Z; state=failed; rows_written=0; attempt=3; error=no open slots in pool wareh"
+     }
+    ]
+   }
+  ]
+ },
+ "diagnosis": {
+  "status": "established",
+  "root_cause": {
+   "statement": "Administrative action composer.dagRuns.trigger on build-shipment-facts caused the trouble at hub-ops-dashboard.",
+   "kind": "inference",
+   "citations": [
+    {
+     "evidence": "E21",
+     "quote": "insertId=4e84d410b8; timestamp=2026-11-19T08:31:00Z; protoPayload.methodName=composer.dagRuns.trigger; protoPayload.resourceName=projects/parcelgrid-data-prod/dags/build-shipment-f"
+    },
+    {
+     "evidence": "E18",
+     "quote": "run_id=run-28d71adc; pipeline=build-shipment-facts; start=2026-11-19T09:19:41Z; end=2026-11-19T09:20:55Z; state=failed; rows_written=0; attempt=3; error=no open slots in pool wareh"
+    },
+    {
+     "evidence": "E15",
+     "quote": "Task build-shipment-facts queued for 51 min: no open slots in pool warehouse_pool (40 of 40 used)"
+    }
+   ]
+  },
+  "component": "build-shipment-facts",
+  "confidence": {
+   "score": 0.95,
+   "level": "high",
+   "basis": [
+    "H1 scores 12.5. The next best rival scores -2.0",
+    "An unknown cause starts at 4.0 and must be beaten",
+    "Limited to 0.95: the score is a ranking aid, not a measured probability"
+   ]
+  },
+  "causal_chain": [
+   {
+    "statement": "Administrative action composer.dagRuns.trigger on build-shipment-facts at 2026-11-19T08:31:00Z.",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E21",
+      "quote": "insertId=4e84d410b8; timestamp=2026-11-19T08:31:00Z; protoPayload.methodName=composer.dagRuns.trigger; protoPayload.resourceName=projects/parcelgrid-data-prod/dags/build-shipment-f"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts starts to fail at 2026-11-19T09:23:58Z: Task build-shipment-facts queued for 51 min: no open slots in pool warehouse_pool (40 of 40 used)",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E15",
+      "quote": "Task build-shipment-facts queued for 51 min: no open slots in pool warehouse_pool (40 of 40 used)"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-19T10:00:00Z, when about 10,858 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 25, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2",
+      "quote": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-19T10:00:00Z, when about 10,858 was expected. It first left its normal range in the hour from 2026-11-19T09:00:"
+     }
+    ]
+   },
+   {
+    "statement": "core.shipment_facts freshness_minutes rose to 193 in the hour from 2026-11-19T11:00:00Z, when about 12.24 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3",
+      "quote": "core.shipment_facts freshness_minutes rose to 193 in the hour from 2026-11-19T11:00:00Z, when about 12.24 was expected. It first left its normal range in the hour from 2026-11-19T0"
+     }
+    ]
+   },
+   {
+    "statement": "mart.hub_throughput freshness_minutes rose to 196 in the hour from 2026-11-19T11:00:00Z, when about 11.76 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E6",
+      "quote": "mart.hub_throughput freshness_minutes rose to 196 in the hour from 2026-11-19T11:00:00Z, when about 11.76 was expected. It first left its normal range in the hour from 2026-11-19T0"
+     }
+    ]
+   },
+   {
+    "statement": "hub-ops-dashboard data_age_minutes rose to 202 in the hour from 2026-11-19T11:00:00Z, when about 17.79 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E5",
+      "quote": "hub-ops-dashboard data_age_minutes rose to 202 in the hour from 2026-11-19T11:00:00Z, when about 17.79 was expected. It first left its normal range in the hour from 2026-11-19T09:0"
+     }
+    ]
+   }
+  ],
+  "hypotheses": [
+   {
+    "id": "H1",
+    "statement": "Administrative action composer.dagRuns.trigger on build-shipment-facts.",
+    "failure_class": "pipeline",
+    "score": 12.5,
+    "status": "leading",
+    "tests": {
+     "timing": {
+      "result": "close",
+      "note": "49 min before the first sign",
+      "weight": 2.0
+     },
+     "position": {
+      "result": "first_broken_link",
+      "note": "build-shipment-facts is where trouble first appears",
+      "weight": 2.0
+     },
+     "mechanism": {
+      "result": "errors_match",
+      "note": "the failure is a data pipeline failure error",
+      "weight": 2.5
+     },
+     "specific_link": {
+      "result": "named",
+      "note": "the failure mentions 'warehouse_pool', which this change touched",
+      "weight": 3.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "harmful",
+      "note": "it introduced 'backfill'",
+      "weight": 2.0
+     },
+     "contrast": {
+      "result": "inputs_normal",
+      "note": "inputs to build-shipment-facts are normal",
+      "weight": 0.5
+     }
+    },
+    "evidence": [
+     "E21",
+     "E18",
+     "E15"
+    ]
+   },
+   {
+    "id": "H2",
+    "statement": "Commit 2e6d2f24dc (\"Fix typo in dashboard tile\") on customs-status-sync.",
+    "failure_class": null,
+    "score": -2.0,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "24 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "upstream",
+      "note": "customs-status-sync feeds the first broken link",
+      "weight": 0.5
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E24",
+     "E18",
+     "E15"
+    ]
+   },
+   {
+    "id": "H3",
+    "statement": "Commit 3b357ef671 (\"Raise log retention to 45 days\") on scan-ingest-api.",
+    "failure_class": null,
+    "score": -2.0,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "28 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "upstream",
+      "note": "scan-ingest-api feeds the first broken link",
+      "weight": 0.5
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E23",
+     "E18",
+     "E15"
+    ]
+   },
+   {
+    "id": "H4",
+    "statement": "Commit b48219136b (\"Fix typo in dashboard tile\") on customs-status-sync.",
+    "failure_class": null,
+    "score": -2.0,
+    "status": "unlikely",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "20 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "upstream",
+      "note": "customs-status-sync feeds the first broken link",
+      "weight": 0.5
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "new",
+      "note": "the error was never logged before it",
+      "weight": 0.5
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E25",
+     "E18",
+     "E15"
+    ]
+   },
+   {
+    "id": "H5",
+    "statement": "Commit c65fa05e90 (\"Add owner to on-call rota file\") on build-eta-features.",
+    "failure_class": null,
+    "score": -8.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "same_day",
+      "note": "10 h before the first sign",
+      "weight": 1.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-eta-features",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E26"
+    ]
+   },
+   {
+    "id": "H6",
+    "statement": "Commit d20f8d2425 (\"Fix typo in dashboard tile\") on load-hub-manifest.",
+    "failure_class": null,
+    "score": -9.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "46 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "unconnected",
+      "note": "refuted: load-hub-manifest has no path to the failure",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     }
+    },
+    "evidence": [
+     "E22"
+    ]
+   }
+  ]
+ },
+ "impact": {
+  "affected": [
+   "build-shipment-facts",
+   "core.shipment_facts",
+   "hub-ops-dashboard",
+   "mart.hub_throughput"
+  ],
+  "at_risk": [
+   "build-eta-features",
+   "build-hub-throughput",
+   "eta-serving-api",
+   "mart.eta_features"
+  ]
+ },
+ "timeline": [
+  {
+   "time": "2026-11-19T08:31:00Z",
+   "event": "Administrative action composer.dagRuns.trigger on build-shipment-facts",
+   "evidence": "E21"
+  },
+  {
+   "time": "2026-11-19T09:00:00Z",
+   "event": "build-shipment-facts: rows_written leaves its normal range at some point in the hour that starts here",
+   "evidence": "E2"
+  },
+  {
+   "time": "2026-11-19T09:00:00Z",
+   "event": "core.shipment_facts: freshness_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E3"
+  },
+  {
+   "time": "2026-11-19T09:00:00Z",
+   "event": "hub-ops-dashboard: data_age_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E5"
+  },
+  {
+   "time": "2026-11-19T09:00:00Z",
+   "event": "mart.hub_throughput: freshness_minutes leaves its normal range at some point in the hour that starts here",
+   "evidence": "E6"
+  },
+  {
+   "time": "2026-11-19T09:19:41Z",
+   "event": "build-shipment-facts logs a new error: run failed: no open slots in pool warehouse_pool; task timed out (3 by the time of the signal)",
+   "evidence": "E18"
+  },
+  {
+   "time": "2026-11-19T09:23:58Z",
+   "event": "build-shipment-facts logs a new error: Task build-shipment-facts queued for 51 min: no open slots in pool warehouse_pool (40 of 40 used) (9 by the time of the signal)",
+   "evidence": "E15"
+  },
+  {
+   "time": "2026-11-19T12:02:00Z",
+   "event": "Signal received",
+   "evidence": "E1"
+  }
+ ],
+ "recommendation": {
+  "actions": [
+   {
+    "title": "Free the blocked schedule",
+    "detail": "Pause or throttle what administrative action composer.dagRuns.trigger [E21] started so that scheduled runs of build-shipment-facts get their slots back.",
+    "risk": "A stopped backfill leaves a partly filled range. Record where it stopped.",
+    "impact": "Scheduled runs resume and hub-ops-dashboard catches up within a few cycles.",
+    "validation": "Queue time returns to baseline and the next two scheduled runs finish on time.",
+    "rollback": "Resume the paused work from the recorded point."
+   },
+   {
+    "title": "Separate bulk work from scheduled work",
+    "detail": "Give backfills their own pool with a small limit and a lower priority.",
+    "risk": "Backfills take longer.",
+    "impact": "Stops the same contention from returning.",
+    "validation": "Start a small test backfill and confirm that scheduled queue time does not move.",
+    "rollback": "Remove the extra pool."
+   }
+  ],
+  "proposed_change": null,
+  "note": "Proposals for an engineer. Nothing here has been applied."
+ },
+ "missing_evidence": [
+  {
+   "missing": "An abnormal metric at build-hub-throughput",
+   "evidence": null,
+   "why_it_matters": "The metrics supplied for this step stay normal, so its part in the chain is inferred from the dependency map."
+  }
+ ],
+ "safety": {
+  "instruction_like_records": [],
+  "instruction_like_total": 0,
+  "masked_values": {
+   "EMAIL": 7,
+   "PERSON": 5
+  },
+  "unreadable_files": []
+ },
+ "verification": {
+  "claims_checked": 10,
+  "claims_removed": []
+ },
+ "evidence": [
+  {
+   "id": "E21",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-19T08:31:00Z",
+   "component": "build-shipment-facts",
+   "source": "changes/audit_log.jsonl:1",
+   "text": "insertId=4e84d410b8; timestamp=2026-11-19T08:31:00Z; protoPayload.methodName=composer.dagRuns.trigger; protoPayload.resourceName=projects/parcelgrid-data-prod/dags/build-shipment-facts; protoPayload.authenticationInfo.principalEmail=<EMAIL#1>; protoPayload.request.run_type=backfill; protoPayload.request.range=2026-07-01/2026-10-31; protoPayload.request.parallel_runs=40; protoPayload.request.pool=warehouse_pool",
+   "sha256_16": "89cc8ebff7b77ec8"
+  },
+  {
+   "id": "E18",
+   "type": "record",
+   "kind": "run",
+   "time": "2026-11-19T09:19:41Z",
+   "component": "build-shipment-facts",
+   "source": "telemetry/runs.jsonl:288",
+   "text": "run_id=run-28d71adc; pipeline=build-shipment-facts; start=2026-11-19T09:19:41Z; end=2026-11-19T09:20:55Z; state=failed; rows_written=0; attempt=3; error=no open slots in pool warehouse_pool; task timed out",
+   "sha256_16": "9aab772d5f86e27c"
+  },
+  {
+   "id": "E15",
+   "type": "record",
+   "kind": "log",
+   "time": "2026-11-19T09:23:58Z",
+   "component": "build-shipment-facts",
+   "source": "telemetry/logs.jsonl:526",
+   "text": "Task build-shipment-facts queued for 51 min: no open slots in pool warehouse_pool (40 of 40 used)",
+   "sha256_16": "0244c1f4944dbadc"
+  },
+  {
+   "id": "E5",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-19T09:00:00Z",
+   "component": "hub-ops-dashboard",
+   "source": "telemetry/metrics.csv (180 points)",
+   "text": "hub-ops-dashboard data_age_minutes rose to 202 in the hour from 2026-11-19T11:00:00Z, when about 17.79 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "hub-ops-dashboard",
+    "metric": "data_age_minutes"
+   }
+  },
+  {
+   "id": "E2",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-19T09:00:00Z",
+   "component": "build-shipment-facts",
+   "source": "telemetry/metrics.csv (180 points)",
+   "text": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-19T10:00:00Z, when about 10,858 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 25, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "build-shipment-facts",
+    "metric": "rows_written"
+   }
+  },
+  {
+   "id": "E3",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-19T09:00:00Z",
+   "component": "core.shipment_facts",
+   "source": "telemetry/metrics.csv (180 points)",
+   "text": "core.shipment_facts freshness_minutes rose to 193 in the hour from 2026-11-19T11:00:00Z, when about 12.24 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "core.shipment_facts",
+    "metric": "freshness_minutes"
+   }
+  },
+  {
+   "id": "E6",
+   "type": "computed",
+   "kind": "shift",
+   "time": "2026-11-19T09:00:00Z",
+   "component": "mart.hub_throughput",
+   "source": "telemetry/metrics.csv (180 points)",
+   "text": "mart.hub_throughput freshness_minutes rose to 196 in the hour from 2026-11-19T11:00:00Z, when about 11.76 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6)",
+   "recipe": {
+    "tool": "shift",
+    "component": "mart.hub_throughput",
+    "metric": "freshness_minutes"
+   }
+  },
+  {
+   "id": "E1",
+   "type": "record",
+   "kind": "doc",
+   "time": "2026-11-19T12:02:00Z",
+   "component": "hub-ops-dashboard",
+   "source": "signal.json:1",
+   "text": "hub-ops-dashboard data_age_minutes is 202, above the alert threshold of 91.64",
+   "sha256_16": "b5ca876de509e8c4"
+  },
+  {
+   "id": "E24",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-18T09:09:00Z",
+   "component": "customs-status-sync",
+   "source": "changes/commits.json:3",
+   "text": "sha=2e6d2f24dc; deployed_at=2026-11-18T09:09:00Z; service=customs-status-sync; author.name=<PERSON#3>; author.email=<EMAIL#4>; message=Fix typo in dashboard tile; files=customs-status-sync/dashboards/tile.json; diff=--- a/customs-status-sync/dashboards/tile.json\n+++ b/customs-status-sync/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\"",
+   "sha256_16": "ba2c21d5af74ce51"
+  },
+  {
+   "id": "E23",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-18T05:27:00Z",
+   "component": "scan-ingest-api",
+   "source": "changes/commits.json:2",
+   "text": "sha=3b357ef671; deployed_at=2026-11-18T05:27:00Z; service=scan-ingest-api; author.name=<PERSON#2>; author.email=<EMAIL#3>; message=Raise log retention to 45 days; files=scan-ingest-api/deploy/logging.yaml; diff=--- a/scan-ingest-api/deploy/logging.yaml\n+++ b/scan-ingest-api/deploy/logging.yaml\n@@\n-retention_days: 30\n+retention_days: 45",
+   "sha256_16": "a0357067dffad762"
+  },
+  {
+   "id": "E25",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-18T12:57:00Z",
+   "component": "customs-status-sync",
+   "source": "changes/commits.json:4",
+   "text": "sha=b48219136b; deployed_at=2026-11-18T12:57:00Z; service=customs-status-sync; author.name=<PERSON#4>; author.email=<EMAIL#1>; message=Fix typo in dashboard tile; files=customs-status-sync/dashboards/tile.json; diff=--- a/customs-status-sync/dashboards/tile.json\n+++ b/customs-status-sync/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\"",
+   "sha256_16": "238396d6dc1d60b9"
+  },
+  {
+   "id": "E26",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-18T23:46:00Z",
+   "component": "build-eta-features",
+   "source": "changes/commits.json:5",
+   "text": "sha=c65fa05e90; deployed_at=2026-11-18T23:46:00Z; service=build-eta-features; author.name=<PERSON#5>; author.email=<EMAIL#5>; message=Add owner to on-call rota file; files=build-eta-features/OWNERS; diff=--- a/build-eta-features/OWNERS\n+++ b/build-eta-features/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
+   "sha256_16": "acb80c1475c18f6a"
+  },
+  {
+   "id": "E22",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-17T12:14:00Z",
+   "component": "load-hub-manifest",
+   "source": "changes/commits.json:1",
+   "text": "sha=d20f8d2425; deployed_at=2026-11-17T12:14:00Z; service=load-hub-manifest; author.name=<PERSON#1>; author.email=<EMAIL#2>; message=Fix typo in dashboard tile; files=load-hub-manifest/dashboards/tile.json; diff=--- a/load-hub-manifest/dashboards/tile.json\n+++ b/load-hub-manifest/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\"",
+   "sha256_16": "547d383690a77121"
+  }
+ ],
+ "provenance": {
+  "engine_version": "1.0.0",
+  "reasoner": {
+   "name": "causal-engine",
+   "model": null
+  },
+  "tool_calls": 10,
+  "evidence_retrieved": 26,
+  "case_fingerprint_sha256": "6a2ad2e5807cdd1dda0b589ad96f8400a4f72876bd4e788fd40e36e57a850ee3"
+ },
+ "package_sha256": "6f8ce6de0f2b4220c67bc210aedbc2dcfa66c070297399b3c4ecccf9cf1c0853"
+}

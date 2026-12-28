@@ -1,0 +1,100 @@
+[
+ {
+  "sha": "2336a941e3",
+  "deployed_at": "2026-11-07T06:37:00Z",
+  "service": "build-hub-throughput",
+  "author": {
+   "name": "Arjun Nair",
+   "email": "arjun.nair@parcelgrid.example"
+  },
+  "message": "Add cost-centre label",
+  "files": [
+   "build-hub-throughput/deploy/labels.yaml"
+  ],
+  "diff": "--- a/build-hub-throughput/deploy/labels.yaml\n+++ b/build-hub-throughput/deploy/labels.yaml\n@@\n-team: data\n+team: data\n+cost_centre: 4410"
+ },
+ {
+  "sha": "6601e51944",
+  "deployed_at": "2026-11-07T14:18:00Z",
+  "service": "build-shipment-facts",
+  "author": {
+   "name": "Priya Raman",
+   "email": "priya.raman@parcelgrid.example"
+  },
+  "message": "Fix typo in dashboard tile",
+  "files": [
+   "build-shipment-facts/dashboards/tile.json"
+  ],
+  "diff": "--- a/build-shipment-facts/dashboards/tile.json\n+++ b/build-shipment-facts/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\""
+ },
+ {
+  "sha": "63489b7245",
+  "deployed_at": "2026-11-08T04:33:00Z",
+  "service": "load-hub-manifest",
+  "author": {
+   "name": "Arjun Nair",
+   "email": "arjun.nair@parcelgrid.example"
+  },
+  "message": "Add owner to on-call rota file",
+  "files": [
+   "load-hub-manifest/OWNERS"
+  ],
+  "diff": "--- a/load-hub-manifest/OWNERS\n+++ b/load-hub-manifest/OWNERS\n@@\n-owner: tbd\n+owner: data-platform"
+ },
+ {
+  "sha": "c91b578fe5",
+  "deployed_at": "2026-11-08T04:57:00Z",
+  "service": "load-hub-manifest",
+  "author": {
+   "name": "Sofia Almeida",
+   "email": "sofia.almeida@parcelgrid.example"
+  },
+  "message": "Fix typo in dashboard tile",
+  "files": [
+   "load-hub-manifest/dashboards/tile.json"
+  ],
+  "diff": "--- a/load-hub-manifest/dashboards/tile.json\n+++ b/load-hub-manifest/dashboards/tile.json\n@@\n-\"title\": \"Thoughput\"\n+\"title\": \"Throughput\""
+ },
+ {
+  "sha": "d02949f99d",
+  "deployed_at": "2026-11-08T20:34:00Z",
+  "service": "build-eta-features",
+  "author": {
+   "name": "Tom Becker",
+   "email": "tom.becker@parcelgrid.example"
+  },
+  "message": "Add owner to on-call rota file",
+  "files": [
+   "build-eta-features/OWNERS"
+  ],
+  "diff": "--- a/build-eta-features/OWNERS\n+++ b/build-eta-features/OWNERS\n@@\n-owner: tbd\n+owner: data-platform"
+ },
+ {
+  "sha": "f5699b700d",
+  "deployed_at": "2026-11-09T12:43:00Z",
+  "service": "eta-serving-api",
+  "author": {
+   "name": "Arjun Nair",
+   "email": "arjun.nair@parcelgrid.example"
+  },
+  "message": "Update serving runtime image",
+  "files": [
+   "deploy/eta-serving-api.yaml"
+  ],
+  "diff": "--- a/deploy/eta-serving-api.yaml\n+++ b/deploy/eta-serving-api.yaml\n@@\n-image: serving:4.11.2\n+image: serving:4.12.0"
+ },
+ {
+  "sha": "dd5b6b1cee",
+  "deployed_at": "2026-11-09T12:50:00Z",
+  "service": "eta-serving-api",
+  "author": {
+   "name": "Tom Becker",
+   "email": "tom.becker@parcelgrid.example"
+  },
+  "message": "Tune request handling",
+  "files": [
+   "config/eta-serving-api.yaml"
+  ],
+  "diff": "--- a/config/eta-serving-api.yaml\n+++ b/config/eta-serving-api.yaml\n@@\n-keepalive_seconds: 75\n+keepalive_seconds: 20"
+ }
+]

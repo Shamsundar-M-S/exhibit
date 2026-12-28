@@ -1,0 +1,182 @@
+{
+ "nodes": [
+  {
+   "name": "scan-ingest-api",
+   "type": "cloud_run_service",
+   "product": "Cloud Run",
+   "criticality": "high"
+  },
+  {
+   "name": "scan-events",
+   "type": "pubsub_topic",
+   "product": "Pub/Sub",
+   "criticality": "high"
+  },
+  {
+   "name": "scan-stream-loader",
+   "type": "dataflow_job",
+   "product": "Dataflow",
+   "criticality": "high"
+  },
+  {
+   "name": "raw.scan_events",
+   "type": "bigquery_table",
+   "product": "BigQuery",
+   "criticality": "medium"
+  },
+  {
+   "name": "customs-partner-api",
+   "type": "external_api",
+   "product": "External",
+   "criticality": "medium"
+  },
+  {
+   "name": "customs-status-sync",
+   "type": "composer_task",
+   "product": "Composer",
+   "criticality": "medium"
+  },
+  {
+   "name": "raw.customs_status",
+   "type": "bigquery_table",
+   "product": "BigQuery",
+   "criticality": "medium"
+  },
+  {
+   "name": "hub-manifest-drop",
+   "type": "gcs_bucket",
+   "product": "Cloud Storage",
+   "criticality": "medium"
+  },
+  {
+   "name": "load-hub-manifest",
+   "type": "composer_task",
+   "product": "Composer",
+   "criticality": "medium"
+  },
+  {
+   "name": "raw.hub_manifest",
+   "type": "bigquery_table",
+   "product": "BigQuery",
+   "criticality": "medium"
+  },
+  {
+   "name": "build-shipment-facts",
+   "type": "bigquery_job",
+   "product": "BigQuery",
+   "criticality": "high"
+  },
+  {
+   "name": "core.shipment_facts",
+   "type": "bigquery_table",
+   "product": "BigQuery",
+   "criticality": "high"
+  },
+  {
+   "name": "build-eta-features",
+   "type": "bigquery_job",
+   "product": "BigQuery",
+   "criticality": "high"
+  },
+  {
+   "name": "mart.eta_features",
+   "type": "bigquery_table",
+   "product": "BigQuery",
+   "criticality": "high"
+  },
+  {
+   "name": "eta-serving-api",
+   "type": "cloud_run_service",
+   "product": "Cloud Run",
+   "criticality": "critical"
+  },
+  {
+   "name": "build-hub-throughput",
+   "type": "bigquery_job",
+   "product": "BigQuery",
+   "criticality": "medium"
+  },
+  {
+   "name": "mart.hub_throughput",
+   "type": "bigquery_table",
+   "product": "BigQuery",
+   "criticality": "medium"
+  },
+  {
+   "name": "hub-ops-dashboard",
+   "type": "dashboard",
+   "product": "Looker",
+   "criticality": "medium"
+  }
+ ],
+ "edges": [
+  {
+   "from": "scan-ingest-api",
+   "to": "scan-events"
+  },
+  {
+   "from": "scan-events",
+   "to": "scan-stream-loader"
+  },
+  {
+   "from": "scan-stream-loader",
+   "to": "raw.scan_events"
+  },
+  {
+   "from": "customs-partner-api",
+   "to": "customs-status-sync"
+  },
+  {
+   "from": "customs-status-sync",
+   "to": "raw.customs_status"
+  },
+  {
+   "from": "hub-manifest-drop",
+   "to": "load-hub-manifest"
+  },
+  {
+   "from": "load-hub-manifest",
+   "to": "raw.hub_manifest"
+  },
+  {
+   "from": "raw.scan_events",
+   "to": "build-shipment-facts"
+  },
+  {
+   "from": "raw.customs_status",
+   "to": "build-shipment-facts"
+  },
+  {
+   "from": "build-shipment-facts",
+   "to": "core.shipment_facts"
+  },
+  {
+   "from": "core.shipment_facts",
+   "to": "build-eta-features"
+  },
+  {
+   "from": "build-eta-features",
+   "to": "mart.eta_features"
+  },
+  {
+   "from": "mart.eta_features",
+   "to": "eta-serving-api"
+  },
+  {
+   "from": "core.shipment_facts",
+   "to": "build-hub-throughput"
+  },
+  {
+   "from": "raw.hub_manifest",
+   "to": "build-hub-throughput"
+  },
+  {
+   "from": "build-hub-throughput",
+   "to": "mart.hub_throughput"
+  },
+  {
+   "from": "mart.hub_throughput",
+   "to": "hub-ops-dashboard"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+commit 9ab31c77d2e14f0c8a5b
+Author: Priya N <priya@acme.example>
+Date:   Thu Dec 03 07:00:00 2026 +0000
+
+    orders loader: keep order_total as text to preserve trailing zeros
+
+diff --git a/loaders/orders.py b/loaders/orders.py
+--- a/loaders/orders.py
++++ b/loaders/orders.py
+@@ -20,7 +20,7 @@
+-    "order_total": bigquery.SchemaField("order_total", "NUMERIC"),
++    "order_total": bigquery.SchemaField("order_total", "STRING"),
+
+commit 1c0ffee0aa11bb22cc33
+Author: Sam <sam@acme.example>
+Date:   Thu Dec 03 00:00:00 2026 +0000
+
+    README: fix typo
+
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1 +1 @@
+-teh
++the
