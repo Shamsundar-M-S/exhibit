@@ -733,7 +733,7 @@ class Engine:
         for l in self.locus:                                   # a silent step between two sick ones is part of the route
             for c in affected:
                 role.update({p: "between" for p in self.case.path(l, c) if p not in role or role[p] == "at_risk"})
-        edges = [[a, b] for a in role for b in self.case.down.get(a, ()) if b in role]
+        edges = [[a, b] for a in role for b in sorted(self.case.down.get(a, ())) if b in role]
         return {"nodes": [{"name": c, "role": r, "evidence": seen.get(c)} for c, r in role.items()], "edges": edges} if edges else {}
 
     def _timeline(self, main: list[str]) -> list[dict]:

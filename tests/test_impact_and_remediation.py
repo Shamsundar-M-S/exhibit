@@ -146,3 +146,15 @@ def test_what_if_changes_the_answer_and_nothing_else(case_copy, tmp_path, capsys
     for bad in ("E999", "nonsense", "doc"):
         with pytest.raises(ValueError):
             what_if(c, p, [bad])
+
+
+def test_the_same_case_gives_the_same_package_in_every_process(tmp_path):
+    """Python orders sets differently in each process, and none of that may reach a package."""
+    import os
+    import sys
+    made = []
+    for seed in ("1", "2", "3"):
+        subprocess.run([sys.executable, "-m", "exhibit", "--out", str(tmp_path / seed), "investigate", str(ROOT / "cases/INC-2101"), "--quiet"],
+                       cwd=ROOT, env={**os.environ, "PYTHONHASHSEED": seed}, check=True, capture_output=True)
+        made.append((tmp_path / seed / "INC-2101/package.json").read_bytes())
+    assert made[0] == made[1] == made[2]
