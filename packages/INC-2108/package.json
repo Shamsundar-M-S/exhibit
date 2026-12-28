@@ -21,7 +21,7 @@
  "assessment": {
   "verdict": "real_incident",
   "severity": "SEV4",
-  "severity_basis": "load-hub-manifest is the most critical affected component (medium). 3 components show an effect and 2 more depend on them.",
+  "severity_basis": "load-hub-manifest is the most critical affected component (medium). 3 components show an effect and 2 more depend on them. The first sign came 1 h 35 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.",
   "failure_class": "data_quality",
   "failure_class_title": "Data quality or unexpected source data",
   "reasons": [
@@ -406,7 +406,74 @@
   "at_risk": [
    "build-hub-throughput",
    "hub-ops-dashboard"
-  ]
+  ],
+  "measured": [
+   {
+    "statement": "mart.hub_throughput unassigned_share rose to 0.3851 in the hour from 2026-11-24T11:00:00Z, when about 0.004083 was expected. It first left its normal range in the hour from 2026-11-24T10:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2"
+     }
+    ]
+   },
+   {
+    "statement": "raw.hub_manifest null_rate rose to 0.3853 in the hour from 2026-11-24T11:00:00Z, when about 0.004757 was expected. It first left its normal range in the hour from 2026-11-24T10:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3"
+     }
+    ]
+   }
+  ],
+  "dependency_map": {
+   "nodes": [
+    {
+     "name": "build-hub-throughput",
+     "role": "between",
+     "evidence": null
+    },
+    {
+     "name": "hub-ops-dashboard",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "load-hub-manifest",
+     "role": "start",
+     "evidence": "E13"
+    },
+    {
+     "name": "mart.hub_throughput",
+     "role": "affected",
+     "evidence": "E2"
+    },
+    {
+     "name": "raw.hub_manifest",
+     "role": "affected",
+     "evidence": "E3"
+    }
+   ],
+   "edges": [
+    [
+     "build-hub-throughput",
+     "mart.hub_throughput"
+    ],
+    [
+     "load-hub-manifest",
+     "raw.hub_manifest"
+    ],
+    [
+     "mart.hub_throughput",
+     "hub-ops-dashboard"
+    ],
+    [
+     "raw.hub_manifest",
+     "build-hub-throughput"
+    ]
+   ]
+  }
  },
  "timeline": [
   {
@@ -592,5 +659,5 @@
   "evidence_retrieved": 19,
   "case_fingerprint_sha256": "9b43f6cfe46405b892fe79c4b5ff11a43054994f625d9525fee1f80ff3d66549"
  },
- "package_sha256": "ad144b7de1e441618f82a5d9819d4b8f1b4aa68270a3ae6ef7bd9e07907472b4"
+ "package_sha256": "678559dd74e7469c4704e083899405e1479dbd44ccdab12d7a64e47da92f650e"
 }

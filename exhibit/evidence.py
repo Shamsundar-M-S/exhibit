@@ -537,6 +537,7 @@ class Case:
 
     def _link_components(self) -> None:
         self.nodes: dict[str, dict] = {}
+        self.levels: dict[str, dict] = {}                  # service levels a component's entry states, under their own names
         self.edges: set[tuple[str, str]] = set()
         for r in self.records:
             if r.kind != "lineage":
@@ -549,6 +550,8 @@ class Case:
                 self.nodes.setdefault(str(a), {}), self.nodes.setdefault(str(b), {})
             elif leaf.get("name") or leaf.get("id"):
                 self.nodes[str(leaf.get("name") or leaf["id"])] = leaf
+                own = {re.sub(r"(?<=[a-z])(?=[A-Z])|[-\s]", "_", k.rsplit(".", 1)[-1]).lower(): v for k, v in r.fields.items()}
+                self.levels[str(leaf.get("name") or leaf["id"])] = {k: v for k, v in own.items() if re.search(r"(?:^|_)sl[ao]s?(?:_|$)", k)}
         names = dict.fromkeys(self.nodes)
         mapped = bool(names)
         if not mapped:                                     # no lineage supplied: learn names from the signal and telemetry

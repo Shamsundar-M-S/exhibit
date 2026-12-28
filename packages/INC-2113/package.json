@@ -21,7 +21,7 @@
  "assessment": {
   "verdict": "real_incident",
   "severity": "SEV3",
-  "severity_basis": "build-shipment-facts is the most critical affected component (high). 4 components show an effect and 4 more depend on them.",
+  "severity_basis": "build-shipment-facts is the most critical affected component (high). 4 components show an effect and 4 more depend on them. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.",
   "failure_class": "pipeline",
   "failure_class_title": "Data pipeline failure",
   "reasons": [
@@ -454,7 +454,119 @@
    "build-hub-throughput",
    "eta-serving-api",
    "mart.eta_features"
-  ]
+  ],
+  "measured": [
+   {
+    "statement": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-19T10:00:00Z, when about 10,858 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 25, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2"
+     }
+    ]
+   },
+   {
+    "statement": "core.shipment_facts freshness_minutes rose to 193 in the hour from 2026-11-19T11:00:00Z, when about 12.24 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3"
+     }
+    ]
+   },
+   {
+    "statement": "hub-ops-dashboard data_age_minutes rose to 202 in the hour from 2026-11-19T11:00:00Z, when about 17.79 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E5"
+     }
+    ]
+   },
+   {
+    "statement": "mart.hub_throughput freshness_minutes rose to 196 in the hour from 2026-11-19T11:00:00Z, when about 11.76 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E6"
+     }
+    ]
+   }
+  ],
+  "dependency_map": {
+   "nodes": [
+    {
+     "name": "build-eta-features",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "build-hub-throughput",
+     "role": "between",
+     "evidence": null
+    },
+    {
+     "name": "eta-serving-api",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "mart.eta_features",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "build-shipment-facts",
+     "role": "start",
+     "evidence": "E18"
+    },
+    {
+     "name": "core.shipment_facts",
+     "role": "affected",
+     "evidence": "E3"
+    },
+    {
+     "name": "hub-ops-dashboard",
+     "role": "affected",
+     "evidence": "E5"
+    },
+    {
+     "name": "mart.hub_throughput",
+     "role": "affected",
+     "evidence": "E6"
+    }
+   ],
+   "edges": [
+    [
+     "build-eta-features",
+     "mart.eta_features"
+    ],
+    [
+     "build-hub-throughput",
+     "mart.hub_throughput"
+    ],
+    [
+     "mart.eta_features",
+     "eta-serving-api"
+    ],
+    [
+     "build-shipment-facts",
+     "core.shipment_facts"
+    ],
+    [
+     "core.shipment_facts",
+     "build-hub-throughput"
+    ],
+    [
+     "core.shipment_facts",
+     "build-eta-features"
+    ],
+    [
+     "mart.hub_throughput",
+     "hub-ops-dashboard"
+    ]
+   ]
+  }
  },
  "timeline": [
   {
@@ -698,5 +810,5 @@
   "evidence_retrieved": 26,
   "case_fingerprint_sha256": "6a2ad2e5807cdd1dda0b589ad96f8400a4f72876bd4e788fd40e36e57a850ee3"
  },
- "package_sha256": "6f8ce6de0f2b4220c67bc210aedbc2dcfa66c070297399b3c4ecccf9cf1c0853"
+ "package_sha256": "bf1112d7e3946c49312bf2d11024b2ff3c17b69d69a59f57c2b9dfb655e8625e"
 }

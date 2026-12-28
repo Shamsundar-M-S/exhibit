@@ -28,7 +28,7 @@ Why this confidence:
 - build-shipment-facts rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 11,937 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 25, normal is below 6). [E3](#e3)
 - build-shipment-facts began logging a new error at 2026-11-23T12:20:27Z: run failed: Query error: Unrecognized name: scan_ts; Did you mean scanned_at? at [14:9] [E19](#e19)
 
-Severity: eta-serving-api is the most critical affected component (critical). 5 components show an effect and 3 more depend on them. No user-facing request failures were observed.
+Severity: eta-serving-api is the most critical affected component (critical). 5 components show an effect and 3 more depend on them. No user-facing request failures were observed. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
 
 ## Causal chain
 
@@ -44,6 +44,11 @@ Severity: eta-serving-api is the most critical affected component (critical). 5 
 
 - Affected: build-eta-features, build-shipment-facts, core.shipment_facts, eta-serving-api, mart.eta_features
 - Depends on them, no effect seen yet: build-hub-throughput, hub-ops-dashboard, mart.hub_throughput
+- build-eta-features rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 10,744 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 25, normal is below 6). [E2](#e2)
+- build-shipment-facts rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 11,937 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 25, normal is below 6). [E3](#e3)
+- core.shipment_facts freshness_minutes rose to 193 in the hour from 2026-11-23T14:00:00Z, when about 11.21 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6). [E4](#e4)
+- eta-serving-api feature_age_minutes rose to 195 in the hour from 2026-11-23T14:00:00Z, when about 14.76 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6). [E6](#e6)
+- mart.eta_features freshness_minutes rose to 192 in the hour from 2026-11-23T14:00:00Z, when about 10.46 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6). [E7](#e7)
 
 ## Recommendation (proposals only)
 
@@ -246,4 +251,4 @@ sha=f53e9421ce; deployed_at=2026-11-22T22:27:00Z; service=load-hub-manifest; aut
 - Reasoner: causal-engine, no language model
 - Tool calls: 10. Evidence retrieved: 29, shown above: 16.
 - Case fingerprint, same before and after the run: `f4546ac8b4837cda`
-- Package fingerprint: `c3dc6ba99e3382c0`
+- Package fingerprint: `ab56f43612afbfe3`

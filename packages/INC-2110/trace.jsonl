@@ -1,13 +1,13 @@
-{"n": 1, "type": "tool", "tool": "search", "args": {"query": "eta\\-serving\\-api\\ p95_latency_ms\\ is\\ 113\\.4,\\ above\\ the\\ alert\\ thr", "kind": "doc", "limit": 1}, "returned": 1, "evidence": ["E1"], "new_evidence": 1, "ms": 0.3}
-{"n": 2, "type": "tool", "tool": "overview", "args": {}, "returned": 1, "evidence": [], "new_evidence": 0, "ms": 2.4}
+{"n": 1, "type": "tool", "tool": "search", "args": {"query": "eta\\-serving\\-api\\ p95_latency_ms\\ is\\ 113\\.4,\\ above\\ the\\ alert\\ thr", "kind": "doc", "limit": 1}, "returned": 1, "evidence": ["E1"], "new_evidence": 1, "ms": 0.5}
+{"n": 2, "type": "tool", "tool": "overview", "args": {}, "returned": 1, "evidence": [], "new_evidence": 0, "ms": 4.9}
 {"n": 3, "type": "reasoning", "step": "intake", "text": "Signal on eta-serving-api at 2026-11-27T08:02:00Z. 8058 records of 12 kinds are available.", "evidence": ["E1"]}
 {"n": 4, "type": "tool", "tool": "topology", "args": {"component": "eta-serving-api"}, "returned": 1, "evidence": [], "new_evidence": 0, "ms": 0.0}
-{"n": 5, "type": "tool", "tool": "metric_anomalies", "args": {"components": ["build-eta-features", "build-shipment-facts", "core.shipment_facts", "customs-partner-api", "customs-status-sync", "eta-serving-api", "mart.eta_features", "raw.customs_status", "raw.scan_events", "scan-events", "scan-ingest-api", "scan-stream-loader"]}, "returned": 0, "evidence": [], "new_evidence": 0, "ms": 10.1}
-{"n": 6, "type": "tool", "tool": "metric_series", "args": {"component": "eta-serving-api", "metric": "p95_latency_ms"}, "returned": 1, "evidence": ["E2"], "new_evidence": 1, "ms": 1.2}
-{"n": 7, "type": "tool", "tool": "error_signatures", "args": {"components": ["build-eta-features", "build-shipment-facts", "core.shipment_facts", "customs-partner-api", "customs-status-sync", "eta-serving-api", "mart.eta_features", "raw.customs_status", "raw.scan_events", "scan-events", "scan-ingest-api", "scan-stream-loader"]}, "returned": 3, "evidence": ["E3", "E5", "E7", "E4", "E6"], "new_evidence": 5, "ms": 1.7}
-{"n": 8, "type": "tool", "tool": "expected_events", "args": {}, "returned": 0, "evidence": [], "new_evidence": 0, "ms": 0.2}
-{"n": 9, "type": "tool", "tool": "coverage", "args": {"components": ["eta-serving-api"]}, "returned": 0, "evidence": [], "new_evidence": 0, "ms": 0.7}
-{"n": 10, "type": "tool", "tool": "changes", "args": {}, "returned": 6, "evidence": ["E8", "E9", "E10", "E11", "E12", "E13"], "new_evidence": 6, "ms": 1.8}
+{"n": 5, "type": "tool", "tool": "metric_anomalies", "args": {"components": ["build-eta-features", "build-shipment-facts", "core.shipment_facts", "customs-partner-api", "customs-status-sync", "eta-serving-api", "mart.eta_features", "raw.customs_status", "raw.scan_events", "scan-events", "scan-ingest-api", "scan-stream-loader"]}, "returned": 0, "evidence": [], "new_evidence": 0, "ms": 20.8}
+{"n": 6, "type": "tool", "tool": "metric_series", "args": {"component": "eta-serving-api", "metric": "p95_latency_ms"}, "returned": 1, "evidence": ["E2"], "new_evidence": 1, "ms": 2.5}
+{"n": 7, "type": "tool", "tool": "error_signatures", "args": {"components": ["build-eta-features", "build-shipment-facts", "core.shipment_facts", "customs-partner-api", "customs-status-sync", "eta-serving-api", "mart.eta_features", "raw.customs_status", "raw.scan_events", "scan-events", "scan-ingest-api", "scan-stream-loader"]}, "returned": 3, "evidence": ["E3", "E5", "E7", "E4", "E6"], "new_evidence": 5, "ms": 3.3}
+{"n": 8, "type": "tool", "tool": "expected_events", "args": {}, "returned": 0, "evidence": [], "new_evidence": 0, "ms": 0.3}
+{"n": 9, "type": "tool", "tool": "coverage", "args": {"components": ["eta-serving-api"]}, "returned": 0, "evidence": [], "new_evidence": 0, "ms": 1.3}
+{"n": 10, "type": "tool", "tool": "changes", "args": {}, "returned": 6, "evidence": ["E8", "E9", "E10", "E11", "E12", "E13"], "new_evidence": 6, "ms": 3.5}
 {"n": 11, "type": "reasoning", "step": "triage", "text": "The metric is where it always is at this hour. The alert moved, not the service.", "evidence": ["E2", "E13"]}
 {"n": 12, "type": "reasoning", "step": "verify", "text": "4 claims checked, 0 removed.", "evidence": []}
 {"n": 13, "type": "reasoning", "step": "stop", "text": "Package ready. The agent stops here and waits for an engineer.", "evidence": []}

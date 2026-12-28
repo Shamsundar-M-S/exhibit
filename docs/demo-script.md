@@ -105,7 +105,7 @@ If it is right, say "It got it." If it is wrong, keep the take and say: "It got 
 
 **Screen:** the results slide in the presentation.
 
-> We tested it ourselves on fresh cases. On standard ones it was fully right 160 times out of 160. With misleading changes and missing evidence, 135 out of 160, and every kind of miss is in our repository. On 70 incidents we wrote by hand to break it, it was right on 49 at first sight. Please bring your own.
+> We tested it ourselves on fresh cases. On standard ones it was fully right 159 times out of 160. With misleading changes and missing evidence, 144 out of 160, and every kind of miss is in our repository. On 70 incidents we wrote by hand to break it, it was right on 49 at first sight. Please bring your own.
 >
 > Exhibit. No claim without an exhibit.
 

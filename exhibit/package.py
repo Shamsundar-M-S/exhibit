@@ -39,6 +39,9 @@ def build(case_id: str, revision: int, finding: dict, removed: list[dict], tb: T
     hostile = [e for e in tb.case.records if e.injection]
     alerts = [{"source": r.source, "evidence": tb.cite(r), "matched": list(r.injection)[:3], "component": r.component} for r in hostile[:10]]
     use(a["evidence"] for a in alerts)
+    for c in finding.get("measured", []):
+        use(x["evidence"] for x in c["citations"])
+    use(n["evidence"] for n in finding.get("map", {}).get("nodes", ()) if n["evidence"])
     sig = tb.case.signal
     cls = finding.get("failure_class")
     pkg = {
@@ -52,7 +55,7 @@ def build(case_id: str, revision: int, finding: dict, removed: list[dict], tb: T
         "diagnosis": {"status": finding["status"], "root_cause": finding["root_cause"], "component": finding["component"],
                       "confidence": {"score": finding["confidence"], "level": level(finding["confidence"]), "basis": finding["confidence_basis"]},
                       "causal_chain": finding["causal_chain"], "hypotheses": finding["hypotheses"]},
-        "impact": {"affected": finding["affected"], "at_risk": finding["at_risk"]},
+        "impact": {"affected": finding["affected"], "at_risk": finding["at_risk"], "measured": finding.get("measured", []), "dependency_map": finding.get("map", {})},
         "timeline": finding["timeline"],
         "recommendation": {"actions": finding["actions"], "proposed_change": finding["proposed_change"],
                            "note": "Proposals for an engineer. Nothing here has been applied."},
@@ -114,6 +117,7 @@ def to_markdown(p: dict) -> str:
         o += ["", "## Causal chain", ""] + [f"{i}. {x['statement']} {_cites(x)}" for i, x in enumerate(d["causal_chain"], 1)]
     if p["impact"]["affected"]:
         o += ["", "## Impact", "", f"- Affected: {', '.join(p['impact']['affected'])}", f"- Depends on them, no effect seen yet: {', '.join(p['impact']['at_risk']) or 'none'}"]
+        o += [f"- {x['statement']} {_cites(x)}" for x in p["impact"].get("measured", [])]
     o += ["", "## Recommendation" + (" (proposals only)" if real else ""), ""]
     for i, x in enumerate(r["actions"], 1):
         o += [f"### {i}. {x['title']}", "", x["detail"], "", f"- Impact: {x['impact']}", f"- Risk: {x['risk']}",
@@ -149,7 +153,7 @@ def to_markdown(p: dict) -> str:
         fence = "~~~~" if "```" in body or "~~~" in body else "```"
         o += [f"<a id=\"{e['id'].lower()}\"></a>**{e['id']}** {e['kind']}, {e['time'] or 'no time'}, `{e['source']}`{warn}", "", f"{fence}text", body, fence, ""]
     q = p["provenance"]
-    o += ["## Provenance", "", f"- Reasoner: {q['reasoner']['name']}" + (f", model {q['reasoner']['model']}" if q["reasoner"].get("model") else ", no language model"),
+    o += ["## Provenance", "", f"- Reasoner: {q['reasoner']['name']}" + (f", model {q['reasoner']['model']}" if q["reasoner"].get("model") else ", no language model") + (f". It took over because {q['reasoner']['took_over_from']} ran out of budget" if q["reasoner"].get("took_over_from") else ""),
           f"- Tool calls: {q['tool_calls']}" + (f", of which {q['tool_calls_second_opinion']} by the second opinion" if "tool_calls_second_opinion" in q else "") + f". Evidence retrieved: {q['evidence_retrieved']}, shown above: {len(p['evidence'])}.",
           f"- Case fingerprint, same before and after the run: `{q['case_fingerprint_sha256'][:16]}`", f"- Package fingerprint: `{p['package_sha256'][:16]}`", ""]
     return "\n".join(o)

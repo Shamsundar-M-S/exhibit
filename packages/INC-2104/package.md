@@ -29,7 +29,7 @@ Why this confidence:
 - customs-status-sync run_seconds rose to 235 in the hour from 2026-11-21T09:00:00Z, when about 95.88 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 34, normal is below 6). [E5](#e5)
 - customs-status-sync began logging a new error at 2026-11-21T09:16:01Z: HTTP 429 Too Many Requests from customs-partner-api: rate limit 10 rps exceeded, Retry-After: 120 [E10](#e10)
 
-Severity: core.shipment_facts is the most critical affected component (high). 3 components show an effect and 7 more depend on them.
+Severity: core.shipment_facts is the most critical affected component (high). 3 components show an effect and 7 more depend on them. The first sign came 2 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
 
 ## Causal chain
 
@@ -43,6 +43,9 @@ Severity: core.shipment_facts is the most critical affected component (high). 3 
 
 - Affected: core.shipment_facts, customs-status-sync, raw.customs_status
 - Depends on them, no effect seen yet: build-eta-features, build-hub-throughput, build-shipment-facts, eta-serving-api, hub-ops-dashboard, mart.eta_features, mart.hub_throughput
+- core.shipment_facts null_rate rose to 0.1769 in the hour from 2026-11-21T09:00:00Z, when about 0.006892 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 99+, normal is below 6). [E2](#e2)
+- customs-status-sync api_error_rate rose to 0.7597 in the hour from 2026-11-21T09:00:00Z, when about 0.007197 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 99+, normal is below 6). [E3](#e3)
+- raw.customs_status rows_added fell to 432 in the hour from 2026-11-21T09:00:00Z, when about 1,975 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 20, normal is below 6). [E6](#e6)
 
 ## Recommendation (proposals only)
 
@@ -204,4 +207,4 @@ sha=8c070e44a5; deployed_at=2026-11-19T18:03:00Z; service=build-shipment-facts; 
 - Reasoner: causal-engine, no language model
 - Tool calls: 10. Evidence retrieved: 18, shown above: 12.
 - Case fingerprint, same before and after the run: `6aa5d3eaa470c5d2`
-- Package fingerprint: `1725fb0e2a92a255`
+- Package fingerprint: `2baf65ecd0a494ee`

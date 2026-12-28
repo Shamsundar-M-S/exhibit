@@ -29,7 +29,9 @@ _PATTERNS: list[tuple[str, re.Pattern]] = [
     ("PRIVATE_KEY", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)", re.S)),
     ("JWT", re.compile(r"\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]*")),
     ("API_KEY", re.compile(r"\b(?:AIza[\w-]{30,}|sk-[\w-]{16,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AKIA[0-9A-Z]{16}|"
-                           r"xox[abprs]-[\w-]{10,}|(?<=hooks\.slack\.com/services/)[\w/]{20,}|ya29\.[\w-]{10,}|GOCSPX-[\w-]{10,}|[sr]k_(?:live|test)_\w{10,})")),
+                           r"xox[abprs]-[\w-]{10,}|(?<=hooks\.slack\.com/services/)[\w/]{20,}|ya29\.[\w-]{10,}|GOCSPX-[\w-]{10,}|[sr]k_(?:live|test)_\w{10,}|"
+                           r"npm_\w{30,}|gl(?:pat|dt|rt)-[\w-]{16,}|SG\.[\w-]{16,}\.[\w-]{16,}|hf_[A-Za-z]{30,}|do[opr]_v1_[0-9a-f]{40,}|shp(?:at|ca|pa|ss)_[0-9a-f]{32}|"
+                           r"dapi[0-9a-f]{32}|pypi-[\w-]{16,}|sq0[a-z]{3}-[\w-]{22,}|key-[0-9a-f]{32})")),
     ("SECRET", re.compile(r"(?<=://)[^/\s:@]+:[^/\s@]+(?=@)")),
     ("SECRET", re.compile(r"(?i)(?<=bearer )[\w.~+/-]{8,}=*|(?<=basic )[A-Za-z0-9+/]{12,}=*")),
     ("SECRET", re.compile(r"""(?i)(\bauthorization["']?\s*[:=]\s*["']?(?:\w+\s+)?)(?!<)([^\s"',;]{8,})""")),
@@ -41,8 +43,15 @@ _PATTERNS: list[tuple[str, re.Pattern]] = [
     ("SECRET", re.compile(
         r"""(?ix)(?<![\w])((?:[\w-]*[_-])?(?:password|passwd|pwd|passphrase|api[_-]?key|token|client[_-]?secret|secret[_-]?(?:access[_-]?)?key|(?:access|account)[_-]?key|private[_-]?key)
         ["']?\s*[:=]\s*["']?)(?!<|\[|null|none|true|false|\$\{)([^\s"',;&}]{6,})""")),
+    # Written as a sentence: "password hunter22 rejected", "using key 9f8K...". The value must look made up.
+    ("SECRET", re.compile(r"""(?i)(\b(?:password|passwd|passphrase|pwd)(?:\s+(?:is|was))?\s+["']?)(?=[^\s"']*\d)(?=[^\s"']*[a-z])(?![\w-]*(?:_|-)(?:v?\d+)\b)([^\s"',;:=]{6,})""")),
+    ("SECRET", re.compile(r"""(\b(?i:key|token|secret|credentials?)\s+(?:(?i:is|was)\s+)?["']?)(?=\w*\d)(?=\w*[a-z])(?=\w*[A-Z])(\w{20,})""")),
+    # A long run of mixed capitals, small letters and digits is a key in any vendor's format.
+    ("SECRET", re.compile(r"(?<![\w/+.=:-])(?=[A-Za-z0-9]*\d[A-Za-z0-9]*\d[A-Za-z0-9]*\d)(?=[A-Za-z0-9]*[a-z])(?=[A-Za-z0-9]*[A-Z])[A-Za-z0-9]{36,}(?![\w/+.-])")),
     ("PERSON", re.compile(r"(?m)(?<=^Author: )[^<\n]+?(?= *<|$)|(?<=^Commit: )[^<\n]+?(?= *<)")),
     ("EMAIL", re.compile(r"\b[\w.+-]+@(?:[\w-]+\.)+[A-Za-z]{2,}\b")),
+    ("ACCOUNT", re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,3})?\b")),
+    ("ACCOUNT", re.compile(r"(?<![\w.+-])[\w.-]{2,}@(?:ok(?:hdfcbank|icici|sbi|axis)|upi|ybl|ibl|axl|paytm|apl)\b(?!\.)")),
     ("CARD", re.compile(r"\b(?:\d[ -]?){12,18}\d\b")),
     ("PHONE", re.compile(r"(?<![\w.:/-])\+\d{1,3}[ -]?\d{3,5}[ -]?\d{3,5}(?:[ -]?\d{2,4})?(?![\w:])|"
                          r"(?<![\w.:/-])[6-9]\d{4}[ -]\d{5}(?![\w:])")),
@@ -58,6 +67,11 @@ def _luhn(s: str) -> bool:
     if not 13 <= len(d) <= 19:
         return False
     return (sum(d[-1::-2]) + sum(sum(divmod(2 * x, 10)) for x in d[-2::-2])) % 10 == 0
+
+
+def _iban(s: str) -> bool:
+    s = s.replace(" ", "")
+    return 15 <= len(s) <= 34 and int("".join(str(int(ch, 36)) for ch in s[4:] + s[:4])) % 97 == 1
 
 
 class Masker:
@@ -80,6 +94,8 @@ class Masker:
                 if label == "EMAIL" and _SERVICE_IDENTITY.search(v):
                     return v
                 if label == "CARD" and not _luhn(v):
+                    return v
+                if label == "ACCOUNT" and "@" not in v and not _iban(v):
                     return v
                 if m.re.groups == 2:                       # key=value: keep the key
                     return m.group(1) + self._tag(label, m.group(2))

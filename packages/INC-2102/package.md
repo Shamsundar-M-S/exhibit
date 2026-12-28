@@ -27,7 +27,7 @@ Why this confidence:
 - mart.hub_throughput volume_total rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6). [E6](#e6)
 - build-shipment-facts rows_written rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6). [E2](#e2)
 
-Severity: build-shipment-facts is the most critical affected component (high). 3 components show an effect and 5 more depend on them.
+Severity: build-shipment-facts is the most critical affected component (high). 3 components show an effect and 5 more depend on them. The first sign came 2 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
 
 ## Causal chain
 
@@ -40,6 +40,9 @@ Severity: build-shipment-facts is the most critical affected component (high). 3
 
 - Affected: build-shipment-facts, core.shipment_facts, mart.hub_throughput
 - Depends on them, no effect seen yet: build-eta-features, build-hub-throughput, eta-serving-api, hub-ops-dashboard, mart.eta_features
+- build-shipment-facts rows_written rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6). [E2](#e2)
+- core.shipment_facts duplicate_key_rate rose to 0.46 in the hour from 2026-12-03T08:00:00Z, when about 0.0004267 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 99+, normal is below 6). [E3](#e3)
+- mart.hub_throughput volume_total rose to 14,301 in the hour from 2026-12-03T07:00:00Z, when about 7,537 was expected. It first left its normal range in the hour from 2026-12-03T07:00:00Z (deviation score 22, normal is below 6). [E6](#e6)
 
 ## Recommendation (proposals only)
 
@@ -214,4 +217,4 @@ sha=b468e07e03; deployed_at=2026-12-02T04:46:00Z; service=eta-serving-api; autho
 - Reasoner: causal-engine, no language model
 - Tool calls: 10. Evidence retrieved: 16, shown above: 12.
 - Case fingerprint, same before and after the run: `859f4e633485e8d1`
-- Package fingerprint: `1d9c03cdb170180a`
+- Package fingerprint: `0b48bddecc6c344f`

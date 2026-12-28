@@ -28,7 +28,7 @@ Why this confidence:
 - build-shipment-facts rows_written fell to 0 in the hour from 2026-11-19T10:00:00Z, when about 10,858 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 25, normal is below 6). [E2](#e2)
 - build-shipment-facts began logging a new error at 2026-11-19T09:19:41Z: run failed: no open slots in pool warehouse_pool; task timed out [E18](#e18)
 
-Severity: build-shipment-facts is the most critical affected component (high). 4 components show an effect and 4 more depend on them.
+Severity: build-shipment-facts is the most critical affected component (high). 4 components show an effect and 4 more depend on them. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
 
 ## Causal chain
 
@@ -43,6 +43,10 @@ Severity: build-shipment-facts is the most critical affected component (high). 4
 
 - Affected: build-shipment-facts, core.shipment_facts, hub-ops-dashboard, mart.hub_throughput
 - Depends on them, no effect seen yet: build-eta-features, build-hub-throughput, eta-serving-api, mart.eta_features
+- build-shipment-facts rows_written fell to 0 in the hour from 2026-11-19T10:00:00Z, when about 10,858 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 25, normal is below 6). [E2](#e2)
+- core.shipment_facts freshness_minutes rose to 193 in the hour from 2026-11-19T11:00:00Z, when about 12.24 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6). [E3](#e3)
+- hub-ops-dashboard data_age_minutes rose to 202 in the hour from 2026-11-19T11:00:00Z, when about 17.79 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6). [E5](#e5)
+- mart.hub_throughput freshness_minutes rose to 196 in the hour from 2026-11-19T11:00:00Z, when about 11.76 was expected. It first left its normal range in the hour from 2026-11-19T09:00:00Z (deviation score 99+, normal is below 6). [E6](#e6)
 
 ## Recommendation (proposals only)
 
@@ -203,4 +207,4 @@ sha=d20f8d2425; deployed_at=2026-11-17T12:14:00Z; service=load-hub-manifest; aut
 - Reasoner: causal-engine, no language model
 - Tool calls: 10. Evidence retrieved: 26, shown above: 13.
 - Case fingerprint, same before and after the run: `6a2ad2e5807cdd1d`
-- Package fingerprint: `6f8ce6de0f2b4220`
+- Package fingerprint: `bf1112d7e3946c49`

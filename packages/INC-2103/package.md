@@ -28,7 +28,7 @@ Why this confidence:
 - scan-stream-loader rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6). [E12](#e12)
 - scan-stream-loader began logging a new error at 2026-11-30T13:08:27Z: PERMISSION_DENIED: Permission bigquery.tables.updateData denied on table raw.scan_events for sa-scan-stream-loader@parcelgrid-data-prod.iam.gserviceaccount.com [E15](#e15)
 
-Severity: eta-serving-api is the most critical affected component (critical). 7 components show an effect and 3 more depend on them. No user-facing request failures were observed.
+Severity: eta-serving-api is the most critical affected component (critical). 7 components show an effect and 3 more depend on them. No user-facing request failures were observed. The first sign came 2 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
 
 ## Causal chain
 
@@ -45,6 +45,13 @@ Severity: eta-serving-api is the most critical affected component (critical). 7 
 
 - Affected: build-eta-features, build-shipment-facts, core.shipment_facts, eta-serving-api, mart.eta_features, raw.scan_events, scan-stream-loader
 - Depends on them, no effect seen yet: build-hub-throughput, hub-ops-dashboard, mart.hub_throughput
+- build-eta-features rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 10,700 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6). [E2](#e2)
+- build-shipment-facts rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6). [E3](#e3)
+- core.shipment_facts freshness_minutes rose to 132 in the hour from 2026-11-30T13:00:00Z, when about 12.08 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 99, normal is below 6). [E4](#e4)
+- eta-serving-api feature_age_minutes rose to 137 in the hour from 2026-11-30T13:00:00Z, when about 15.37 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 86, normal is below 6). [E6](#e6)
+- mart.eta_features freshness_minutes rose to 132 in the hour from 2026-11-30T13:00:00Z, when about 11.89 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 92, normal is below 6). [E7](#e7)
+- raw.scan_events freshness_minutes rose to 134 in the hour from 2026-11-30T13:00:00Z, when about 13.74 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 99+, normal is below 6). [E9](#e9)
+- scan-stream-loader rows_written fell to 0 in the hour from 2026-11-30T12:00:00Z, when about 11,890 was expected. It first left its normal range in the hour from 2026-11-30T12:00:00Z (deviation score 25, normal is below 6). [E12](#e12)
 
 ## Recommendation (proposals only)
 
@@ -251,4 +258,4 @@ sha=db16d200b2; deployed_at=2026-11-29T11:00:00Z; service=build-shipment-facts; 
 - Reasoner: causal-engine, no language model
 - Tool calls: 10. Evidence retrieved: 25, shown above: 18.
 - Case fingerprint, same before and after the run: `e966fcd4fe5f04d9`
-- Package fingerprint: `e58d5984ce9a8379`
+- Package fingerprint: `c33d63b4e80cb65e`

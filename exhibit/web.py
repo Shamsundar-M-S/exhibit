@@ -65,6 +65,33 @@ def cites(c: dict) -> str:
     return ex(dict.fromkeys(x["evidence"] for x in c["citations"]))
 
 
+def drawing(m: dict) -> str:
+    """The route of the failure through the dependency map, as a plain picture. Boxes link to their evidence."""
+    nodes = {n["name"]: n for n in m.get("nodes", ())}
+    if not 2 <= len(nodes) <= 24:
+        return ""
+    row = dict.fromkeys(nodes, 0)
+    for _ in nodes:                                        # longest way down; the count bounds it if the map has a loop
+        for a, b in m["edges"]:
+            row[b] = min(max(row[b], row[a] + 1), len(nodes))
+    levels = {r: [n for n in nodes if row[n] == r] for r in sorted(set(row.values()))}
+    wide, w, h, gap = max(map(len, levels.values())), 230, 34, 30
+    width, at = max(2, wide) * (w + 20), {}
+    for y, names in enumerate(levels.values()):
+        for i, n in enumerate(names):
+            at[n] = ((width - len(names) * (w + 20)) / 2 + i * (w + 20) + 10, y * (h + gap) + 6)
+    out = "".join(f"<path d='M{at[a][0] + w / 2:.0f} {at[a][1] + h:.0f}L{at[b][0] + w / 2:.0f} {at[b][1] - 1:.0f}' stroke='#000' marker-end='url(#tip)'/>" for a, b in m["edges"])
+    look = {"start": "fill='#000' stroke='#000'", "affected": "fill='#fff' stroke='#000' stroke-width='3'"}
+    for n, (x, y) in at.items():
+        name = n if len(n) <= 27 else n[:26] + "\u2026"
+        box = (f"<rect x='{x:.0f}' y='{y:.0f}' width='{w}' height='{h}' {look.get(nodes[n]['role'], 'fill=\"#fff\" stroke=\"#000\" stroke-dasharray=\"5 4\"')}/>"
+               f"<text x='{x + w / 2:.0f}' y='{y + 22:.0f}' text-anchor='middle' font-size='14' fill='{'#fff' if nodes[n]['role'] == 'start' else '#000'}'>{E(name)}</text>")
+        out += f"<a href='#{E(nodes[n]['evidence'])}'>{box}</a>" if nodes[n]["evidence"] else box
+    return (f"<h2>Where it spread</h2><p>Black: where trouble first appears. Thick border: affected. Dashed: in the path or downstream, no effect seen. Click a box for its evidence.</p>"
+            f"<div class='wide'><svg viewBox='0 0 {width} {len(levels) * (h + gap)}' width='{width}' style='max-width:100%;height:auto' role='img' aria-label='Dependency map of the failure'>"
+            f"<defs><marker id='tip' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='8' markerHeight='8' orient='auto'><path d='M0 0L8 4L0 8z'/></marker></defs>{out}</svg></div>")
+
+
 def index(root: Path) -> bytes:
     rows = ""
     for f in sorted(root.glob("*/package.json")):
@@ -105,12 +132,18 @@ def case(folder: Path, token: str, message: str = "", typed: dict | None = None)
         b.append(f"<div class='warn'><b>{count(s['instruction_like_total'], 'record')} in this case {'tries' if s['instruction_like_total'] == 1 else 'try'} to give orders to an AI.</b> The agent treated the text as data and did not act on it. {ex(x['evidence'] for x in s['instruction_like_records'][:3])}</div>")
     if p.get("second_opinion"):
         o = p["second_opinion"]
-        b.append(f"<div class='warn'><b>Second opinion {'agrees' if o['agrees'] else 'disagrees'}</b> ({E(o['by'])}). {T(o['statement'])}</div>")
+        what = lambda x: E(str(x or "not determined").replace("_", " "))
+        rows = "".join(f"<tr><th>{k}</th><td>{m}</td><td>{n}</td></tr>" for k, m, n in (
+            ("Verdict", E(VERDICT_TEXT[a["verdict"]]), E(VERDICT_TEXT[o["verdict"]])), ("Kind of failure", what(a["failure_class"]), what(o["failure_class"])),
+            ("Where", what(d["component"]), what(o["component"])), ("Cause", T(d["root_cause"]["statement"]), T(o["statement"]))))
+        b.append(f"<div class='warn'><b>Second opinion {'agrees' if o['agrees'] else 'disagrees, so confidence is held at 0.50 or less'}.</b> Two separate investigations, side by side."
+                 f"<div class='wide'><table class='two'><tr><th></th><th>{'Claude' if q['reasoner'].get('model') else E(q['reasoner']['name'])}</th><th>Causal engine, with no language model</th></tr>{rows}</table></div></div>")
     if d["causal_chain"]:
         b.append("<h2>How it happened</h2><ol class='chain'>" + "".join(f"<li>{T(c['statement'])} {cites(c)}</li>" for c in d["causal_chain"]) + "</ol>")
+    b.append(drawing(p["impact"].get("dependency_map") or {}))
     b.append("<h2>Why this verdict</h2>" + "".join(f"<p>{T(c['statement'])} {cites(c)}</p>" for c in a["reasons"]) + f"<p>{E(a['severity_basis'])}</p>")
     if p["impact"]["affected"]:
-        b.append(f"<h2>Impact</h2><p><b>Affected:</b> {E(', '.join(p['impact']['affected']))}.</p><p><b>Depends on them, no effect seen yet:</b> {E(', '.join(p['impact']['at_risk']) or 'none')}.</p>")
+        b.append(f"<h2>Impact</h2><p><b>Affected:</b> {E(', '.join(p['impact']['affected']))}.</p><p><b>Depends on them, no effect seen yet:</b> {E(', '.join(p['impact']['at_risk']) or 'none')}.</p>" + "".join(f"<p>{T(x['statement'])} {cites(x)}</p>" for x in p["impact"].get("measured", [])))
     b.append("<h2>Why this confidence</h2>" + "".join(f"<p>{T(x)}.</p>" for x in d["confidence"]["basis"]))
     b.append("<h2>Missing evidence</h2>" + ("".join(f"<p><b>{T(g['missing'])}.</b> {T(g['why_it_matters'])}</p>" for g in p["missing_evidence"]) or "<p>Nothing that would change the conclusion.</p>"))
     b.append("<h2>What to do about it</h2>")

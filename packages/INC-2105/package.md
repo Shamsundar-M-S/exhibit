@@ -28,7 +28,7 @@ Why this confidence:
 - build-shipment-facts run_seconds rose to 968 in the hour from 2026-11-28T08:00:00Z, when about 138 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 99+, normal is below 6). [E3](#e3)
 - build-shipment-facts began logging a new error at 2026-11-28T07:34:50Z: backendError: Error encountered during execution. 503 Service Unavailable. Retrying may solve the problem. [E12](#e12)
 
-Severity: eta-serving-api is the most critical affected component (critical). 5 components show an effect and 3 more depend on them. No user-facing request failures were observed.
+Severity: eta-serving-api is the most critical affected component (critical). 5 components show an effect and 3 more depend on them. No user-facing request failures were observed. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
 
 ## Causal chain
 
@@ -43,6 +43,11 @@ Severity: eta-serving-api is the most critical affected component (critical). 5 
 
 - Affected: build-eta-features, build-shipment-facts, core.shipment_facts, eta-serving-api, mart.eta_features
 - Depends on them, no effect seen yet: build-hub-throughput, hub-ops-dashboard, mart.hub_throughput
+- build-eta-features run_seconds rose to 401 in the hour from 2026-11-28T08:00:00Z, when about 60.06 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 99+, normal is below 6). [E2](#e2)
+- build-shipment-facts run_seconds rose to 968 in the hour from 2026-11-28T08:00:00Z, when about 138 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 99+, normal is below 6). [E3](#e3)
+- core.shipment_facts freshness_minutes rose to 66.59 in the hour from 2026-11-28T07:00:00Z, when about 12.66 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 43, normal is below 6). [E4](#e4)
+- eta-serving-api feature_age_minutes rose to 72.28 in the hour from 2026-11-28T08:00:00Z, when about 14.91 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 43, normal is below 6). [E5](#e5)
+- mart.eta_features freshness_minutes rose to 67.74 in the hour from 2026-11-28T08:00:00Z, when about 11.39 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 74, normal is below 6). [E6](#e6)
 
 ## Recommendation (proposals only)
 
@@ -76,9 +81,9 @@ Re-run missed windows of the affected jobs in dependency order.
 | H2 | Commit 1fca871cd4 ("Update runbook link in header comment") on scan-stream-loader. | unlikely | nothing in it is a known cause of this kind of failure |
 | H3 | Commit c294c7e797 ("Fix typo in dashboard tile") on scan-stream-loader. | unlikely | nothing in it is a known cause of this kind of failure |
 | H4 | Commit 744bac1a84 ("Add cost-centre label") on build-hub-throughput. | refuted | refuted: trouble starts upstream of build-hub-throughput; nothing in it is a known cause of this kind of failure |
-| H5 | Commit b6f7fb5f69 ("Add cost-centre label") on build-eta-features. | refuted | refuted: trouble starts upstream of build-eta-features; nothing in it is a known cause of this kind of failure |
-| H6 | Commit e015b48151 ("Add owner to on-call rota file") on build-eta-features. | refuted | refuted: trouble starts upstream of build-eta-features; nothing in it is a known cause of this kind of failure |
-| H7 | Commit e741ef7b74 ("Add owner to on-call rota file") on eta-serving-api. | refuted | refuted: trouble starts upstream of eta-serving-api; nothing in it is a known cause of this kind of failure |
+| H5 | Commit e741ef7b74 ("Add owner to on-call rota file") on eta-serving-api. | refuted | refuted: trouble starts upstream of eta-serving-api; nothing in it is a known cause of this kind of failure |
+| H6 | Commit b6f7fb5f69 ("Add cost-centre label") on build-eta-features. | refuted | refuted: trouble starts upstream of build-eta-features; nothing in it is a known cause of this kind of failure; build-shipment-facts logged the provider's error too, on a service the provider reported |
+| H7 | Commit e015b48151 ("Add owner to on-call rota file") on build-eta-features. | refuted | refuted: trouble starts upstream of build-eta-features; nothing in it is a known cause of this kind of failure; build-shipment-facts logged the provider's error too, on a service the provider reported |
 
 ## Timeline
 
@@ -187,6 +192,16 @@ sha=744bac1a84; deployed_at=2026-11-27T16:32:00Z; service=build-hub-throughput; 
 +cost_centre: 4410
 ```
 
+<a id="e20"></a>**E20** change, 2026-11-27T03:38:00Z, `changes/commits.json:5`
+
+```text
+sha=e741ef7b74; deployed_at=2026-11-27T03:38:00Z; service=eta-serving-api; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Add owner to on-call rota file; files=eta-serving-api/OWNERS; diff=--- a/eta-serving-api/OWNERS
++++ b/eta-serving-api/OWNERS
+@@
+-owner: tbd
++owner: data-platform
+```
+
 <a id="e18"></a>**E18** change, 2026-11-26T10:19:00Z, `changes/commits.json:3`
 
 ```text
@@ -208,19 +223,9 @@ sha=e015b48151; deployed_at=2026-11-26T03:58:00Z; service=build-eta-features; au
 +owner: data-platform
 ```
 
-<a id="e20"></a>**E20** change, 2026-11-27T03:38:00Z, `changes/commits.json:5`
-
-```text
-sha=e741ef7b74; deployed_at=2026-11-27T03:38:00Z; service=eta-serving-api; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Add owner to on-call rota file; files=eta-serving-api/OWNERS; diff=--- a/eta-serving-api/OWNERS
-+++ b/eta-serving-api/OWNERS
-@@
--owner: tbd
-+owner: data-platform
-```
-
 ## Provenance
 
 - Reasoner: causal-engine, no language model
 - Tool calls: 10. Evidence retrieved: 22, shown above: 15.
 - Case fingerprint, same before and after the run: `b4cf951b84cb7187`
-- Package fingerprint: `8c6b76f1cb2c4d69`
+- Package fingerprint: `c3c9d460c6a94aab`

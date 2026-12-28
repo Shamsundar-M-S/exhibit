@@ -84,4 +84,4 @@ eta-serving-api p95_latency_ms is 113.4, above the alert threshold of 110
 - Reasoner: causal-engine, no language model
 - Tool calls: 9. Evidence retrieved: 13, shown above: 3.
 - Case fingerprint, same before and after the run: `26f834fb3884d60b`
-- Package fingerprint: `fc855c4dace22098`
+- Package fingerprint: `7215d7b640167147`

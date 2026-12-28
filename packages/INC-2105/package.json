@@ -21,7 +21,7 @@
  "assessment": {
   "verdict": "real_incident",
   "severity": "SEV2",
-  "severity_basis": "eta-serving-api is the most critical affected component (critical). 5 components show an effect and 3 more depend on them. No user-facing request failures were observed.",
+  "severity_basis": "eta-serving-api is the most critical affected component (critical). 5 components show an effect and 3 more depend on them. No user-facing request failures were observed. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.",
   "failure_class": "gcp_service",
   "failure_class_title": "Cloud service degradation or misconfiguration",
   "reasons": [
@@ -339,100 +339,6 @@
    },
    {
     "id": "H5",
-    "statement": "Commit b6f7fb5f69 (\"Add cost-centre label\") on build-eta-features.",
-    "failure_class": null,
-    "score": -9.0,
-    "status": "refuted",
-    "tests": {
-     "timing": {
-      "result": "distant",
-      "note": "45 h before the first sign",
-      "weight": 0.0
-     },
-     "position": {
-      "result": "downstream",
-      "note": "refuted: trouble starts upstream of build-eta-features",
-      "weight": -6.0
-     },
-     "mechanism": {
-      "result": "implausible",
-      "note": "nothing in it is a known cause of this kind of failure",
-      "weight": -3.0
-     },
-     "specific_link": {
-      "result": "none",
-      "note": "",
-      "weight": 0.0
-     },
-     "prior_occurrence": {
-      "result": "not_applicable",
-      "note": "",
-      "weight": 0.0
-     },
-     "direction": {
-      "result": "neutral",
-      "note": "",
-      "weight": 0.0
-     },
-     "contrast": {
-      "result": "none",
-      "note": "",
-      "weight": 0.0
-     }
-    },
-    "evidence": [
-     "E18"
-    ]
-   },
-   {
-    "id": "H6",
-    "statement": "Commit e015b48151 (\"Add owner to on-call rota file\") on build-eta-features.",
-    "failure_class": null,
-    "score": -9.0,
-    "status": "refuted",
-    "tests": {
-     "timing": {
-      "result": "distant",
-      "note": "51 h before the first sign",
-      "weight": 0.0
-     },
-     "position": {
-      "result": "downstream",
-      "note": "refuted: trouble starts upstream of build-eta-features",
-      "weight": -6.0
-     },
-     "mechanism": {
-      "result": "implausible",
-      "note": "nothing in it is a known cause of this kind of failure",
-      "weight": -3.0
-     },
-     "specific_link": {
-      "result": "none",
-      "note": "",
-      "weight": 0.0
-     },
-     "prior_occurrence": {
-      "result": "not_applicable",
-      "note": "",
-      "weight": 0.0
-     },
-     "direction": {
-      "result": "neutral",
-      "note": "",
-      "weight": 0.0
-     },
-     "contrast": {
-      "result": "none",
-      "note": "",
-      "weight": 0.0
-     }
-    },
-    "evidence": [
-     "E17"
-    ]
-   },
-   {
-    "id": "H7",
     "statement": "Commit e741ef7b74 (\"Add owner to on-call rota file\") on eta-serving-api.",
     "failure_class": null,
     "score": -9.0,
@@ -477,6 +383,100 @@
     "evidence": [
      "E20"
     ]
+   },
+   {
+    "id": "H6",
+    "statement": "Commit b6f7fb5f69 (\"Add cost-centre label\") on build-eta-features.",
+    "failure_class": null,
+    "score": -11.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "45 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-eta-features",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "fails_elsewhere",
+      "note": "build-shipment-facts logged the provider's error too, on a service the provider reported",
+      "weight": -2.0
+     }
+    },
+    "evidence": [
+     "E18"
+    ]
+   },
+   {
+    "id": "H7",
+    "statement": "Commit e015b48151 (\"Add owner to on-call rota file\") on build-eta-features.",
+    "failure_class": null,
+    "score": -11.0,
+    "status": "refuted",
+    "tests": {
+     "timing": {
+      "result": "distant",
+      "note": "51 h before the first sign",
+      "weight": 0.0
+     },
+     "position": {
+      "result": "downstream",
+      "note": "refuted: trouble starts upstream of build-eta-features",
+      "weight": -6.0
+     },
+     "mechanism": {
+      "result": "implausible",
+      "note": "nothing in it is a known cause of this kind of failure",
+      "weight": -3.0
+     },
+     "specific_link": {
+      "result": "none",
+      "note": "",
+      "weight": 0.0
+     },
+     "prior_occurrence": {
+      "result": "not_applicable",
+      "note": "",
+      "weight": 0.0
+     },
+     "direction": {
+      "result": "neutral",
+      "note": "",
+      "weight": 0.0
+     },
+     "contrast": {
+      "result": "fails_elsewhere",
+      "note": "build-shipment-facts logged the provider's error too, on a service the provider reported",
+      "weight": -2.0
+     }
+    },
+    "evidence": [
+     "E17"
+    ]
    }
   ]
  },
@@ -492,7 +492,128 @@
    "build-hub-throughput",
    "hub-ops-dashboard",
    "mart.hub_throughput"
-  ]
+  ],
+  "measured": [
+   {
+    "statement": "build-eta-features run_seconds rose to 401 in the hour from 2026-11-28T08:00:00Z, when about 60.06 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts run_seconds rose to 968 in the hour from 2026-11-28T08:00:00Z, when about 138 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3"
+     }
+    ]
+   },
+   {
+    "statement": "core.shipment_facts freshness_minutes rose to 66.59 in the hour from 2026-11-28T07:00:00Z, when about 12.66 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 43, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E4"
+     }
+    ]
+   },
+   {
+    "statement": "eta-serving-api feature_age_minutes rose to 72.28 in the hour from 2026-11-28T08:00:00Z, when about 14.91 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 43, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E5"
+     }
+    ]
+   },
+   {
+    "statement": "mart.eta_features freshness_minutes rose to 67.74 in the hour from 2026-11-28T08:00:00Z, when about 11.39 was expected. It first left its normal range in the hour from 2026-11-28T06:00:00Z (deviation score 74, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E6"
+     }
+    ]
+   }
+  ],
+  "dependency_map": {
+   "nodes": [
+    {
+     "name": "build-hub-throughput",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "hub-ops-dashboard",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "mart.hub_throughput",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "build-eta-features",
+     "role": "affected",
+     "evidence": "E9"
+    },
+    {
+     "name": "build-shipment-facts",
+     "role": "start",
+     "evidence": "E12"
+    },
+    {
+     "name": "core.shipment_facts",
+     "role": "affected",
+     "evidence": "E4"
+    },
+    {
+     "name": "eta-serving-api",
+     "role": "affected",
+     "evidence": "E5"
+    },
+    {
+     "name": "mart.eta_features",
+     "role": "affected",
+     "evidence": "E6"
+    }
+   ],
+   "edges": [
+    [
+     "build-hub-throughput",
+     "mart.hub_throughput"
+    ],
+    [
+     "mart.hub_throughput",
+     "hub-ops-dashboard"
+    ],
+    [
+     "build-eta-features",
+     "mart.eta_features"
+    ],
+    [
+     "build-shipment-facts",
+     "core.shipment_facts"
+    ],
+    [
+     "core.shipment_facts",
+     "build-hub-throughput"
+    ],
+    [
+     "core.shipment_facts",
+     "build-eta-features"
+    ],
+    [
+     "mart.eta_features",
+     "eta-serving-api"
+    ]
+   ]
+  }
  },
  "timeline": [
   {
@@ -719,6 +840,16 @@
    "sha256_16": "82d9c0faafe9348f"
   },
   {
+   "id": "E20",
+   "type": "record",
+   "kind": "change",
+   "time": "2026-11-27T03:38:00Z",
+   "component": "eta-serving-api",
+   "source": "changes/commits.json:5",
+   "text": "sha=e741ef7b74; deployed_at=2026-11-27T03:38:00Z; service=eta-serving-api; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Add owner to on-call rota file; files=eta-serving-api/OWNERS; diff=--- a/eta-serving-api/OWNERS\n+++ b/eta-serving-api/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
+   "sha256_16": "d161c8eb395523d4"
+  },
+  {
    "id": "E18",
    "type": "record",
    "kind": "change",
@@ -737,16 +868,6 @@
    "source": "changes/commits.json:2",
    "text": "sha=e015b48151; deployed_at=2026-11-26T03:58:00Z; service=build-eta-features; author.name=<PERSON#2>; author.email=<EMAIL#2>; message=Add owner to on-call rota file; files=build-eta-features/OWNERS; diff=--- a/build-eta-features/OWNERS\n+++ b/build-eta-features/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
    "sha256_16": "7feb2f916bac261d"
-  },
-  {
-   "id": "E20",
-   "type": "record",
-   "kind": "change",
-   "time": "2026-11-27T03:38:00Z",
-   "component": "eta-serving-api",
-   "source": "changes/commits.json:5",
-   "text": "sha=e741ef7b74; deployed_at=2026-11-27T03:38:00Z; service=eta-serving-api; author.name=<PERSON#3>; author.email=<EMAIL#3>; message=Add owner to on-call rota file; files=eta-serving-api/OWNERS; diff=--- a/eta-serving-api/OWNERS\n+++ b/eta-serving-api/OWNERS\n@@\n-owner: tbd\n+owner: data-platform",
-   "sha256_16": "d161c8eb395523d4"
   }
  ],
  "provenance": {
@@ -759,5 +880,5 @@
   "evidence_retrieved": 22,
   "case_fingerprint_sha256": "b4cf951b84cb71878e4687d387405cc38063ae5c5dc27303c7a61f436d84c387"
  },
- "package_sha256": "8c6b76f1cb2c4d69b643d072419c458f166f52cf146ec0d8975f48de226423ea"
+ "package_sha256": "c3c9d460c6a94aabf4724bb2cba79d10890a49de7202f1e73e72ada720052e57"
 }

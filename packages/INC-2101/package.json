@@ -21,7 +21,7 @@
  "assessment": {
   "verdict": "real_incident",
   "severity": "SEV2",
-  "severity_basis": "eta-serving-api is the most critical affected component (critical). 5 components show an effect and 3 more depend on them. No user-facing request failures were observed.",
+  "severity_basis": "eta-serving-api is the most critical affected component (critical). 5 components show an effect and 3 more depend on them. No user-facing request failures were observed. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.",
   "failure_class": "schema_contract",
   "failure_class_title": "Schema or data-contract change",
   "reasons": [
@@ -516,7 +516,128 @@
    "build-hub-throughput",
    "hub-ops-dashboard",
    "mart.hub_throughput"
-  ]
+  ],
+  "measured": [
+   {
+    "statement": "build-eta-features rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 10,744 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 25, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2"
+     }
+    ]
+   },
+   {
+    "statement": "build-shipment-facts rows_written fell to 0 in the hour from 2026-11-23T12:00:00Z, when about 11,937 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 25, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3"
+     }
+    ]
+   },
+   {
+    "statement": "core.shipment_facts freshness_minutes rose to 193 in the hour from 2026-11-23T14:00:00Z, when about 11.21 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E4"
+     }
+    ]
+   },
+   {
+    "statement": "eta-serving-api feature_age_minutes rose to 195 in the hour from 2026-11-23T14:00:00Z, when about 14.76 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E6"
+     }
+    ]
+   },
+   {
+    "statement": "mart.eta_features freshness_minutes rose to 192 in the hour from 2026-11-23T14:00:00Z, when about 10.46 was expected. It first left its normal range in the hour from 2026-11-23T12:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E7"
+     }
+    ]
+   }
+  ],
+  "dependency_map": {
+   "nodes": [
+    {
+     "name": "build-hub-throughput",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "hub-ops-dashboard",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "mart.hub_throughput",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "build-eta-features",
+     "role": "affected",
+     "evidence": "E2"
+    },
+    {
+     "name": "build-shipment-facts",
+     "role": "start",
+     "evidence": "E19"
+    },
+    {
+     "name": "core.shipment_facts",
+     "role": "affected",
+     "evidence": "E4"
+    },
+    {
+     "name": "eta-serving-api",
+     "role": "affected",
+     "evidence": "E6"
+    },
+    {
+     "name": "mart.eta_features",
+     "role": "affected",
+     "evidence": "E7"
+    }
+   ],
+   "edges": [
+    [
+     "build-hub-throughput",
+     "mart.hub_throughput"
+    ],
+    [
+     "mart.hub_throughput",
+     "hub-ops-dashboard"
+    ],
+    [
+     "build-eta-features",
+     "mart.eta_features"
+    ],
+    [
+     "build-shipment-facts",
+     "core.shipment_facts"
+    ],
+    [
+     "core.shipment_facts",
+     "build-hub-throughput"
+    ],
+    [
+     "core.shipment_facts",
+     "build-eta-features"
+    ],
+    [
+     "mart.eta_features",
+     "eta-serving-api"
+    ]
+   ]
+  }
  },
  "timeline": [
   {
@@ -813,5 +934,5 @@
   "evidence_retrieved": 29,
   "case_fingerprint_sha256": "f4546ac8b4837cda476215340785fd7426652ba27e77dbe2123f244e8c37f2f2"
  },
- "package_sha256": "c3dc6ba99e3382c086f5678829854f632d372438c9b9d4e1ce18e9d89eca23a9"
+ "package_sha256": "ab56f43612afbfe302f677c2544f7fd1b9275b23f2d346e0dc50186c9068df90"
 }

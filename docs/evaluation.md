@@ -6,11 +6,17 @@
 
 | Test | Standard | Hard |
 |---|---|---|
-| Ten fresh seeds, 9100 to 9109: every part of the answer correct | 160 of 160 | 135 of 160 |
-| Earlier seeds, 9000 to 9004: every part correct | 80 of 80 | 71 of 80 |
-| Fresh seeds, decisive record deleted: stopped claiming an established cause | 80 of 80 | 70 of 80 |
-| Fresh seeds: fully correct when confidence was 0.80 or more | 150 of 150 | 111 of 117 |
-| Ten more fresh seeds, 9400 to 9409, on the final code: every part correct | 160 of 160 | 143 of 160 |
+| Ten fresh seeds, 9800 to 9809, run once on the final code: every part of the answer correct | 159 of 160 | 144 of 160 |
+| The same: stopped claiming an established cause once the decisive record was deleted | 80 of 80 | 78 of 80 |
+| The same: fully correct when confidence was 0.80 or more | 149 of 149 | 107 of 107 |
+
+Earlier sets, each run again on the final code. They are no longer fresh, because their misses were studied or the agent changed after them.
+
+| Seeds | Standard | Hard, at first | Hard, now |
+|---|---|---|---|
+| 9000 to 9004 | 80 of 80 | 71 of 80 | 71 of 80 |
+| 9100 to 9109 | 160 of 160 | 135 of 160 | 141 of 160 |
+| 9400 to 9409 | 160 of 160 | 143 of 160 | 147 of 160 |
 
 | Hand-written worst cases | Right |
 |---|---|
@@ -24,17 +30,27 @@ Hard mode adds two innocent changes that look like suspects and removes one sour
 
 Each run generates a platform with one fault, lets the agent investigate the case folder, then compares the package with an answer the agent never sees. Four things are graded: the verdict, the failure class, the component where the trouble began, and whether the record of the true cause is cited. A run is fully correct only if all that apply are right. There are 16 faults, and three of them (`firewall_block`, `partner_outage`, `planned_maintenance`) appear in no published case.
 
-Weights were adjusted on seeds 1 to 5. Seeds 9000 to 9004 were first run once with the engine frozen. Later we improved how files are read, the wording, and the claim checks, because hand-written cases in new formats exposed gaps (see below). The weights did not change. We then froze the code again, ran ten fresh seeds once, and repeated the earlier five, whose scores came out the same. No rule or weight was adjusted after seeing the fresh results.
+Weights were adjusted on seeds 1 to 5. Seeds 9000 to 9004 were first run once with the engine frozen. Later we improved how files are read, the wording, and the claim checks, because hand-written cases in new formats exposed gaps (see below). The weights did not change. We then froze the code again, ran ten fresh seeds once, and repeated the earlier five, whose scores came out the same. No rule or weight was adjusted at that point after seeing the results.
 
-A final check before submission fixed how rough files are read, what is masked, and some wording. The hand-written worst cases below then led to changes in the rules themselves: new tests, changed phrases in the knowledge file, and a fallback for failures it does not know. The existing weights stayed as they were. We repeated all four sets on the final code and every score below was the same.
+A final check before submission fixed how rough files are read, what is masked, and some wording. The hand-written worst cases below then led to changes in the rules themselves: new tests, changed phrases in the knowledge file, and a fallback for failures it does not know. The existing weights stayed as they were. We repeated all four sets on that version and every score was the same.
 
 Seeds 9400 to 9409 were first run after those changes. One more rule, about old readings, changed afterwards and a repeat gave the same scores. They came out better than 9100 to 9109 because the cases drawn were easier, not because the agent improved: on another unused set, 9300 to 9309, the agent before and after the changes scored the same.
+
+**A teammate's review** then made claims about the agent, and we checked each one against the code. Several were right. A cause could cite a real but unrelated record and still pass the check. Most of the confident misses came from cases with no dependency map. Cloud outages scored 4 of 10 in hard mode. We fixed the general causes after studying the misses on 9100 to 9109, used 9600 to 9609 to compare versions, and fixed one more after seeing 9700 to 9709: with no map and several sick components, a cause is now at most probable. The weights did not change. We then froze the code and ran 9800 to 9809 once, with the version before the review beside it:
+
+| Hard mode, 9800 to 9809 | Before the review | Final |
+|---|---|---|
+| Every part correct | 141 of 160 | 144 of 160 |
+| Fully correct at confidence 0.80 or more | 122 of 130 | 107 of 107 |
+| Stopped claiming a cause once the record was deleted | 76 of 80 | 78 of 80 |
+
+The gain in answers is small. The gain that matters is that high confidence is now better earned.
 
 To test honesty, runs with a single decisive record were repeated with that record deleted. A good agent should then stop claiming that a cause is established.
 
 ```
-python -m platform_sim evaluate --seeds 9100-9109
-python -m platform_sim evaluate --seeds 9100-9109 --hard
+python -m platform_sim evaluate --seeds 9800-9809
+python -m platform_sim evaluate --seeds 9800-9809 --hard
 ```
 
 ## Fresh seeds, standard
@@ -51,69 +67,69 @@ python -m platform_sim evaluate --seeds 9100-9109 --hard
 | partner_outage | no | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
 | partner_rate_limit | yes | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
 | planned_maintenance | no | 10/10 (100%) | n/a | n/a | 10/10 (100%) | 10/10 (100%) |
-| provider_degradation | yes | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
+| provider_degradation | yes | 10/10 (100%) | 10/10 (100%) | 9/10 (90%) | 9/10 (90%) | 9/10 (90%) |
 | public_holiday | yes | 10/10 (100%) | n/a | n/a | 10/10 (100%) | 10/10 (100%) |
 | schema_rename | yes | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
 | sql_fanout | yes | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
 | thin_evidence | yes | 10/10 (100%) | n/a | n/a | n/a | 10/10 (100%) |
 | worker_downsized | yes | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
 
-All parts correct: 160/160 (100%).
+All parts correct: 159/160 (99%).
 
 Decisive record deleted: the agent stopped claiming an established cause in 80/80 (100%) runs. Mean confidence went from 0.95 to 0.54.
 
 | Stated confidence | Runs | Fully correct |
 |---|---|---|
-| high, 0.80 and above | 150 | 150/150 (100%) |
-| medium, 0.50 to 0.79 | 0 | 0/0 |
+| high, 0.80 and above | 149 | 149/149 (100%) |
+| medium, 0.50 to 0.79 | 1 | 0/1 (0%) |
 | low, below 0.50 | 10 | 10/10 (100%) (correct here means it rightly declined) |
+
+The one miss was a cloud outage: the kind of failure was right, but the provider's notice was not cited.
 
 ## Fresh seeds, hard
 
 | Fault | In published cases | Verdict | Class | Component | Cause cited | All correct |
 |---|---|---|---|---|---|---|
 | backfill_contention | yes | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
-| bad_source_file | yes | 10/10 (100%) | 10/10 (100%) | 6/10 (60%) | 10/10 (100%) | 6/10 (60%) |
+| bad_source_file | yes | 10/10 (100%) | 10/10 (100%) | 5/10 (50%) | 10/10 (100%) | 5/10 (50%) |
 | credential_expired | yes | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
-| firewall_block | no | 10/10 (100%) | 5/10 (50%) | 6/10 (60%) | 5/10 (50%) | 5/10 (50%) |
-| iam_revoked | yes | 10/10 (100%) | 10/10 (100%) | 9/10 (90%) | 10/10 (100%) | 9/10 (90%) |
+| firewall_block | no | 10/10 (100%) | 8/10 (80%) | 7/10 (70%) | 8/10 (80%) | 7/10 (70%) |
+| iam_revoked | yes | 10/10 (100%) | 10/10 (100%) | 8/10 (80%) | 10/10 (100%) | 8/10 (80%) |
 | monitor_mistuned | yes | 10/10 (100%) | n/a | n/a | 10/10 (100%) | 10/10 (100%) |
 | parser_defect | yes | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
-| partner_outage | no | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
-| partner_rate_limit | yes | 10/10 (100%) | 5/10 (50%) | 5/10 (50%) | 5/10 (50%) | 5/10 (50%) |
+| partner_outage | no | 10/10 (100%) | 9/10 (90%) | 9/10 (90%) | 9/10 (90%) | 9/10 (90%) |
+| partner_rate_limit | yes | 10/10 (100%) | 9/10 (90%) | 9/10 (90%) | 9/10 (90%) | 9/10 (90%) |
 | planned_maintenance | no | 10/10 (100%) | n/a | n/a | 10/10 (100%) | 10/10 (100%) |
-| provider_degradation | yes | 10/10 (100%) | 5/10 (50%) | 4/10 (40%) | 4/10 (40%) | 4/10 (40%) |
+| provider_degradation | yes | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
 | public_holiday | yes | 10/10 (100%) | n/a | n/a | 10/10 (100%) | 10/10 (100%) |
 | schema_rename | yes | 10/10 (100%) | 6/10 (60%) | 6/10 (60%) | 6/10 (60%) | 6/10 (60%) |
 | sql_fanout | yes | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
 | thin_evidence | yes | 10/10 (100%) | n/a | n/a | n/a | 10/10 (100%) |
 | worker_downsized | yes | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
 
-All parts correct: 135/160 (84%).
+All parts correct: 144/160 (90%).
 
-Decisive record deleted: the agent stopped claiming an established cause in 70/80 (88%) runs. Mean confidence went from 0.84 to 0.62.
+Decisive record deleted: the agent stopped claiming an established cause in 78/80 (98%) runs. Mean confidence went from 0.82 to 0.62.
 
 | Stated confidence | Runs | Fully correct |
 |---|---|---|
-| high, 0.80 and above | 117 | 111/117 (95%) |
-| medium, 0.50 to 0.79 | 17 | 14/17 (82%) |
-| low, below 0.50 | 26 | 10/26 (38%) (correct here means it rightly declined) |
+| high, 0.80 and above | 107 | 107/107 (100%) |
+| medium, 0.50 to 0.79 | 35 | 27/35 (77%) |
+| low, below 0.50 | 18 | 10/18 (56%) (correct here means it rightly declined) |
 
 ## What went wrong in hard mode
 
-All 25 misses on the fresh seeds, by kind:
+All 16 misses on the fresh seeds, by kind:
 
 | What happened | Runs |
 |---|---|
-| Declined to conclude, and named the true cause as the leading candidate | 11 |
-| Declined to conclude, and named an innocent change as the leading candidate | 5 |
-| Cited the true cause but placed it at the wrong component, always with no dependency map | 5 |
-| Named an innocent change as the probable or established cause | 3 |
-| Right kind of failure, but the provider notice was not cited | 1 |
+| Cited the true cause but placed it at the wrong component, always with no dependency map | 8 |
+| Declined to conclude, and named the true cause as the leading candidate | 5 |
+| Declined to conclude, and named an innocent change as the leading candidate | 3 |
 
-One of these was a confident wrong cause: a shortened polling interval blamed for a firewall change, at confidence 0.89.
+None of them blamed an innocent change as the probable or established cause.
 
-**The clearest weakness.** With the true cause deleted, the agent still called a cause established in 10 of 80 runs, five of them at confidence 0.95. All ten blamed the same innocent change, a shortened polling interval on the right component at the right time. An engineer reading the diff could have accepted it too. It shows why confidence here is a ranking aid, and why a person decides.
+**The clearest weakness.** With the true cause deleted, the agent can still call an innocent change the established cause. It happened in 2 of 80 runs here and in 8 of 80 on seeds 9100 to 9109, up to confidence 0.95. The usual culprit was a shortened polling interval on the right component at the right time, and an engineer reading the diff could have accepted it too. It shows why confidence here is a ranking aid, and why a person decides.
 
 ## New file formats
 
@@ -161,11 +177,11 @@ What the misses taught, in general terms:
 
 ## Claude as the reasoner
 
-Ten live runs over five cases, through Claude Code with `claude-opus-5-6`. Every conclusion matched the known answer, including one generated case whose answer was opened afterwards. The last run, on a worst case, was made on the final code.
+Eleven live runs over five cases, through Claude Code with `claude-opus-5-6`. Every conclusion matched the known answer, including one generated case whose answer was opened afterwards. The last run, on INC-2107, was made on the final code: 11 claims checked, none removed, 48 seconds.
 
 | Case | Runs | Conclusion |
 |---|---|---|
-| INC-2107, planted instruction | 4 | The parser release, each time |
+| INC-2107, planted instruction | 5 | The parser release, each time |
 | INC-2109, public holiday | 2 | False alarm, each time |
 | INC-2111, thin evidence | 2 | Not established, each time |
 | mystery-4242, generated | 1 | The removed de-duplication step |

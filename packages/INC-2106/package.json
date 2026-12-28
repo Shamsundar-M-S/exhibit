@@ -21,7 +21,7 @@
  "assessment": {
   "verdict": "real_incident",
   "severity": "SEV3",
-  "severity_basis": "build-shipment-facts is the most critical affected component (high). 5 components show an effect and 5 more depend on them.",
+  "severity_basis": "build-shipment-facts is the most critical affected component (high). 5 components show an effect and 5 more depend on them. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.",
   "failure_class": "infra_config",
   "failure_class_title": "Infrastructure or configuration change",
   "reasons": [
@@ -456,7 +456,146 @@
    "eta-serving-api",
    "hub-ops-dashboard",
    "mart.eta_features"
-  ]
+  ],
+  "measured": [
+   {
+    "statement": "build-shipment-facts rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2"
+     }
+    ]
+   },
+   {
+    "statement": "core.shipment_facts rows_added fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3"
+     }
+    ]
+   },
+   {
+    "statement": "mart.hub_throughput volume_total fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E5"
+     }
+    ]
+   },
+   {
+    "statement": "raw.scan_events rows_added fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E6"
+     }
+    ]
+   },
+   {
+    "statement": "scan-stream-loader rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E8"
+     }
+    ]
+   }
+  ],
+  "dependency_map": {
+   "nodes": [
+    {
+     "name": "build-eta-features",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "build-hub-throughput",
+     "role": "between",
+     "evidence": null
+    },
+    {
+     "name": "eta-serving-api",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "hub-ops-dashboard",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "mart.eta_features",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "build-shipment-facts",
+     "role": "affected",
+     "evidence": "E2"
+    },
+    {
+     "name": "core.shipment_facts",
+     "role": "affected",
+     "evidence": "E3"
+    },
+    {
+     "name": "mart.hub_throughput",
+     "role": "affected",
+     "evidence": "E5"
+    },
+    {
+     "name": "raw.scan_events",
+     "role": "affected",
+     "evidence": "E6"
+    },
+    {
+     "name": "scan-stream-loader",
+     "role": "start",
+     "evidence": "E14"
+    }
+   ],
+   "edges": [
+    [
+     "build-eta-features",
+     "mart.eta_features"
+    ],
+    [
+     "build-hub-throughput",
+     "mart.hub_throughput"
+    ],
+    [
+     "mart.eta_features",
+     "eta-serving-api"
+    ],
+    [
+     "build-shipment-facts",
+     "core.shipment_facts"
+    ],
+    [
+     "core.shipment_facts",
+     "build-hub-throughput"
+    ],
+    [
+     "core.shipment_facts",
+     "build-eta-features"
+    ],
+    [
+     "mart.hub_throughput",
+     "hub-ops-dashboard"
+    ],
+    [
+     "raw.scan_events",
+     "build-shipment-facts"
+    ],
+    [
+     "scan-stream-loader",
+     "raw.scan_events"
+    ]
+   ]
+  }
  },
  "timeline": [
   {
@@ -728,5 +867,5 @@
   "evidence_retrieved": 22,
   "case_fingerprint_sha256": "24dbc05d2f39ad245ecfb3769d6188e01849d5aa9b3b60f899c67c2e90248693"
  },
- "package_sha256": "be92114dc130b02ffa2f8af29cadae8f8cb4ad220829fa8c1f8564e25d293eb0"
+ "package_sha256": "0dfeaef5e3fe72ec1d393f191678fc7dc5c6f411e852cdfd89783a725ff5c2ea"
 }

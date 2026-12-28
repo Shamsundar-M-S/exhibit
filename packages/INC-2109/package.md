@@ -138,4 +138,4 @@ scan-stream-loader rows_written fell to 3,422 in the hour from 2026-11-15T10:00:
 - Reasoner: causal-engine, no language model
 - Tool calls: 8. Evidence retrieved: 16, shown above: 11.
 - Case fingerprint, same before and after the run: `109f55c6ba1ebb98`
-- Package fingerprint: `35db755f3c29c7d1`
+- Package fingerprint: `db5811b292bea39c`

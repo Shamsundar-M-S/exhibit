@@ -9,13 +9,21 @@ from __future__ import annotations
 import json
 import re
 import secrets
+import time
 from pathlib import Path
 
 from .tools import KNOWLEDGE, Toolbox
-from .verify import check_claim
+from .verify import check_cause, check_claim
 
 PROMPT = (Path(__file__).parent / "prompts" / "investigator.md").read_text("utf-8")
 MAX_TURNS, MAX_CALLS, MAX_FIXES, MAX_PER_REPLY = 16, 60, 2, 12
+MAX_SECONDS = 1200        # checked between replies; each reply has its own limit in providers.py
+
+
+class OutOfBudget(RuntimeError):
+    """The model used its replies or its time without a usable conclusion."""
+
+
 _KEEP = ("id", "kind", "time", "component", "source", "text", "count", "earlier_count", "onset", "abnormal", "metric", "recent",
          "instruction_like_text", "samples", "gap")
 _LIST, _TEXT = ("reasons", "causal_chain", "hypotheses", "gaps", "actions"), ("title", "detail", "risk", "impact", "validation", "rollback")
@@ -72,7 +80,10 @@ def investigate(tb: Toolbox, provider, note: str | None = None) -> dict:
     if note:
         text += f"\n\nAn engineer sent the last revision back with this note. Address it: {json.dumps(note)}"
     calls = fixes = strays = 0
+    began = time.monotonic()
     for turn in range(1, MAX_TURNS + 1):
+        if time.monotonic() - began > MAX_SECONDS:
+            raise OutOfBudget(f"the model did not conclude within {MAX_SECONDS // 60} minutes")
         try:
             reply = parse_reply(provider.send(text))
         except ValueError as e:
@@ -86,7 +97,8 @@ def investigate(tb: Toolbox, provider, note: str | None = None) -> dict:
             c = reply["conclude"]
             problems = _shape_problems(c)
             if not problems:
-                for part, items in (("root_cause", [c["root_cause"]]), ("reasons", c.get("reasons", [])), ("causal_chain", c.get("causal_chain", []))):
+                problems += [f"root_cause: {b}" for b in check_cause(c, tb)]
+                for part, items in (("reasons", c.get("reasons", [])), ("causal_chain", c.get("causal_chain", []))):
                     problems += [f"{part}[{i}]: {b}" for i, x in enumerate(items) for b in check_claim(x, tb)]
             if not problems or fixes >= MAX_FIXES:
                 if _shape_problems(c):
@@ -112,7 +124,7 @@ def investigate(tb: Toolbox, provider, note: str | None = None) -> dict:
                                      + ", ".join(str(a.get("tool") if isinstance(a, dict) else a)[:40] for a in actions[MAX_PER_REPLY:])})
         left = MAX_TURNS - turn
         text = (wrap(results) if results else "No action was given.") + (f"\n\n{left} replies left. Conclude soon." if left <= 4 else "")
-    raise RuntimeError("the model did not conclude within its budget")
+    raise OutOfBudget(f"the model did not conclude within {MAX_TURNS} replies")
 
 
 def complete(c: dict, base: dict) -> dict:

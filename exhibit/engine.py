@@ -45,6 +45,7 @@ CAP_TRIGGER_UNKNOWN = 0.62   # we know what broke, not what set it off
 CAP_KIND_ONLY = 0.65     # the right kind of change at the right time, but nothing singles it out
 CEILING = 0.95           # no conclusion from records alone is certain
 CAP_ONE_SOURCE = 0.80    # all support comes from one kind of evidence
+CAP_NO_MAP = 0.65        # several components misbehave and no map says which feeds which
 ESTABLISHED, PROBABLE = 0.70, 0.50
 _BACKPRESSURE = re.compile(r"unacked|backlog|queue|pending|lag\b|_lag", re.I)
 _WORD = re.compile(r"[A-Za-z_][\w./-]{3,}|(?<![\w.])\d+\.\d+\.\d+(?![\w.])|(?<=[A-Za-z]:)\d{4,5}(?!\d)|(?<![\w.:-])\d{4,6}(?![\w.:-])")
@@ -268,6 +269,9 @@ class Engine:
         # A warning of no known kind is noise until it names something a change touched.
         heard = [e for e in self.murmurs if any(e["component"] in self.locus and c["ts"] <= e["first_ts"] + 60 and self._named_link(c, [e]) for c in changes)]
         self.errors = sorted(self.errors + heard, key=lambda e: e["first_ts"])
+        # Who the provider's trouble reaches, for notices still open when things went wrong.
+        ends = {r.source: r.end for r in self.case.records if r.kind == "status"}
+        self.outage = {c for n in notices if (ends.get(n["source"]) or math.inf) >= onset for c in self._users(n)[1]}
         hyps = [self._from_change(c, onset) for c in changes] + [self._from_notice(n, onset) for n in notices]
         explains = lambda h, e: (h["score"] >= UNKNOWN_SCORE and h["tests"]["timing"][0] != "after_effect"
                                  and (h["tests"]["mechanism"][0] == "errors_match" or h["tests"]["specific_link"][0] == "named"))
@@ -385,13 +389,17 @@ class Engine:
         mine = {e["signature"] for e in errs if e["component"] == comp}
         apart = sorted({e["component"] for e in self.errors if e["signature"] in mine and e["component"] not in within and exact and abs(e["first_ts"] - exact) < HOUR
                         and not self.case.path(e["component"], comp)}) if comp and not link else []
+        # A provider's own error, in several components on a service the provider says is in trouble, is not one component's doing.
+        shared = {e["component"] for e in self.errors if e["component"] in self.outage and "gcp_service" in e["classes"]} if not link else set()
+        shared = sorted(shared - {comp}) if comp in shared and len(shared) > 1 else []
         tests = {
             "timing": self._timing(c["ts"], onset, exact), "position": self._position(comp), "mechanism": mech,
             "specific_link": ("named", f"the failure mentions {link!r}, which this change touched") if link else ("none", ""),
             "prior_occurrence": ("seen_before", "refuted: the same error was logged before it") if old else
                                 ("new", "the error was never logged before it") if errs else ("not_applicable", ""),
             "direction": direction(self._diff(c), cls),
-            "contrast": ("fails_elsewhere", f"{', '.join(apart[:3])} began failing the same way, and this change does not reach it") if apart else ("inputs_normal", f"inputs to {comp} are normal") if clean else ("none", "")}
+            "contrast": ("fails_elsewhere", f"{', '.join(apart[:3])} began failing the same way, and this change does not reach it") if apart else
+                        ("fails_elsewhere", f"{', '.join(shared[:3])} logged the provider's error too, on a service the provider reported") if shared else ("inputs_normal", f"inputs to {comp} are normal") if clean else ("none", "")}
         cites = [c["id"]] + [e["id"] for e in errs[:2]] + ([by_metric[cls]["id"]] if cls in by_metric else [])
         what = self._describe_change(c)
         return self._hyp("change", c["kind"], f"{what}{f' on {comp}' if comp else ''}.", comp, c["ts"], cls, tests, cites)
@@ -438,7 +446,8 @@ class Engine:
         named = [w for w in named if w not in usual]
         return max(named, key=len) if named else None
 
-    def _from_notice(self, n: dict, onset: float) -> dict:
+    def _users(self, n: dict) -> tuple[str | None, set[str]]:
+        """The product a provider notice is about, and the components that run on it."""
         products = {str(v.get("product", "")).lower(): 0 for v in self.case.nodes.values() if v.get("product")}
         hit = next((p for p in products if p and p in n["text"].lower()), None)
         users = {c for c, v in self.case.nodes.items() if hit and str(v.get("product", "")).lower() == hit}
@@ -447,6 +456,14 @@ class Engine:
             named = str(next((v for k, v in rec.fields.items() if k.rsplit(".", 1)[-1].lower() in ("product", "service", "affected_service")), "")).lower()
             if len(named) > 3:
                 users, hit = {e["component"] for e in self.errors if named in e["text"].lower()}, named
+                # Cloud logs carry the type of the resource that wrote them, such as bigquery_job.
+                flat = lambda s: re.sub(r"[^a-z0-9]", "", str(s).lower())
+                users |= {r.component for r in self.case.records if r.kind == "log" and r.component for k, v in r.fields.items()
+                          if re.search(r"resource\W*type$", k, re.I) and flat(v).startswith(flat(named))}
+        return hit, users
+
+    def _from_notice(self, n: dict, onset: float) -> dict:
+        hit, users = self._users(n)
         errs = [e for e in self.errors if e["component"] in users and "gcp_service" in e["classes"]]
         sick = {e["component"] for e in errs} | {m["component"] for m in self.metrics if m["component"] in users}
         r = next(r for r in self.case.records if r.source == n["source"])
@@ -531,6 +548,9 @@ class Engine:
                 basis.append("Capped: the timing and the kind of change fit, but nothing singles out this change")
                 self.gaps.append({"missing": f"A test that ties {top['id']} to the failure, such as the same input run with and without it",
                                   "why_it_matters": "Another change that was not supplied could explain the evidence equally well.", "evidence": None})
+            if not self.case.edges and len({x["component"] for x in self.metrics + self.errors if x["component"]}) > 1:
+                conf = min(conf, CAP_NO_MAP)
+                basis.append("Capped: several components misbehave and no dependency map shows which feeds which")
             if len(kinds) < 2:
                 conf = min(conf, CAP_ONE_SOURCE)
                 basis.append("Capped: all direct support comes from one kind of evidence")
@@ -582,6 +602,7 @@ class Engine:
                                 "tests": {k: {"result": v[0], "note": v[1], "weight": WEIGHTS[k][v[0]]} for k, v in h["tests"].items()},
                                 "evidence": h["cites"]} for h in hyps[:8]],
                 "timeline": self._timeline(top["cites"] if top else []), "affected": affected, "at_risk": at_risk, "gaps": self.gaps,
+                "measured": self._measured(affected), "map": self._map(affected, at_risk),
                 "actions": lead_actions, "proposed_change": patch, "cause_ids": top["cites"][:1] if top else []}
 
     def _root_statement(self, top: dict | None, status: str) -> str:
@@ -645,7 +666,43 @@ class Engine:
         why = (f"{worst} is the most critical affected component ({self.case.nodes.get(worst, {}).get('criticality', 'criticality not supplied')}). "
                f"{len(affected)} component{' shows' if len(affected) == 1 else 's show'} an effect and {len(at_risk)} more depend on {'it' if len(affected) == 1 else 'them'}." +
                (" Requests are failing." if failing else " No user-facing request failures were observed." if level == 3 else ""))
-        return affected, at_risk, sev, why
+        if self.onset and self.now - self.onset >= 60:
+            lead = int((self.now - self.onset) // 60)
+            why += f" The first sign came {f'{lead // 60} h {lead % 60} min' if lead >= 60 else f'{lead} min'} before the alert."
+        return affected, at_risk, sev, f"{why} {self._service_level(affected)}"
+
+    def _service_level(self, affected: list[str]) -> str:
+        """Compare with a service level the case supplies. Never assume one."""
+        said = []
+        for c in affected:
+            for k, v in self.case.levels.get(c, {}).items():
+                limit = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*", str(v))
+                if not limit:
+                    continue
+                words = {w for w in re.findall(r"[a-z]{3,}", k.lower())} - {"sla", "slo", "slas", "slos", "max", "min", "minutes", "seconds"}
+                m = next((m for m in self.metrics if m["component"] == c and words & set(re.findall(r"[a-z]{3,}", m["metric"].lower()))), None)
+                if m is None:
+                    said.append(f"{c} has a service level ({k} {v}), and no abnormal metric supplied measures it.")
+                else:
+                    low = m["expected"] is not None and m["value"] < m["expected"]
+                    broken = m["value"] < float(limit.group(1)) if low else m["value"] > float(limit.group(1))
+                    said.append(f"{c} {m['metric']} reached {m['value']:.4g} against a service level of {v}: {'breached' if broken else 'not breached'}.")
+        return " ".join(said[:3]) or "No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged."
+
+    def _measured(self, affected: list[str]) -> list[dict]:
+        """The clearest abnormal reading of each affected component: the size of the effect, with its evidence."""
+        best = [max(ms, key=lambda m: m["z"]) for c in affected if (ms := [m for m in self.metrics if m["component"] == c])]
+        return [claim(m["text"] + ".", [m["id"]]) for m in sorted(best, key=lambda m: m["onset"])]
+
+    def _map(self, affected: list[str], at_risk: list[str]) -> dict:
+        """The part of the dependency map the failure touches, for drawing."""
+        seen = {x["component"]: x["id"] for x in [*reversed(self.metrics), *reversed(self.errors)]}
+        role = {**{c: "at_risk" for c in at_risk}, **{c: "affected" for c in affected}, **{c: "start" for c in self.locus}}
+        for l in self.locus:                                   # a silent step between two sick ones is part of the route
+            for c in affected:
+                role.update({p: "between" for p in self.case.path(l, c) if p not in role or role[p] == "at_risk"})
+        edges = [[a, b] for a in role for b in self.case.down.get(a, ()) if b in role]
+        return {"nodes": [{"name": c, "role": r, "evidence": seen.get(c)} for c, r in role.items()], "edges": edges} if edges else {}
 
     def _timeline(self, main: list[str]) -> list[dict]:
         rows = []

@@ -9,9 +9,11 @@ from __future__ import annotations
 import hashlib
 import re
 
+from .evidence import parse_ts
 from .tools import Toolbox
 
 _NUMBER = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?Z?|(?<!\d)\d\d?:\d\d(?!\d)(?::\d\d)?|\d[\d,]*\.?\d*")
+_COMMIT = re.compile(r"\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b|(?<=[Cc]ommit )[0-9a-f]{7,40}\b")
 _squash = lambda s: re.sub(r"\s+", " ", s).strip().lower()
 
 
@@ -63,6 +65,42 @@ def check_claim(c: dict, tb: Toolbox) -> list[str]:
         loose = sorted(n for n in _numbers(c["statement"]) if not re.search(rf"(?<!\d){re.escape(n)}(?!\d)", have))
         if loose:
             problems.append(f"figures not found in the cited evidence: {', '.join(loose)}")
+        ghosts = sorted(g for g in set(_COMMIT.findall(c["statement"])) if g not in have)   # a shortened hash is fine
+        if ghosts:
+            problems.append(f"identifiers not found in the cited evidence: {', '.join(ghosts)}")
+        near = _mentioned(have, tb) | {tb.ledger[x["evidence"]]["component"] for x in cites}
+        near |= {n for c0 in list(near) if c0 for way in ("up", "down") for n in tb.case.reach(c0, way)}
+        far = sorted(_mentioned(c["statement"], tb) - near - {tb.case.signal["component"]})
+        if far:
+            problems.append(f"the cited evidence has nothing to do with {', '.join(far)}")
+    return problems
+
+
+def _mentioned(text: str, tb: Toolbox) -> set[str]:
+    """Components named in a text. A name that is an ordinary word proves nothing, so it is skipped."""
+    low = text.lower()
+    return {c for c in tb.case.components if re.search(r"[-_.\d]", c) and re.search(rf"(?<![\w-]){re.escape(c.lower())}(?![\w-])", low)}
+
+
+def check_cause(finding: dict, tb: Toolbox) -> list[str]:
+    """A root cause must do more than cite real records: they must be about its component, and come before the trouble."""
+    c = finding.get("root_cause")
+    problems = check_claim(c, tb)
+    if problems or finding.get("verdict") != "real_incident" or finding.get("status") == "not_established":
+        return problems
+    cited = [tb.ledger[x["evidence"]] for x in c["citations"] if isinstance(x, dict)]
+    text = " ".join(f"{e['text']} {e['component'] or ''}" for e in cited).lower()
+    where = str(finding.get("component") or "").lower()
+    about = lambda s: set(re.findall(r"[a-z]{5,}", s.lower())) - {"cause", "caused", "trouble", "failed", "failure", "incident", "error", "errors", "commit", "change"}
+    if where not in text or not where:
+        if not (_mentioned(c["statement"], tb) & _mentioned(text, tb)) and len(about(c["statement"]) & about(text)) < 2:
+            problems.append("the cited evidence shares nothing with the cause it is said to support")
+    times = lambda kinds: [t for e in cited if e["kind"] in kinds and e["type"] == "record" and (t := parse_ts(e["time"]))]
+    made, seen = times(("change", "schema")), times(("log", "run"))
+    if made and min(made) > tb.now + 60:
+        problems.append("the change cited as the cause was made after the alert")
+    elif made and seen and min(made) > min(seen) + 60:
+        problems.append("the change cited as the cause came after the failure cited with it")
     return problems
 
 
@@ -86,7 +124,7 @@ def verify(finding: dict, tb: Toolbox) -> tuple[dict, list[dict]]:
                 keep.append(c)
         finding[part] = keep
     checked += 1
-    bad = check_claim(finding.get("root_cause"), tb)
+    bad = check_cause(finding, tb)
     if bad:
         removed.append({"where": "root_cause", "claim": (finding.get("root_cause") or {}).get("statement"), "problems": bad})
         finding.update(status="not_established", confidence=min(finding.get("confidence") or 0, 0.3), root_cause={

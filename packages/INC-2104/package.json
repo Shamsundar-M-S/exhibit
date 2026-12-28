@@ -21,7 +21,7 @@
  "assessment": {
   "verdict": "real_incident",
   "severity": "SEV3",
-  "severity_basis": "core.shipment_facts is the most critical affected component (high). 3 components show an effect and 7 more depend on them.",
+  "severity_basis": "core.shipment_facts is the most critical affected component (high). 3 components show an effect and 7 more depend on them. The first sign came 2 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.",
   "failure_class": "api_dependency",
   "failure_class_title": "API failure, rate limit or dependency issue",
   "reasons": [
@@ -451,7 +451,128 @@
    "hub-ops-dashboard",
    "mart.eta_features",
    "mart.hub_throughput"
-  ]
+  ],
+  "measured": [
+   {
+    "statement": "core.shipment_facts null_rate rose to 0.1769 in the hour from 2026-11-21T09:00:00Z, when about 0.006892 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2"
+     }
+    ]
+   },
+   {
+    "statement": "customs-status-sync api_error_rate rose to 0.7597 in the hour from 2026-11-21T09:00:00Z, when about 0.007197 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 99+, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E3"
+     }
+    ]
+   },
+   {
+    "statement": "raw.customs_status rows_added fell to 432 in the hour from 2026-11-21T09:00:00Z, when about 1,975 was expected. It first left its normal range in the hour from 2026-11-21T08:00:00Z (deviation score 20, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E6"
+     }
+    ]
+   }
+  ],
+  "dependency_map": {
+   "nodes": [
+    {
+     "name": "build-eta-features",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "build-hub-throughput",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "build-shipment-facts",
+     "role": "between",
+     "evidence": null
+    },
+    {
+     "name": "eta-serving-api",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "hub-ops-dashboard",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "mart.eta_features",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "mart.hub_throughput",
+     "role": "at_risk",
+     "evidence": null
+    },
+    {
+     "name": "core.shipment_facts",
+     "role": "affected",
+     "evidence": "E2"
+    },
+    {
+     "name": "customs-status-sync",
+     "role": "start",
+     "evidence": "E10"
+    },
+    {
+     "name": "raw.customs_status",
+     "role": "affected",
+     "evidence": "E6"
+    }
+   ],
+   "edges": [
+    [
+     "build-eta-features",
+     "mart.eta_features"
+    ],
+    [
+     "build-hub-throughput",
+     "mart.hub_throughput"
+    ],
+    [
+     "build-shipment-facts",
+     "core.shipment_facts"
+    ],
+    [
+     "mart.eta_features",
+     "eta-serving-api"
+    ],
+    [
+     "mart.hub_throughput",
+     "hub-ops-dashboard"
+    ],
+    [
+     "core.shipment_facts",
+     "build-hub-throughput"
+    ],
+    [
+     "core.shipment_facts",
+     "build-eta-features"
+    ],
+    [
+     "customs-status-sync",
+     "raw.customs_status"
+    ],
+    [
+     "raw.customs_status",
+     "build-shipment-facts"
+    ]
+   ]
+  }
  },
  "timeline": [
   {
@@ -682,5 +803,5 @@
   "evidence_retrieved": 18,
   "case_fingerprint_sha256": "6aa5d3eaa470c5d20342a316a267c6d4885a77ad08d95eeb63df52dd948c468f"
  },
- "package_sha256": "1725fb0e2a92a255f85767e4958453404694591682194d757f3a9f41f6812a04"
+ "package_sha256": "2baf65ecd0a494eec86fab625990a967218ebab1d879cff975f181534106a6d4"
 }

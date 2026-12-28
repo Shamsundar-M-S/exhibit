@@ -29,7 +29,7 @@ Why this confidence:
 - customs-status-sync rows_written fell to 0 in the hour from 2026-11-10T13:00:00Z, when about 2,371 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00Z (deviation score 25, normal is below 6). [E4](#e4)
 - customs-status-sync began logging a new error at 2026-11-10T13:10:19Z: run failed: HTTP 401 Unauthorized from customs-partner-api: invalid_client, client secret expired at 2026-11-10T12:40:00Z [E15](#e15)
 
-Severity: core.shipment_facts is the most critical affected component (high). 3 components show an effect and 7 more depend on them.
+Severity: core.shipment_facts is the most critical affected component (high). 3 components show an effect and 7 more depend on them. The first sign came 2 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
 
 ## Causal chain
 
@@ -42,6 +42,9 @@ Severity: core.shipment_facts is the most critical affected component (high). 3 
 
 - Affected: core.shipment_facts, customs-status-sync, raw.customs_status
 - Depends on them, no effect seen yet: build-eta-features, build-hub-throughput, build-shipment-facts, eta-serving-api, hub-ops-dashboard, mart.eta_features, mart.hub_throughput
+- core.shipment_facts null_rate rose to 0.225 in the hour from 2026-11-10T13:00:00Z, when about 0.005486 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00Z (deviation score 99+, normal is below 6). [E2](#e2)
+- customs-status-sync api_error_rate rose to 0.9806 in the hour from 2026-11-10T13:00:00Z, when about 0.007202 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00Z (deviation score 99+, normal is below 6). [E3](#e3)
+- raw.customs_status freshness_minutes rose to 73.09 in the hour from 2026-11-10T13:00:00Z, when about 11.49 was expected. It first left its normal range in the hour from 2026-11-10T13:00:00Z (deviation score 60, normal is below 6). [E5](#e5)
 
 ## Recommendation (proposals only)
 
@@ -197,9 +200,15 @@ sha=d799c1a93c; deployed_at=2026-11-09T22:20:00Z; service=build-shipment-facts; 
 +see wiki/new
 ```
 
+<a id="e6"></a>**E6** shift, 2026-11-10T12:00:00Z, `telemetry/metrics.csv (182 points)`
+
+```text
+raw.customs_status rows_added fell to 0 in the hour from 2026-11-10T13:00:00Z, when about 2,371 was expected. It first left its normal range in the hour from 2026-11-10T12:00:00Z (deviation score 25, normal is below 6)
+```
+
 ## Provenance
 
 - Reasoner: causal-engine, no language model
-- Tool calls: 11. Evidence retrieved: 20, shown above: 14.
+- Tool calls: 11. Evidence retrieved: 20, shown above: 15.
 - Case fingerprint, same before and after the run: `c83bc3ba09a98551`
-- Package fingerprint: `647c54d03df74cd8`
+- Package fingerprint: `abb9f1beebcd4f70`

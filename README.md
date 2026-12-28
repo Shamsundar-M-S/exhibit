@@ -76,10 +76,10 @@ You can set `ANTHROPIC_API_KEY` instead of using the [ant command](https://platf
 
 | Causal engine, on seeds not used in development | Every part of the answer correct |
 |---|---|
-| Standard cases | 160 of 160 |
-| Hard cases: misleading changes added, one evidence source removed | 135 of 160 |
+| Standard cases | 159 of 160 |
+| Hard cases: misleading changes added, one evidence source removed | 144 of 160 |
 
-In 16 of the 25 misses the agent declined to conclude rather than guess. Its worst habit is trusting a plausible innocent change once the real cause has been deleted from the records, which happened in 10 of 80 hard cases. In ten live runs over five cases, Claude reached the right conclusion each time. 
+In 8 of the 16 hard misses the agent declined to conclude rather than guess. In the other 8 it found the true cause but, with no dependency map, placed it at the wrong component. Its worst habit is trusting a plausible innocent change once the real cause has been deleted from the records, which happened in 2 of 80 hard cases here and 8 of 80 on an earlier set. In eleven live runs over five cases, Claude reached the right conclusion each time. 
 
 We also wrote 86 worst-case incidents by hand: other industries, other log formats, planted instructions, several changes at once, missing and contradictory records. Seventy of them were sealed before the agent first saw them. It was right on 49 of those 70 at first sight, and the version before that work on 27. Each miss led to a general fix, and 84 of the 86 are now right. Expect a new incident to do about as well as the first-sight figure. Run them with `python -m tests.worst`. [The evaluation](docs/evaluation.md) covers every kind of miss.
 

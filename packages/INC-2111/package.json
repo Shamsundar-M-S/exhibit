@@ -21,7 +21,7 @@
  "assessment": {
   "verdict": "real_incident",
   "severity": "SEV2",
-  "severity_basis": "eta-serving-api is the most critical affected component (critical). 1 component shows an effect and 0 more depend on it. No user-facing request failures were observed.",
+  "severity_basis": "eta-serving-api is the most critical affected component (critical). 1 component shows an effect and 0 more depend on it. No user-facing request failures were observed. The first sign came 2 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.",
   "failure_class": null,
   "failure_class_title": null,
   "reasons": [
@@ -399,7 +399,19 @@
   "affected": [
    "eta-serving-api"
   ],
-  "at_risk": []
+  "at_risk": [],
+  "measured": [
+   {
+    "statement": "eta-serving-api p95_latency_ms rose to 392 in the hour from 2026-11-09T14:00:00Z, when about 120 was expected. It first left its normal range in the hour from 2026-11-09T13:00:00Z (deviation score 48, normal is below 6).",
+    "kind": "observation",
+    "citations": [
+     {
+      "evidence": "E2"
+     }
+    ]
+   }
+  ],
+  "dependency_map": {}
  },
  "timeline": [
   {
@@ -581,5 +593,5 @@
   "evidence_retrieved": 16,
   "case_fingerprint_sha256": "4284f7910a969eecce539009ba62ab21b6d5ebb2585b648b0ad5be440389d8c7"
  },
- "package_sha256": "3d7f50c844c405e79c2e23d84c4ec691b5f69c28f9761ee4f1e07e33a7072f7d"
+ "package_sha256": "a7904777901439e1aade0fe579d15e37c75ccc449030b127d6984bc20931cece"
 }

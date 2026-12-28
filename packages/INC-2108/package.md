@@ -27,7 +27,7 @@ Why this confidence:
 - mart.hub_throughput unassigned_share rose to 0.3851 in the hour from 2026-11-24T11:00:00Z, when about 0.004083 was expected. It first left its normal range in the hour from 2026-11-24T10:00:00Z (deviation score 99+, normal is below 6). [E2](#e2)
 - load-hub-manifest began logging a new error at 2026-11-24T10:26:24Z: Data quality check: 40 percent of rows have missing values in column hub_code, usual level below 1 percent [E13](#e13)
 
-Severity: load-hub-manifest is the most critical affected component (medium). 3 components show an effect and 2 more depend on them.
+Severity: load-hub-manifest is the most critical affected component (medium). 3 components show an effect and 2 more depend on them. The first sign came 1 h 35 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
 
 ## Causal chain
 
@@ -39,6 +39,8 @@ Severity: load-hub-manifest is the most critical affected component (medium). 3 
 
 - Affected: load-hub-manifest, mart.hub_throughput, raw.hub_manifest
 - Depends on them, no effect seen yet: build-hub-throughput, hub-ops-dashboard
+- mart.hub_throughput unassigned_share rose to 0.3851 in the hour from 2026-11-24T11:00:00Z, when about 0.004083 was expected. It first left its normal range in the hour from 2026-11-24T10:00:00Z (deviation score 99+, normal is below 6). [E2](#e2)
+- raw.hub_manifest null_rate rose to 0.3853 in the hour from 2026-11-24T11:00:00Z, when about 0.004757 was expected. It first left its normal range in the hour from 2026-11-24T10:00:00Z (deviation score 99+, normal is below 6). [E3](#e3)
 
 ## Recommendation (proposals only)
 
@@ -177,4 +179,4 @@ sha=d46883a253; deployed_at=2026-11-22T17:18:00Z; service=build-hub-throughput; 
 - Reasoner: causal-engine, no language model
 - Tool calls: 10. Evidence retrieved: 19, shown above: 10.
 - Case fingerprint, same before and after the run: `9b43f6cfe46405b8`
-- Package fingerprint: `ad144b7de1e44161`
+- Package fingerprint: `678559dd74e7469c`

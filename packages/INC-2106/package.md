@@ -28,7 +28,7 @@ Why this confidence:
 - scan-stream-loader rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6). [E8](#e8)
 - scan-stream-loader began logging a new error at 2026-11-11T05:12:20Z: Worker harness 365 killed: java.lang.OutOfMemoryError: Java heap space. Container exit code 137 [E14](#e14)
 
-Severity: build-shipment-facts is the most critical affected component (high). 5 components show an effect and 5 more depend on them.
+Severity: build-shipment-facts is the most critical affected component (high). 5 components show an effect and 5 more depend on them. The first sign came 3 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
 
 ## Causal chain
 
@@ -44,6 +44,11 @@ Severity: build-shipment-facts is the most critical affected component (high). 5
 
 - Affected: build-shipment-facts, core.shipment_facts, mart.hub_throughput, raw.scan_events, scan-stream-loader
 - Depends on them, no effect seen yet: build-eta-features, build-hub-throughput, eta-serving-api, hub-ops-dashboard, mart.eta_features
+- build-shipment-facts rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6). [E2](#e2)
+- core.shipment_facts rows_added fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6). [E3](#e3)
+- mart.hub_throughput volume_total fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6). [E5](#e5)
+- raw.scan_events rows_added fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6). [E6](#e6)
+- scan-stream-loader rows_written fell to 2,341 in the hour from 2026-11-11T06:00:00Z, when about 6,289 was expected. It first left its normal range in the hour from 2026-11-11T04:00:00Z (deviation score 16, normal is below 6). [E8](#e8)
 
 ## Recommendation (proposals only)
 
@@ -230,4 +235,4 @@ sha=c0c54b0e7c; deployed_at=2026-11-10T11:20:00Z; service=build-shipment-facts; 
 - Reasoner: causal-engine, no language model
 - Tool calls: 10. Evidence retrieved: 22, shown above: 14.
 - Case fingerprint, same before and after the run: `24dbc05d2f39ad24`
-- Package fingerprint: `be92114dc130b02f`
+- Package fingerprint: `0dfeaef5e3fe72ec`

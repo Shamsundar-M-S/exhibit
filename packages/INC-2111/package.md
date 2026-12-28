@@ -29,12 +29,13 @@ Why this confidence:
 
 - eta-serving-api p95_latency_ms rose to 392 in the hour from 2026-11-09T14:00:00Z, when about 120 was expected. It first left its normal range in the hour from 2026-11-09T13:00:00Z (deviation score 48, normal is below 6). [E2](#e2)
 
-Severity: eta-serving-api is the most critical affected component (critical). 1 component shows an effect and 0 more depend on it. No user-facing request failures were observed.
+Severity: eta-serving-api is the most critical affected component (critical). 1 component shows an effect and 0 more depend on it. No user-facing request failures were observed. The first sign came 2 h 2 min before the alert. No service level (SLA or SLO) was supplied for these components, so a breach cannot be judged.
 
 ## Impact
 
 - Affected: eta-serving-api
 - Depends on them, no effect seen yet: none
+- eta-serving-api p95_latency_ms rose to 392 in the hour from 2026-11-09T14:00:00Z, when about 120 was expected. It first left its normal range in the hour from 2026-11-09T13:00:00Z (deviation score 48, normal is below 6). [E2](#e2)
 
 ## Recommendation (proposals only)
 
@@ -175,4 +176,4 @@ eta-serving-api last logged at 2026-11-09T08:15:34Z, 7 h before the signal; it n
 - Reasoner: causal-engine, no language model
 - Tool calls: 10. Evidence retrieved: 16, shown above: 10.
 - Case fingerprint, same before and after the run: `4284f7910a969eec`
-- Package fingerprint: `3d7f50c844c405e7`
+- Package fingerprint: `a7904777901439e1`
