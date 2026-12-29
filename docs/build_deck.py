@@ -85,7 +85,7 @@ s = slide("One alert in, one package out, and a person decides",
           "Walk left to right. Everything before the last box only reads. The reasoner is either our deterministic causal engine or Claude, with the same twelve tools and the same checks. "
           "When Claude reasons, the engine gives a second opinion, and disagreement caps the confidence at 0.50.")
 steps = [("Observe", "Is it real, or a false alarm?"), ("Investigate", "Walk upstream to the first broken link"), ("Diagnose", "Try to rule out every suspect"),
-         ("Recommend", "Fix, risk, validation, rollback"), ("Check", "Code removes any unsupported claim"), ("Person", "Approve, reject or send back")]
+         ("Recommend", "Fix, risk, validation, rollback"), ("Check", "Code removes any unsupported claim"), ("Person", "Approve, reject or ask for more")]
 for n, (a, b) in enumerate(steps):
     x = LEFT + n * 2.02
     box = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, I(x), I(2.1), I(1.8), I(1.9))
@@ -145,7 +145,7 @@ table(s, [["Rule", "What enforces it"], ["Never change anything", "No writing to
           ["Cite real evidence", "Code checks every claim, for the engine and for Claude alike"],
           ["No hard-coding", "A test scans the agent for simulated names and answers. Faults also run on renamed platforms"],
           ["Protect secrets", "Secrets and personal data are masked on loading, before any reasoner sees them"]], [3.2, 8.7], 1.6, 18, 0.72)
-text(s, ["159 automated tests cover these rules and 86 hand-written worst cases."], 6.3, 20)
+text(s, ["180 automated tests cover these rules and 86 hand-written worst cases."], 6.3, 20)
 
 # 9
 s = slide("Bring your own incident",
@@ -162,13 +162,14 @@ table(s, [["Causal engine, ten fresh seeds, 16 kinds of fault", "Standard", "Har
           ["Stopped claiming a cause once the key record was deleted", "80 of 80", "78 of 80"], ["Correct when confidence was 0.80 or more", "149 of 149", "107 of 107"]], [7.5, 2.2, 2.2], 1.6, 18, 0.6)
 text(s, ["Hard cases add misleading changes and remove one source of evidence. In 8 of the 16 misses the agent declined to conclude.",
          "70 incidents written by hand to break it: 49 right at first sight, up from 27 before that work.",
+         "Ten more unused seeds, run after the last code change: 160 of 160 standard, 145 of 160 hard.",
          "Claude, run live eleven times on five cases, was right each time. That is a check, not a benchmark.",
-         ("We wrote the faults, the agent and the scoring. Please try your own.", True)], 4.4, 20, gap=12, height=2.4)
+         ("We wrote the faults, the agent and the scoring. Please try your own.", True)], 4.3, 20, gap=10, height=2.7)
 
 # 11
 s = slide("What it still gets wrong",
           "This slide earns trust. The first point is the most serious: it is why a person decides. The next step is a read-only exporter, which leaves the agent unchanged.")
-text(s, ["If the real cause is missing from the records, it can blame a plausible innocent change. This happened in 2 of 80 hard runs, and 8 of 80 on an earlier set.",
+text(s, ["If the real cause is missing from the records, it can blame a plausible innocent change. This happened in 2 of 80 hard runs, 3 of 80 on the newest set and 8 of 80 on an earlier one.",
          "With no dependency map, it can find the right cause but place it at the wrong component.", "It reports one root cause. Two faults at once would show as a leading cause and a rival.",
          "It reads exported files. There is no live Google Cloud connection yet.", ("Next: a read-only exporter for a real platform, and weights calibrated on real incidents.", True)], 1.7, 22, gap=16, height=4.8)
 
